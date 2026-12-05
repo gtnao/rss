@@ -15,7 +15,13 @@ import { type UsagePurpose, usagePurposes } from "@/domain/usage";
 import type { Usage } from "@/queries/usage";
 import classes from "./usage-dashboard.module.css";
 
-type Props = { usage: Usage };
+type Props = {
+  usage: Omit<Usage, "byModel"> & {
+    // With what each is estimated to have cost, in US dollars: null where
+    // the model's price is not known.
+    byModel: (Usage["byModel"][number] & { cost: number | null })[];
+  };
+};
 
 // What the tokens of a day are told apart by.
 const breakdowns = ["purpose", "model", "direction"] as const;
@@ -140,9 +146,27 @@ export function UsageDashboard({ usage }: Props) {
     characters: counts["purpose:translation"]?.characters ?? 0,
   }));
 
+  const dollars = (value: number) =>
+    format.number(value, {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: value < 10 ? 2 : 0,
+    });
+  const cost = usage.byModel.reduce((sum, each) => sum + (each.cost ?? 0), 0);
+  const unpriced = usage.byModel.filter((each) => each.cost == null).length;
+
   return (
     <>
       <div className={classes.tiles}>
+        <Tile
+          label={translate("cost")}
+          value={dollars(cost)}
+          detail={
+            unpriced === 0
+              ? translate("costDetail")
+              : translate("costDetailUnpriced", { count: unpriced })
+          }
+        />
         <Tile
           label={translate("tokens")}
           value={compact(total.inputTokens + total.outputTokens)}
@@ -162,12 +186,8 @@ export function UsageDashboard({ usage }: Props) {
           value={number(translation?.requests ?? 0)}
           detail={translate("translationsDetail", {
             automatic: number(translation?.automatic ?? 0),
+            characters: compact(translation?.characters ?? 0),
           })}
-        />
-        <Tile
-          label={translate("characters")}
-          value={compact(translation?.characters ?? 0)}
-          detail={translate("charactersDetail")}
         />
       </div>
 
@@ -250,7 +270,7 @@ export function UsageDashboard({ usage }: Props) {
         </Panel>
 
         <Panel title={translate("byModel")}>
-          <Table.ScrollContainer minWidth={420}>
+          <Table.ScrollContainer minWidth={480}>
             <Table verticalSpacing="xs">
               <Table.Thead>
                 <Table.Tr>
@@ -258,6 +278,7 @@ export function UsageDashboard({ usage }: Props) {
                   <Table.Th ta="right">{translate("requests")}</Table.Th>
                   <Table.Th ta="right">{translate("inputTokens")}</Table.Th>
                   <Table.Th ta="right">{translate("outputTokens")}</Table.Th>
+                  <Table.Th ta="right">{translate("cost")}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -272,6 +293,9 @@ export function UsageDashboard({ usage }: Props) {
                     <Table.Td ta="right">{number(each.requests)}</Table.Td>
                     <Table.Td ta="right">{number(each.inputTokens)}</Table.Td>
                     <Table.Td ta="right">{number(each.outputTokens)}</Table.Td>
+                    <Table.Td ta="right">
+                      {each.cost == null ? "—" : dollars(each.cost)}
+                    </Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>

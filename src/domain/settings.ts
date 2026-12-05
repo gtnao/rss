@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { listedTranslationPrice, modelPriceSchema } from "@/domain/ai-price";
 import { parseAiModel } from "./ai-model";
 import { chatToolSettingsSchema } from "./chat-tool";
 import {
@@ -83,6 +84,12 @@ export const settingsSchema = z.object({
   // reader wants to be answered.
   chatInstructions: instructions,
   // What the assistant may use in a conversation, tool by tool.
+  // What the reader says each model charges, where it is not as listed, by
+  // the model as named here (openai:gpt-5-mini), and what translating a
+  // million characters with the service costs: for the estimate of what was
+  // spent.
+  modelPrices: z.record(z.string().max(120), modelPriceSchema).catch({}),
+  translationPrice: z.number().min(0).max(10_000).catch(listedTranslationPrice),
   chatTools: chatToolSettingsSchema,
   summaryInstructions: instructions,
   // How many articles a day are translated, and summarized, without being

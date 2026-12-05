@@ -537,9 +537,8 @@
       "requests": "AI の呼び出し",
       "requestsDetail": "チャットは返信 1 回を 1 と数えます。AI での翻訳も含みます",
       "translations": "翻訳した記事",
-      "translationsDetail": "うち自動 {automatic}",
+      "translationsDetail": "うち自動 {automatic}・{characters} 文字",
       "characters": "翻訳した文字数",
-      "charactersDetail": "翻訳に送った文字数",
       "tokensByDay": "日ごとのトークン",
       "breakdown": "内訳",
       "breakdowns": {
@@ -565,7 +564,10 @@
       "charactersByDay": "日ごとの翻訳文字数",
       "noTokens": "この期間に AI の利用はありません",
       "noTranslations": "この期間に翻訳はありません",
-      "count": "回数"
+      "count": "回数",
+      "cost": "推定コスト",
+      "costDetail": "トークン数と文字数に単価を掛けた目安",
+      "costDetailUnpriced": "単価が不明なモデル {count, number} 件を除く目安"
     }
   },
   "errors": {

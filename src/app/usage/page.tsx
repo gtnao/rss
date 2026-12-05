@@ -1,3 +1,5 @@
+import { modelPriceOf, tokenCost } from "@/domain/ai-price";
+import { readSettings } from "@/queries/setting";
 import "@mantine/charts/styles.css";
 import { SegmentedControl, Stack } from "@mantine/core";
 import { useSearchParams } from "react-router";
@@ -24,13 +26,31 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   const asked = Number(new URL(request.url).searchParams.get(periodParam));
   const days = periods.find((period) => period === asked) ?? defaultPeriod;
+  const db = getPrisma();
+  const [usage, settings] = await Promise.all([
+    readUsage(db, { days, now: new Date(), timeZone: currentPlace().timeZone }),
+    readSettings(db),
+  ]);
   return {
     days,
-    usage: await readUsage(getPrisma(), {
-      days,
-      now: new Date(),
-      timeZone: currentPlace().timeZone,
-    }),
+    usage: {
+      ...usage,
+      // With what each is estimated to have cost, in US dollars: null for a
+      // model whose price is not known.
+      byModel: usage.byModel.map((each) => {
+        if (each.model === "") {
+          return {
+            ...each,
+            cost: (each.characters * settings.translationPrice) / 1_000_000,
+          };
+        }
+        const price = modelPriceOf(
+          `${each.provider}:${each.model}`,
+          settings.modelPrices,
+        );
+        return { ...each, cost: price == null ? null : tokenCost(price, each) };
+      }),
+    },
   };
 }
 

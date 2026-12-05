@@ -537,9 +537,8 @@
       "requests": "AI requests",
       "requestsDetail": "A chat reply counts as one. Translations by AI are included",
       "translations": "Articles translated",
-      "translationsDetail": "{automatic} automatic",
+      "translationsDetail": "{automatic} unasked · {characters} characters",
       "characters": "Characters translated",
-      "charactersDetail": "Characters sent to be translated",
       "tokensByDay": "Tokens per day",
       "breakdown": "Breakdown",
       "breakdowns": {
@@ -565,7 +564,10 @@
       "charactersByDay": "Characters translated per day",
       "noTokens": "No AI use in this period",
       "noTranslations": "No translations in this period",
-      "count": "Count"
+      "count": "Count",
+      "cost": "Estimated cost",
+      "costDetail": "Tokens and characters times the prices set",
+      "costDetailUnpriced": "Leaves out {count, plural, one {# model} other {# models}} with no price set"
     }
   },
   "errors": {
