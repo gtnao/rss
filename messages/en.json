@@ -1,0 +1,529 @@
+{
+  "app": {
+    "name": "RSS",
+    "pageTitle": "{page} | {parent}"
+  },
+  "navigation": {
+    "open": "Open menu",
+    "allArticles": "All articles",
+    "feeds": "Feeds",
+    "addFeed": "Add feed",
+    "toggleColorScheme": "Switch between light and dark",
+    "noFeeds": "No feeds yet",
+    "back": "Back",
+    "settings": "Settings",
+    "favorites": "Favorites",
+    "readLater": "Read later",
+    "refreshFeeds": "Refresh all feeds",
+    "refreshingFeeds": "Started refreshing {count, plural, one {# feed} other {# feeds}}",
+    "addFolder": "New folder",
+    "expandFolder": "Expand folder",
+    "collapseFolder": "Collapse folder",
+    "chats": "Chats",
+    "clips": "Clips",
+    "outOfFolder": "Out of the folder",
+    "recommended": "Recommended",
+    "usage": "AI usage"
+  },
+  "actions": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "copy": "Copy",
+    "copied": "Copied",
+    "undo": "Undo",
+    "save": "Save",
+    "delete": "Delete",
+    "create": "Create"
+  },
+  "validation": {
+    "required": "Required",
+    "invalid": "That input is not valid",
+    "invalidUrl": "Enter a URL that starts with http:// or https://",
+    "maxLength": "Use {max, number} characters or fewer"
+  },
+  "models": {
+    "feed": {
+      "name": "Feed",
+      "fields": {
+        "url": "URL",
+        "name": "Name"
+      }
+    },
+    "article": {
+      "name": "Article",
+      "marks": {
+        "favorite": "Favorite",
+        "readLater": "Read later"
+      },
+      "fields": {
+        "url": "URL"
+      }
+    },
+    "folder": {
+      "name": "Folder",
+      "fields": {
+        "name": "Name"
+      }
+    }
+  },
+  "pages": {
+    "articles": {
+      "title": "All articles",
+      "empty": "No articles yet",
+      "emptyDescription": "Add a feed and its articles will be listed here",
+      "detail": {
+        "openOriginal": "Open the original",
+        "fetching": "Fetching the article",
+        "fetchingDescription": "This takes a few seconds. It will appear here by itself",
+        "noContent": "The article could not be fetched",
+        "noContentDescription": "Open the original to read it",
+        "addFavorite": "Add to favorites",
+        "removeFavorite": "Remove from favorites",
+        "addReadLater": "Read later",
+        "removeReadLater": "Remove from read later",
+        "translate": "Translate into {language}",
+        "showOriginal": "Show original",
+        "showTranslation": "Show translation",
+        "summarize": "Summarize",
+        "showSummary": "Show summary",
+        "hideSummary": "Hide summary",
+        "summary": "Summary",
+        "translated": "Machine translated",
+        "markRead": "Mark as read",
+        "markUnread": "Mark as unread",
+        "chat": "Chat",
+        "newChat": "New chat about this article",
+        "untitledChat": "Untitled chat",
+        "addClip": "Clip",
+        "removeClip": "Remove from clips",
+        "deleteClip": "Delete clip",
+        "deleteClipDescription": "This article is kept only as a clip. Deleting it also deletes its text, translation and summary.",
+        "chatPanel": {
+          "full": "Open the chat alone",
+          "close": "Close chat"
+        },
+        "retranslate": "Translate again",
+        "resummarize": "Summarize again"
+      },
+      "addFeed": "Add feed",
+      "favorite": {
+        "title": "Favorites",
+        "empty": "No favorites yet",
+        "emptyDescription": "Open an article and press the star to list it here"
+      },
+      "readLater": {
+        "title": "Read later",
+        "empty": "Nothing to read later",
+        "emptyDescription": "Open an article and press the bookmark to list it here"
+      },
+      "recommended": {
+        "title": "Recommended",
+        "empty": "No recommendations yet",
+        "emptyDescription": "Write what you care about under Interests in the settings, or read and favorite some articles. New articles that suit you will be listed here"
+      }
+    },
+    "feeds": {
+      "new": {
+        "title": "Add feed",
+        "description": "Enter the URL of a site or a feed, and its RSS or Atom feed is found and added. For a site with no feed, enter the page that lists its articles: the page is checked regularly for new ones",
+        "page": {
+          "title": "No feed was found",
+          "description": "The links of this page can be collected as articles instead. Choose the group that lists the articles",
+          "count": "{count, plural, one {# link} other {# links}}",
+          "submit": "Follow this list"
+        },
+        "automation": {
+          "title": "Do to new articles automatically",
+          "translate": "Translate into {language}",
+          "summarize": "Summarize",
+          "description": "Starts with the first articles taken in. The daily limit is in the settings, and both can be switched later from the feed's menu"
+        }
+      },
+      "detail": {
+        "empty": "No articles yet",
+        "fetching": "Fetching articles",
+        "fetchingDescription": "This takes a few seconds. They will appear here by themselves",
+        "articleCount": "{count, plural, one {# article} other {# articles}}",
+        "openSite": "Open site",
+        "paused": "Paused",
+        "fetchFailed": "Fetch failed",
+        "fetchedAt": "Updated {time}",
+        "menu": {
+          "open": "Feed actions",
+          "refresh": "Refresh now",
+          "rename": "Rename",
+          "renameDescription": "Leave empty to go back to the feed's own name",
+          "pause": "Pause updates",
+          "resume": "Resume updates",
+          "delete": "Delete",
+          "deleteTitle": "Delete this feed?",
+          "deleteDescription": "Deletes this feed and the articles found only in it. Favorites and articles kept for later stay. To stop it and keep its articles, use \"Pause updates\".",
+          "move": "Move to folder",
+          "noFolder": "No folder",
+          "newFolder": "New folder",
+          "fetchOlder": "Fetch older articles",
+          "automation": "Do to new articles automatically",
+          "auto": {
+            "translate": "Translate into {language}",
+            "summarize": "Summarize"
+          }
+        }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "theme": "Theme",
+      "themeDescription": "Each theme shows light on the left and dark on the right. Which one is used follows the switch in the sidebar or your system",
+      "reading": "Reading",
+      "readOnScroll": "Mark as read on scroll",
+      "readOnScrollDescription": "Articles that scroll past the top of a list are marked as read without being opened",
+      "clipping": "Clips",
+      "bookmarkletDescription": "Drag the button below to your browser's bookmarks bar. Press it on a page you are reading to open the screen that clips that page",
+      "bookmarkletLabel": "Clip to RSS",
+      "shareDescription": "On a phone, add the app to the home screen. On Android, RSS then appears in the share menu. On iPhone, make a shortcut in the Shortcuts app that takes a URL from the share sheet, URL-encodes it, appends it to the URL below and opens the result: it then clips from the share menu",
+      "categories": {
+        "appearance": "Appearance",
+        "reading": "Reading",
+        "feeds": "Feeds",
+        "ai": "AI",
+        "clipping": "Clips",
+        "interests": "Interests"
+      },
+      "feeds": {
+        "title": "Feeds",
+        "itemLimit": "Entries taken per fetch",
+        "itemLimitDescription": "Up to this many of a feed's newest entries are taken in (10–100). Older ones can be had with \"Fetch older articles\" in the feed's menu",
+        "newFeed": "Defaults for new feeds",
+        "newFeedDescription": "What a feed starts with when added. Each can be changed when adding a feed; feeds added from a chat use these as they are",
+        "newFeedAutoTranslate": "Translate new articles into {language}",
+        "newFeedAutoSummarize": "Summarize new articles",
+        "fetchInterval": "How often feeds are fetched",
+        "fetchIntervalDescription": "In steps of 30 minutes, from 30 to 1440. A feed can always be refreshed by hand",
+        "minutes": " min"
+      },
+      "ai": {
+        "title": "AI",
+        "description": "The models used for chat, summaries and translation, and how they are asked. With a model left automatic, gpt-5-mini is used when there is an OpenAI key, and claude-opus-5-5 with only an Anthropic key",
+        "noProvider": "No AI key is set. Add OPENAI_API_KEY or ANTHROPIC_API_KEY as a secret to use these",
+        "providers": "Providers available: {names}",
+        "modelAutomatic": "Automatic ({model})",
+        "chosenBefore": "Chosen before",
+        "chatModel": "Chat model",
+        "chatModelDescription": "Smarter models answer better, and are slower and cost more",
+        "summaryModel": "Summary model",
+        "summaryModelDescription": "After changing it, redo a summary with \"Summarize again\" beside it",
+        "chatInstructions": "Instructions for chat",
+        "chatInstructionsDescription": "Added to every conversation (for example: conclusion first, keep it casual)",
+        "summaryInstructions": "Instructions for summaries",
+        "summaryInstructionsDescription": "Added to every summary (for example: always keep technical figures)",
+        "automation": "Daily limits for automatic work",
+        "automationDescription": "Articles of the feeds set to translate or summarize automatically are handled in the order they arrive, up to this many a day. 0 stops it. What you translate or summarize by hand is not counted or held back",
+        "dailyAutoTranslations": "Automatic translations",
+        "dailyAutoSummaries": "Automatic summaries",
+        "usedToday": "{used, number} today",
+        "saved": "Saved",
+        "translationEngine": "Translate with",
+        "translationEngineDescription": "Google Translate is fast and steady. AI reads more naturally and follows the context, but is slower and uses tokens",
+        "translationEngines": {
+          "google": "Google Translate",
+          "ai": "AI"
+        },
+        "translationModel": "Translation model",
+        "translationModelDescription": "After changing it, redo a translation with \"Translate again\" on the article",
+        "translationLanguage": "Translate into",
+        "translationLanguageDescription": "Articles already written in this language are not translated. Articles translated before a change stay in the earlier language until translated again",
+        "summaryLanguage": "Summarize in",
+        "contentLanguageAutomatic": "Same as the app ({language})"
+      },
+      "font": "Font",
+      "fontDescription": "Used for all text in the app. Fonts your device lacks are served by the app, and only the characters shown are loaded",
+      "fonts": {
+        "system": "Device font",
+        "sampleTitle": "Choose what reads well",
+        "sampleBody": "The quick brown fox jumps over the lazy dog, 読みやすさ 2026"
+      },
+      "list": {
+        "title": "Lists",
+        "description": "How lists show articles that were translated or summarized",
+        "translatedTitles": "Show translated titles",
+        "translatedTitlesDescription": "A translated article is listed by its translated title in place of the original",
+        "summaries": "Show summaries",
+        "summariesDescription": "A summarized article shows the first sentence of its summary in place of its excerpt",
+        "excerptLines": "Lines of an excerpt",
+        "summaryLines": "Lines of a summary",
+        "summaryLinesDescription": "The first sentence of the summary is shown. Cut short it says little, so it is given more lines",
+        "lines": " lines",
+        "layout": "Layout",
+        "layoutDescription": "The layout lists start with. It can be switched for the moment at the top right of a list"
+      },
+      "interests": {
+        "title": "Interests and recommendations",
+        "description": "New articles likely to suit you are picked and listed under Recommended. They are judged with the same model as summaries",
+        "written": "What you care about",
+        "writtenDescription": "Write freely what you want to read, and what you do not. This counts for more than what is made out from your reading below",
+        "writtenPlaceholder": "For example: hands-on articles about data platforms and stream processing. No funding news",
+        "learned": "Made out from your reading",
+        "learnedDescription": "Rewritten by the app from time to time, from the articles you open, favorite and keep for later. You may edit it yourself",
+        "learnedPlaceholder": "Nothing made out yet",
+        "learn": "Make out my interests from what I read",
+        "learnDescription": "When off, the text above is no longer rewritten",
+        "recommend": "List new articles under Recommended",
+        "recommendDescription": "Each time feeds are fetched, unread articles not yet judged are judged",
+        "followNow": "Make out and judge now",
+        "unavailable": "No AI key is set, so nothing is made out or judged",
+        "learnInterval": "Make out again every",
+        "days": " days",
+        "window": "How new an article must be to be judged",
+        "windowDescription": "Articles that arrived earlier are not judged",
+        "batch": "Articles judged per run",
+        "batchDescription": "One run every 30 minutes",
+        "articles": " articles",
+        "minScore": "Score to be recommended",
+        "minScoreDescription": "Out of 0–3. 2 lists more, 3 only the best"
+      },
+      "chatTools": {
+        "title": "Chat tools",
+        "description": "What the assistant may use, tool by tool. With \"Ask\", it asks in the chat each time before using it",
+        "permissions": {
+          "allow": "Allow",
+          "ask": "Ask",
+          "off": "Off"
+        },
+        "tools": {
+          "searchArticles": {
+            "label": "Search articles",
+            "description": "Find collected articles by title and excerpt"
+          },
+          "getArticle": {
+            "label": "Read an article",
+            "description": "Read the full text of an article"
+          },
+          "listFeeds": {
+            "label": "List feeds",
+            "description": "See the feeds and folders you follow"
+          },
+          "webSearch": {
+            "label": "Web search",
+            "description": "Search the web and read pages. It is run by the AI provider, so it cannot stop to ask"
+          },
+          "addFeed": {
+            "label": "Add a feed",
+            "description": "Follow a new feed"
+          },
+          "clipArticle": {
+            "label": "Clip",
+            "description": "Save a web page as a clip"
+          },
+          "markArticle": {
+            "label": "Mark an article",
+            "description": "Change read, favorite and read later"
+          }
+        }
+      },
+      "locale": {
+        "title": "Language and region",
+        "language": "App language",
+        "languageDescription": "Used for the screens and for the assistant's replies",
+        "timeZone": "Time zone",
+        "timeZoneDescription": "Used to show dates and times, and to tell where a day's limits begin"
+      }
+    },
+    "folders": {
+      "detail": {
+        "feedCount": "{count, plural, one {# feed} other {# feeds}}",
+        "empty": "No articles yet",
+        "emptyDescription": "Put feeds in this folder with \"Move to folder\" in a feed's menu",
+        "menu": {
+          "open": "Folder actions",
+          "rename": "Rename",
+          "delete": "Delete",
+          "deleteTitle": "Delete this folder?",
+          "deleteDescription": "Only the folder is deleted. Its feeds and articles stay, and the feeds are left without a folder."
+        }
+      }
+    },
+    "chats": {
+      "title": "Chats",
+      "new": "New chat",
+      "untitled": "Untitled chat",
+      "menu": "Chat actions",
+      "empty": "No chats yet",
+      "emptyDescription": "Ask about the articles you have collected. From an article's page, talk about that article",
+      "detail": {
+        "placeholder": "Ask a question",
+        "send": "Send",
+        "stop": "Stop",
+        "lookups": {
+          "searchArticles": {
+            "plain": "Checked the latest articles",
+            "detailed": "Searched articles for \"{detail}\""
+          },
+          "getArticle": {
+            "plain": "Read an article",
+            "detailed": "Read {detail}"
+          },
+          "webSearch": {
+            "plain": "Searched the web",
+            "detailed": "Searched the web for \"{detail}\""
+          },
+          "listFeeds": {
+            "plain": "Checked your feeds",
+            "detailed": "Checked your feeds"
+          },
+          "addFeed": {
+            "plain": "Add a feed",
+            "detailed": "Add feed: {detail}"
+          },
+          "clipArticle": {
+            "plain": "Clip",
+            "detailed": "Clip: {detail}"
+          },
+          "markArticle": {
+            "plain": "Mark an article",
+            "detailed": "Changed a mark: {detail}"
+          }
+        },
+        "general": {
+          "lead": "Answers from your collected articles and the web. You can also ask it to add feeds and clip pages",
+          "suggestions": {
+            "first": "Pick three recent articles worth my attention",
+            "second": "Find the articles about AI and sum up their points",
+            "third": "Sort today's articles by topic"
+          }
+        },
+        "article": {
+          "lead": "Answers from the article that is open, and from the web when needed",
+          "suggestions": {
+            "first": "Sum up this article in three points",
+            "second": "Fill in the background needed to read it",
+            "third": "Which of its claims should I read with care?"
+          }
+        },
+        "sources": "Sources",
+        "approval": {
+          "ask": "Allow this? {action}",
+          "allow": "Allow",
+          "deny": "Don't allow",
+          "allowed": "Allowed",
+          "refused": "Not allowed",
+          "denied": "{action} (not allowed)",
+          "marks": {
+            "favorite": {
+              "on": "Add \"{title}\" to favorites",
+              "off": "Remove \"{title}\" from favorites"
+            },
+            "readLater": {
+              "on": "Keep \"{title}\" to read later",
+              "off": "Remove \"{title}\" from read later"
+            },
+            "read": {
+              "on": "Mark \"{title}\" as read",
+              "off": "Mark \"{title}\" as unread"
+            }
+          }
+        }
+      }
+    },
+    "clips": {
+      "title": "Clips",
+      "add": "Add clip",
+      "empty": "No clips yet",
+      "emptyDescription": "Add the URL of a page that caught your eye: its text is fetched and listed here. Slides on Speaker Deck and Docswell can be read as they are",
+      "new": {
+        "title": "Add clip",
+        "description": "Add the URL of a page and its text is fetched and kept. It can be read again later, whatever your feeds",
+        "submit": "Clip"
+      }
+    },
+    "usage": {
+      "title": "AI usage",
+      "description": "How much AI and translation were used. Use from before recording began is not included",
+      "period": "Period",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "empty": "Nothing recorded yet",
+      "emptyDescription": "Use chat, summaries, translation or recommendations and the amounts appear here",
+      "tokens": "Tokens",
+      "tokensDetail": "In {input} / out {output}",
+      "requests": "AI requests",
+      "requestsDetail": "A chat reply counts as one. Translations by AI are included",
+      "translations": "Articles translated",
+      "translationsDetail": "{automatic} automatic",
+      "characters": "Characters translated",
+      "charactersDetail": "Characters sent to be translated",
+      "tokensByDay": "Tokens per day",
+      "breakdown": "Breakdown",
+      "breakdowns": {
+        "purpose": "Purpose",
+        "model": "Model",
+        "direction": "In/out"
+      },
+      "purposes": {
+        "chat": "Chat",
+        "summary": "Summaries",
+        "recommendation": "Recommendations",
+        "interests": "Interests",
+        "translation": "Translation"
+      },
+      "otherModels": "Others",
+      "inputTokens": "In",
+      "outputTokens": "Out",
+      "byPurpose": "By purpose",
+      "byModel": "By model",
+      "purpose": "Purpose",
+      "model": "Model",
+      "automatic": "Automatic",
+      "charactersByDay": "Characters translated per day",
+      "noTokens": "No AI use in this period",
+      "noTranslations": "No translations in this period",
+      "count": "Count"
+    }
+  },
+  "errors": {
+    "notFound": "Page not found",
+    "unexpected": "Something went wrong. Please try again in a while",
+    "feedAlreadyRegistered": "This feed is already added",
+    "feedUnreachable": "This URL could not be reached",
+    "feedNotFeed": "Neither a feed nor a list of articles was found at this URL",
+    "articleNoContent": "There is no text to work on",
+    "translationUnavailable": "Could not translate. Please try again in a while",
+    "summaryUnavailable": "Could not summarize. Please try again in a while",
+    "chatUnavailable": "Could not answer. Please try again in a while"
+  },
+  "components": {
+    "articleList": {
+      "all": "All",
+      "unreadOnly": "Unread",
+      "markAllRead": "Mark all as read",
+      "markedAllRead": "Marked {count, plural, one {# article} other {# articles}} as read",
+      "allRead": "No unread articles",
+      "summarized": "Summary",
+      "recommended": "Recommended",
+      "layouts": {
+        "label": "List layout",
+        "standard": "Standard",
+        "compact": "Compact",
+        "cards": "Cards"
+      }
+    }
+  },
+  "keyboardShortcuts": {
+    "title": "Keyboard shortcuts",
+    "groups": {
+      "list": "Article lists",
+      "article": "Article",
+      "anywhere": "Anywhere"
+    },
+    "actions": {
+      "move": "Next / previous article",
+      "open": "Open the article",
+      "read": "Toggle read",
+      "favorite": "Toggle favorite",
+      "readLater": "Toggle read later",
+      "original": "Open the original in a new tab",
+      "back": "Back to the list",
+      "help": "Show this list"
+    },
+    "enable": "Use keyboard shortcuts",
+    "enableDescription": "While off, the keys below do nothing (? still opens this list)"
+  }
+}

@@ -4,7 +4,6 @@ import { getArticleContentStore } from "@/di/article-content-store";
 import { getChatResponder } from "@/di/chat-responder";
 import { chatMessageLength } from "@/domain/chat";
 import { toolDecisionPart } from "@/domain/chat-tool";
-import { locale } from "@/i18n/config";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { respondToChat } from "@/usecases/chat/respond";
@@ -58,6 +57,7 @@ export async function action({ params, request }: Route.ActionArgs) {
   ) {
     return new Response(null, { status: 400 });
   }
+  const settings = await readSettings(getPrisma());
   const result = await respondToChat({
     deps: {
       chatResponder: getChatResponder(),
@@ -71,8 +71,8 @@ export async function action({ params, request }: Route.ActionArgs) {
         decision?.success === true
           ? { id: parsed.data.message.id, decision: decision.data }
           : { id: parsed.data.message.id, text },
-      language: locale,
-      settings: await readSettings(getPrisma()),
+      language: settings.language,
+      settings,
     },
   });
   if (result.ok) {

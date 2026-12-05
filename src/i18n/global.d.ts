@@ -1,8 +1,9 @@
-import type messages from "../../messages/ja.json";
+import type { AppLanguage } from "@/domain/language";
+import type { Messages } from "./config";
 
 declare module "use-intl" {
   interface AppConfig {
-    Locale: "ja";
-    Messages: typeof messages;
+    Locale: AppLanguage;
+    Messages: Messages;
   }
 }

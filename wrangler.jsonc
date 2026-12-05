@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rss",
   "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_als"],
   "main": "./src/worker/main.ts",
   "observability": {
     "enabled": true

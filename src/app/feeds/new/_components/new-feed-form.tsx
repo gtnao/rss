@@ -6,6 +6,7 @@ import { useSubmit } from "react-router";
 import { useTranslations } from "use-intl";
 import { FormError } from "@/app/_components/form/form-error";
 import { SubmitButton } from "@/app/_components/form/submit-button";
+import { useTranslationLanguageName } from "@/app/_helpers/use-content-language";
 import { Form } from "@/components/form";
 import { feedUrlLength } from "@/domain/feed";
 import {
@@ -21,6 +22,7 @@ type Props = {
 
 export function NewFeedForm({ error, automation }: Props) {
   const translate = useTranslations();
+  const language = useTranslationLanguageName();
   const submit = useSubmit();
   const form = useForm<FeedFormValues>({
     resolver: zodResolver(
@@ -64,7 +66,9 @@ export function NewFeedForm({ error, automation }: Props) {
           </Text>
           <Switch
             {...form.register("autoTranslate")}
-            label={translate("pages.feeds.new.automation.translate")}
+            label={translate("pages.feeds.new.automation.translate", {
+              language,
+            })}
           />
           <Switch
             {...form.register("autoSummarize")}

@@ -5,6 +5,7 @@ import { Navigation } from "@/app/_components/navigation";
 import { readPreferences } from "@/app/_helpers/preferences";
 import { SidebarLayout } from "@/components/sidebar-layout";
 import { feedLabel } from "@/domain/feed";
+import { translationLanguageOf } from "@/domain/settings";
 import { getPrisma } from "@/prisma/client";
 import { countUnreadArticles } from "@/queries/article";
 import { listFeeds, listFolders } from "@/queries/feed";
@@ -43,6 +44,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     recommendedCount: unread.recommended,
     keyboardShortcuts: preferences.keyboardShortcuts,
     // How much of each article a list shows.
+    translationLanguage: translationLanguageOf(settings),
     listLayout: settings.listLayout,
     listLines: {
       excerpt: settings.listExcerptLines,

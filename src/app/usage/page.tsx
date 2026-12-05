@@ -5,8 +5,7 @@ import { useTranslations } from "use-intl";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
-import { timeZone } from "@/i18n/config";
-import { getTranslations } from "@/i18n/translate";
+import { currentPlace, getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readUsage } from "@/queries/usage";
 import { UsageDashboard } from "./_components/usage-dashboard";
@@ -27,7 +26,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const days = periods.find((period) => period === asked) ?? defaultPeriod;
   return {
     days,
-    usage: await readUsage(getPrisma(), { days, now: new Date(), timeZone }),
+    usage: await readUsage(getPrisma(), {
+      days,
+      now: new Date(),
+      timeZone: currentPlace().timeZone,
+    }),
   };
 }
 

@@ -1,6 +1,7 @@
 import { Stack, Switch, Text } from "@mantine/core";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
+import { useTranslationLanguageName } from "@/app/_helpers/use-content-language";
 import {
   feedFetchIntervalRange,
   feedItemLimitRange,
@@ -21,6 +22,7 @@ type Props = {
 // How feeds are fetched, and what a new one is set to.
 export function FeedSettings({ settings }: Props) {
   const translate = useTranslations("pages.settings.feeds");
+  const language = useTranslationLanguageName();
   const fetcher = useFetcher();
   const save = (changed: Partial<Settings>) =>
     void fetcher.submit(
@@ -54,7 +56,7 @@ export function FeedSettings({ settings }: Props) {
           </Text>
         </div>
         <Switch
-          label={translate("newFeedAutoTranslate")}
+          label={translate("newFeedAutoTranslate", { language })}
           defaultChecked={settings.newFeedAutoTranslate}
           onChange={(event) =>
             save({ newFeedAutoTranslate: event.currentTarget.checked })

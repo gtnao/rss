@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { parseAiModel } from "./ai-model";
 import { chatToolSettingsSchema } from "./chat-tool";
+import {
+  appLanguages,
+  type ContentLanguage,
+  contentLanguages,
+  defaultAppLanguage,
+} from "./language";
 import { translationEngines } from "./translation";
 
 export const settingInstructionsLength = { max: 2_000 };
@@ -40,9 +46,32 @@ const ranged = (range: { min: number; max: number }, fallback: number) =>
 const dailyLimit = (fallback: number) =>
   z.number().int().min(0).max(dailyAutomationLimit.max).catch(fallback);
 
+export const defaultTimeZone = "Asia/Tokyo";
+const timeZone = z
+  .string()
+  .refine((value) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  })
+  .catch(defaultTimeZone);
+// A language for what is made of articles, or null for the app's own.
+const contentLanguage = z.enum(contentLanguages).nullable().catch(null);
+
 // What the reader can set the app to do, each with what it is until set.
 // Whoever runs a copy of the app sets these for themselves.
 export const settingsSchema = z.object({
+  // The language the app speaks, and the zone its days and times are told
+  // in.
+  language: z.enum(appLanguages).catch(defaultAppLanguage),
+  timeZone,
+  // The language articles are translated into, and the one they are
+  // summarized in.
+  translationLanguage: contentLanguage,
+  summaryLanguage: contentLanguage,
   // The models asked.
   chatModel: model,
   summaryModel: model,
@@ -108,6 +137,18 @@ export const settingsSchema = z.object({
 
 export type Settings = z.infer<typeof settingsSchema>;
 export type SettingKey = keyof Settings;
+
+export function translationLanguageOf(
+  settings: Pick<Settings, "language" | "translationLanguage">,
+): ContentLanguage {
+  return settings.translationLanguage ?? settings.language;
+}
+
+export function summaryLanguageOf(
+  settings: Pick<Settings, "language" | "summaryLanguage">,
+): ContentLanguage {
+  return settings.summaryLanguage ?? settings.language;
+}
 
 // What is done to an article without being asked for.
 export type AutomationKind = "translate" | "summarize";

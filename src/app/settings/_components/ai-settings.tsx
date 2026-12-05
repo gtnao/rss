@@ -11,8 +11,10 @@ import {
 import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { useState } from "react";
 import { useFetcher } from "react-router";
-import { useTranslations } from "use-intl";
-import type { AiProvider } from "@/domain/ai-model";
+import { useLocale, useTranslations } from "use-intl";
+import { languageName } from "@/app/_helpers/use-content-language";
+import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
+import { contentLanguages } from "@/domain/language";
 import {
   dailyAutomationLimit,
   type Settings,
@@ -26,6 +28,8 @@ type AiSettings = Pick<
   | "summaryModel"
   | "translationEngine"
   | "translationModel"
+  | "translationLanguage"
+  | "summaryLanguage"
   | "chatInstructions"
   | "summaryInstructions"
   | "dailyAutoTranslations"
@@ -51,6 +55,7 @@ const providerLabels: Record<AiProvider, string> = {
 export function AiSettingsForm({ settings, providers, usedToday }: Props) {
   const translate = useTranslations("pages.settings.ai");
   const translateAction = useTranslations("actions");
+  const locale = useLocale();
   const fetcher = useFetcher<{ ok: boolean }>();
   const [draft, setDraft] = useState(settings);
   const set = <Key extends keyof AiSettings>(
@@ -92,11 +97,40 @@ export function AiSettingsForm({ settings, providers, usedToday }: Props) {
     <Select
       label={translate(key)}
       description={translate(`${key}Description`)}
-      placeholder={translate("modelAutomatic")}
+      placeholder={translate("modelAutomatic", {
+        model:
+          resolveAiModel(
+            null,
+            providers.map((provider) => provider.name),
+          )?.name ?? "",
+      })}
       data={modelsFor(draft[key])}
       value={draft[key]}
       onChange={(value) => set(key, value)}
       searchable
+      clearable
+      maw={420}
+    />
+  );
+  const languageField = (key: "translationLanguage" | "summaryLanguage") => (
+    <Select
+      label={translate(key)}
+      description={
+        key === "translationLanguage"
+          ? translate("translationLanguageDescription")
+          : undefined
+      }
+      placeholder={translate("contentLanguageAutomatic", {
+        language: languageName(locale, locale),
+      })}
+      data={contentLanguages.map((language) => ({
+        value: language,
+        label: languageName(language, locale),
+      }))}
+      value={draft[key]}
+      onChange={(value) =>
+        set(key, contentLanguages.find((each) => each === value) ?? null)
+      }
       clearable
       maw={420}
     />
@@ -137,6 +171,7 @@ export function AiSettingsForm({ settings, providers, usedToday }: Props) {
         onChange={(event) => set("chatInstructions", event.currentTarget.value)}
       />
       {modelField("summaryModel")}
+      {languageField("summaryLanguage")}
       <Textarea
         label={translate("summaryInstructions")}
         description={translate("summaryInstructionsDescription")}
@@ -167,6 +202,7 @@ export function AiSettingsForm({ settings, providers, usedToday }: Props) {
         maw={420}
       />
       {draft.translationEngine === "ai" && modelField("translationModel")}
+      {languageField("translationLanguage")}
       <div>
         <Text fw={600} size="sm">
           {translate("automation")}

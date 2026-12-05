@@ -1,6 +1,9 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { Hono } from "hono";
 import { createRequestHandler } from "react-router";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
+import type { Place } from "@/i18n/config";
+import { setRequestPlace } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
@@ -19,7 +22,16 @@ app.get("/api/health", async (c) => {
   await c.env.BUCKET.head("health");
   return c.json({ ok: true });
 });
-app.all("*", (c) => requestHandler(c.req.raw));
+// Every page is answered in the language and zone the reader set.
+const place = new AsyncLocalStorage<Place>();
+setRequestPlace(() => place.getStore());
+app.all("*", async (c) => {
+  const settings = await readSettings(getPrisma());
+  return place.run(
+    { locale: settings.language, timeZone: settings.timeZone },
+    () => requestHandler(c.req.raw),
+  );
+});
 
 export default {
   fetch: app.fetch,

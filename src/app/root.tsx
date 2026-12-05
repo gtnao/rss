@@ -20,7 +20,8 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { IntlProvider, useTranslations } from "use-intl";
-import { locale, messages, timeZone } from "@/i18n/config";
+import { appName, defaultPlace, messagesOf } from "@/i18n/config";
+import { currentPlace } from "@/i18n/translate";
 import { PageLoadingBar } from "./_components/navigation-progress";
 import { SessionGuard } from "./_components/session-guard";
 import { chosenFont } from "./_helpers/fonts/cookie";
@@ -30,14 +31,12 @@ import { findTheme } from "./_helpers/themes/definitions";
 import { mantineThemeFor } from "./_helpers/themes/mantine";
 import type { Route } from "./+types/root";
 
-const appName = messages.app.name;
-
 export async function loader({ request }: Route.LoaderArgs) {
   const [theme, font] = await Promise.all([
     chosenTheme(request),
     chosenFont(request),
   ]);
-  return { theme: theme.name, font: font.name };
+  return { theme: theme.name, font: font.name, place: currentPlace() };
 }
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -47,8 +46,9 @@ export function Layout({ children }: { children: ReactNode }) {
     findTheme(chosen?.theme),
   );
   const font = findFont(chosen?.font);
+  const { locale, timeZone } = chosen?.place ?? defaultPlace;
   return (
-    <html lang={locale} {...mantineHtmlProps}>
+    <html lang={locale} data-time-zone={timeZone} {...mantineHtmlProps}>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -77,7 +77,11 @@ export function Layout({ children }: { children: ReactNode }) {
         ))}
       </head>
       <body>
-        <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
+        <IntlProvider
+          locale={locale}
+          messages={messagesOf(locale)}
+          timeZone={timeZone}
+        >
           <MantineProvider
             theme={{ ...theme, fontFamily: font.family }}
             cssVariablesResolver={cssVariablesResolver}

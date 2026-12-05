@@ -25,6 +25,7 @@ import {
 } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { useTranslations } from "use-intl";
+import { useTranslationLanguageName } from "@/app/_helpers/use-content-language";
 
 type Toggle = { on: boolean; set: (on: boolean) => void };
 
@@ -66,6 +67,7 @@ export function ArticleActions(props: Props) {
   const translate = useTranslations("pages.articles.detail");
   const [chatMenuOpened, setChatMenuOpened] = useState(false);
   const common = useTranslations("actions");
+  const language = useTranslationLanguageName();
   const { read, favorite, readLater, clip, translation, summary } = props;
   const [removing, confirmRemove] = useDisclosure();
   return (
@@ -113,13 +115,13 @@ export function ArticleActions(props: Props) {
           <>
             {translation.offered && (
               <Action
-                label={translate(
+                label={
                   translation.shown == null
-                    ? "translate"
-                    : translation.shown
-                      ? "showOriginal"
-                      : "showTranslation",
-                )}
+                    ? translate("translate", { language })
+                    : translate(
+                        translation.shown ? "showOriginal" : "showTranslation",
+                      )
+                }
                 active={translation.shown === true}
                 loading={translation.pending}
                 onClick={() =>

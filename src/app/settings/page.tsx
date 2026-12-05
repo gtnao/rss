@@ -27,8 +27,7 @@ import { PageHeader } from "@/components/page-header";
 import { getAiProviders } from "@/di/ai-providers";
 import { getModelSource } from "@/di/model-source";
 import { automationDay, settingsSchema } from "@/domain/settings";
-import { timeZone } from "@/i18n/config";
-import { getTranslations } from "@/i18n/translate";
+import { currentPlace, getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readAutomationUsage, readSettings } from "@/queries/setting";
 import { updateSettings } from "@/usecases/setting/update";
@@ -40,6 +39,7 @@ import { FeedSettings } from "./_components/feed-settings";
 import { FontPicker } from "./_components/font-picker";
 import { InterestSettingsForm } from "./_components/interest-settings";
 import { ListSettings } from "./_components/list-settings";
+import { LocaleSettings } from "./_components/locale-settings";
 import { ReadingPreferences } from "./_components/reading-preferences";
 import { ThemePicker } from "./_components/theme-picker";
 import type { Route } from "./+types/page";
@@ -93,7 +93,9 @@ export async function loader({ request }: Route.LoaderArgs) {
       chosenFont(request),
       readPreferences(request),
       readSettings(db),
-      readAutomationUsage(db, { day: automationDay(new Date(), timeZone) }),
+      readAutomationUsage(db, {
+        day: automationDay(new Date(), currentPlace().timeZone),
+      }),
       // The providers are asked for their models only where they are
       // shown.
       Promise.all(
@@ -202,6 +204,9 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
 
         <Tabs.Panel value="appearance">
           <Stack gap="xl">
+            <Section title={translate("pages.settings.locale.title")}>
+              <LocaleSettings settings={settings} />
+            </Section>
             <Section
               title={translate("pages.settings.theme")}
               description={translate("pages.settings.themeDescription")}

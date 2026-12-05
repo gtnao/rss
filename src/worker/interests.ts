@@ -1,6 +1,5 @@
 import { getAiProviders } from "@/di/ai-providers";
 import { getInterestAdvisor } from "@/di/interest-advisor";
-import { locale } from "@/i18n/config";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { learnInterests } from "@/usecases/interest/learn";
@@ -22,14 +21,23 @@ export async function followInterests(input: {
   if (settings.learnInterests) {
     await learnInterests({
       deps,
-      input: { language: locale, settings, now, force: input.force },
+      input: {
+        language: settings.language,
+        settings,
+        now,
+        force: input.force,
+      },
     });
   }
   if (settings.recommendArticles) {
     await recommendArticles({
       deps,
       // Read again: the interests may just have been made out anew.
-      input: { language: locale, settings: await readSettings(db), now },
+      input: {
+        language: settings.language,
+        settings: await readSettings(db),
+        now,
+      },
     });
   }
 }

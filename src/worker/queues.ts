@@ -6,7 +6,7 @@ import { getArticleSource } from "@/di/article-source";
 import { getFeedSource } from "@/di/feed-source";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator } from "@/di/translator";
-import { locale, timeZone } from "@/i18n/config";
+import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { automateArticle } from "@/usecases/article/automate";
@@ -68,6 +68,7 @@ export const queueHandlers: Record<
       return;
     }
     if (job.data.task != null) {
+      const settings = await readSettings(getPrisma());
       const automated = await automateArticle({
         deps: {
           articleContentStore: getArticleContentStore(),
@@ -78,9 +79,12 @@ export const queueHandlers: Record<
         input: {
           articleId: job.data.articleId,
           kind: job.data.task,
-          language: locale,
-          timeZone,
-          settings: await readSettings(getPrisma()),
+          language:
+            job.data.task === "translate"
+              ? translationLanguageOf(settings)
+              : summaryLanguageOf(settings),
+          timeZone: settings.timeZone,
+          settings,
         },
       });
       // Not tried again: the attempt is counted against the day's

@@ -56,7 +56,7 @@ import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator } from "@/di/translator";
 import { isWrittenIn } from "@/domain/language";
-import { locale } from "@/i18n/config";
+import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle } from "@/queries/article";
@@ -94,14 +94,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
   const store = getArticleContentStore();
   const openChatId = new URL(request.url).searchParams.get(articleChatParam);
-  const [content, translatedContent, chats, openChat] = await Promise.all([
-    store.get({ articleId: article.id }),
-    article.translation == null
-      ? null
-      : store.getTranslation({ articleId: article.id }),
-    listChats(getPrisma(), { articleId: article.id }),
-    openChatId == null ? null : findChat(getPrisma(), { id: openChatId }),
-  ]);
+  const [content, translatedContent, chats, openChat, settings] =
+    await Promise.all([
+      store.get({ articleId: article.id }),
+      article.translation == null
+        ? null
+        : store.getTranslation({ articleId: article.id }),
+      listChats(getPrisma(), { articleId: article.id }),
+      openChatId == null ? null : findChat(getPrisma(), { id: openChatId }),
+      readSettings(getPrisma()),
+    ]);
   return {
     article: {
       id: article.id,
@@ -125,7 +127,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     chats: chats.map((chat) => ({ id: chat.id, title: chat.title })),
     // An article already in the reader's language is not offered a
     // translation.
-    ownLanguage: content != null && isWrittenIn(content, locale),
+    ownLanguage:
+      content != null && isWrittenIn(content, translationLanguageOf(settings)),
     // The conversation open beside the article: one about this article.
     openChat:
       openChat?.article?.id === article.id
@@ -202,7 +205,12 @@ export async function action({ params, request }: Route.ActionArgs) {
             translator: getTranslator(),
             aiProviders: getAiProviders(),
           },
-          input: { articleId, language: locale, automatic: false, settings },
+          input: {
+            articleId,
+            language: translationLanguageOf(settings),
+            automatic: false,
+            settings,
+          },
         })
       : await summarizeArticle({
           deps: {
@@ -212,7 +220,7 @@ export async function action({ params, request }: Route.ActionArgs) {
           },
           input: {
             articleId,
-            language: locale,
+            language: summaryLanguageOf(settings),
             automatic: false,
             settings,
           },

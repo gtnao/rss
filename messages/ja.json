@@ -81,7 +81,7 @@
         "removeFavorite": "お気に入りから外す",
         "addReadLater": "あとで読むに追加",
         "removeReadLater": "あとで読むから外す",
-        "translate": "日本語に翻訳",
+        "translate": "{language}に翻訳",
         "showOriginal": "原文を表示",
         "showTranslation": "翻訳を表示",
         "summarize": "要約する",
@@ -134,7 +134,7 @@
         },
         "automation": {
           "title": "届いた記事に自動で行う",
-          "translate": "日本語に翻訳",
+          "translate": "{language}に翻訳",
           "summarize": "要約",
           "description": "最初に取り込む記事から行います。1 日の上限は設定で決められ、あとからフィードのメニューでも切り替えられます"
         }
@@ -164,7 +164,7 @@
           "fetchOlder": "古い記事をさらに取得",
           "automation": "届いた記事に自動で行う",
           "auto": {
-            "translate": "日本語に翻訳",
+            "translate": "{language}に翻訳",
             "summarize": "要約"
           }
         }
@@ -195,7 +195,7 @@
         "itemLimitDescription": "フィードに並ぶ新しい順に、この件数までを取り込みます（10〜100）。それより古いものは、フィードのメニューの「古い記事をさらに取得」で取れます",
         "newFeed": "新しいフィードの初期設定",
         "newFeedDescription": "フィードを追加するときの初期値です。追加画面でフィードごとに変えられ、チャットから追加したフィードにはこのまま使われます",
-        "newFeedAutoTranslate": "届いた記事を日本語に翻訳",
+        "newFeedAutoTranslate": "届いた記事を{language}に翻訳",
         "newFeedAutoSummarize": "届いた記事を要約",
         "fetchInterval": "フィードを取りに行く間隔",
         "fetchIntervalDescription": "30 分きざみで、30〜1440 分。手動の更新はいつでもできます",
@@ -203,10 +203,10 @@
       },
       "ai": {
         "title": "AI",
-        "description": "チャットと要約に使うモデルと、頼み方を決めます。モデルを選ばない場合、OpenAI のキーがあれば gpt-5-mini、Anthropic だけなら claude-opus-5-5 を使います。翻訳は Google 翻訳を使います",
+        "description": "チャット、要約、翻訳に使うモデルと、頼み方を決めます。モデルを「おまかせ」にすると、OpenAI のキーがあれば gpt-5-mini、Anthropic だけなら claude-opus-5-5 を使います",
         "noProvider": "AI のキーが設定されていません。OPENAI_API_KEY か ANTHROPIC_API_KEY をシークレットに登録すると使えます",
         "providers": "使えるプロバイダ: {names}",
-        "modelAutomatic": "おまかせ",
+        "modelAutomatic": "おまかせ（{model}）",
         "chosenBefore": "以前の選択",
         "chatModel": "チャットのモデル",
         "chatModelDescription": "賢いモデルほど返答は良くなり、遅く高くなります",
@@ -229,7 +229,11 @@
           "ai": "AI"
         },
         "translationModel": "翻訳のモデル",
-        "translationModelDescription": "変えたあとは、記事の「翻訳し直す」でやり直せます"
+        "translationModelDescription": "変えたあとは、記事の「翻訳し直す」でやり直せます",
+        "translationLanguage": "翻訳先の言語",
+        "translationLanguageDescription": "すでにこの言語で書かれた記事は翻訳しません。変える前に翻訳した記事は、翻訳し直すまで前の言語のままです",
+        "summaryLanguage": "要約の言語",
+        "contentLanguageAutomatic": "アプリの言語に合わせる（{language}）"
       },
       "font": "フォント",
       "fontDescription": "アプリ全体の文字に使います。端末にないフォントはこのアプリが配信し、表示に必要な文字の分だけ読み込みます",
@@ -242,7 +246,7 @@
         "title": "一覧の表示",
         "description": "翻訳や要約のある記事を、一覧でどう見せるかを決めます",
         "translatedTitles": "翻訳したタイトルを表示",
-        "translatedTitlesDescription": "翻訳済みの記事は、元のタイトルの代わりに日本語のタイトルを出します",
+        "translatedTitlesDescription": "翻訳済みの記事は、元のタイトルの代わりに翻訳したタイトルを出します",
         "summaries": "要約を表示",
         "summariesDescription": "要約済みの記事は、抜粋の代わりに要約の最初の一文を出します",
         "excerptLines": "抜粋の行数",
@@ -315,6 +319,13 @@
             "description": "既読、お気に入り、あとで読むを変更する"
           }
         }
+      },
+      "locale": {
+        "title": "言語と地域",
+        "language": "アプリの言語",
+        "languageDescription": "画面の表示と、チャットの返答に使います",
+        "timeZone": "タイムゾーン",
+        "timeZoneDescription": "日付と時刻の表示と、1 日あたりの上限の区切りに使います"
       }
     },
     "folders": {

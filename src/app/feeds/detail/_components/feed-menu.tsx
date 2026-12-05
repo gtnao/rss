@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
 import { NewFolderForm } from "@/app/_components/navigation/new-folder-button";
+import { useTranslationLanguageName } from "@/app/_helpers/use-content-language";
 import { Form } from "@/components/form";
 import { feedNameLength } from "@/domain/feed";
 
@@ -59,6 +60,7 @@ export function FeedMenu({
   onFetchOlder,
 }: Props) {
   const translate = useTranslations("pages.feeds.detail.menu");
+  const language = useTranslationLanguageName();
   const pausing = useFetcher();
   const automating = useFetcher();
   const [renaming, rename] = useDisclosure();
@@ -146,7 +148,9 @@ export function FeedMenu({
                   )
                 }
               >
-                {translate(`auto.${kind}`)}
+                {kind === "translate"
+                  ? translate("auto.translate", { language })
+                  : translate("auto.summarize")}
               </Menu.Item>
             );
           })}
