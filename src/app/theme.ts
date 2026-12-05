@@ -47,6 +47,8 @@ export const baseVariables = {
     "--app-color-border": "var(--mantine-color-gray-2)",
     "--app-color-placeholder": "var(--mantine-color-gray-1)",
     "--app-color-accent-text": "var(--mantine-color-indigo-7)",
+    // Behind a passage the reader marked.
+    "--app-color-highlight": "var(--mantine-color-yellow-2)",
     // The series of a chart, told apart by people who see colors
     // differently too.
     "--app-chart-1": "#257de0",
@@ -62,6 +64,8 @@ export const baseVariables = {
     "--app-color-border": "var(--mantine-color-dark-5)",
     "--app-color-placeholder": "var(--mantine-color-dark-6)",
     "--app-color-accent-text": "var(--mantine-color-indigo-3)",
+    "--app-color-highlight":
+      "color-mix(in srgb, var(--mantine-color-yellow-6) 40%, transparent)",
     "--app-chart-1": "#338ced",
     "--app-chart-2": "#e76624",
     "--app-chart-3": "#00a888",

@@ -33,6 +33,7 @@ export async function deleteFeed({ deps, input }: Args): Promise<Result> {
       favorite: { is: null },
       readLater: { is: null },
       clip: { is: null },
+      highlights: { none: {} },
     },
     select: { id: true },
   });

@@ -11,6 +11,9 @@ export const routes = {
     // The article with a conversation about it open beside it.
     chat: (id: string, chatId: string) =>
       `/articles/${encodeURIComponent(id)}?${articleChatParam}=${encodeURIComponent(chatId)}`,
+    // Where passages of an article are marked and noted on.
+    highlights: (id: string) =>
+      `/articles/${encodeURIComponent(id)}/highlights`,
     // Where articles are marked read apart from their own pages.
     reads: "/articles/reads",
   },
@@ -28,6 +31,11 @@ export const routes = {
   settings: "/settings",
   usage: "/usage",
   search: "/search",
+  highlights: {
+    list: "/highlights",
+    // The highlights as a Markdown file.
+    export: "/highlights/export",
+  },
   digests: "/digests",
   folders: {
     // Where folders are made and put in order.

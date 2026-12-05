@@ -1,0 +1,85 @@
+.area {
+  position: relative;
+}
+
+/* The passages the reader marked, painted where they stand. */
+:global(::highlight(article-highlight)) {
+  background-color: var(--app-color-highlight);
+  color: inherit;
+}
+
+.add {
+  position: absolute;
+  z-index: 10;
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.list {
+  margin-top: calc(var(--mantine-spacing-xl) * 1.5);
+  padding-top: var(--mantine-spacing-lg);
+  border-top: 1px solid var(--app-color-border);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.title {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin: 0;
+  color: var(--app-color-accent-text);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hint {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: var(--mantine-spacing-xs);
+  align-items: flex-start;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.quote {
+  margin: 0;
+  padding: 0.125rem 0 0.125rem var(--mantine-spacing-sm);
+  border-left: 3px solid var(--app-color-highlight);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0.375rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  .quote + & {
+    padding-left: calc(var(--mantine-spacing-sm) + 3px);
+    color: var(--mantine-color-dimmed);
+  }
+}
+
+.form {
+  margin-top: 0.5rem;
+}
+
+.actions {
+  flex: none;
+}

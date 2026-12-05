@@ -26,7 +26,8 @@
     "usage": "AI usage",
     "manageFeeds": "Manage feeds",
     "search": "Search",
-    "digests": "Digest"
+    "digests": "Digest",
+    "highlights": "Highlights"
   },
   "actions": {
     "add": "Add",
@@ -107,7 +108,16 @@
         },
         "retranslate": "Translate again",
         "resummarize": "Summarize again",
-        "sameStory": "Other tellings of this story"
+        "sameStory": "Other tellings of this story",
+        "highlights": {
+          "title": "Highlights and notes",
+          "add": "Highlight",
+          "addNote": "Add a note",
+          "editNote": "Edit the note",
+          "remove": "Remove",
+          "note": "Note",
+          "hint": "Select a passage above to highlight it"
+        }
       },
       "addFeed": "Add feed",
       "favorite": {
@@ -592,6 +602,12 @@
         "noArticles": "No articles arrived over the last day",
         "unavailable": "The AI could not write it. Check the keys and the model in the settings"
       }
+    },
+    "highlights": {
+      "title": "Highlights",
+      "export": "Export as Markdown",
+      "empty": "No highlights yet",
+      "emptyDescription": "Select a passage in an article to highlight it and note something of it"
     }
   },
   "errors": {

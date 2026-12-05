@@ -20,7 +20,8 @@ type Args = {
 type Result = UsecaseResult<never, { deletedCount: number }>;
 
 // Drops the articles no longer kept, with what they say. Those the reader
-// marked as a favorite or for later, or clipped, are kept for good.
+// marked as a favorite or for later, clipped, or marked a passage of, are
+// kept for good.
 export async function purgeArticles({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
   const articles = await db.article.findMany({
@@ -30,6 +31,7 @@ export async function purgeArticles({ deps, input }: Args): Promise<Result> {
       favorite: { is: null },
       readLater: { is: null },
       clip: { is: null },
+      highlights: { none: {} },
       ...(input.keepUnread ? { read: { isNot: null } } : {}),
     },
     select: { id: true },

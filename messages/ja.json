@@ -26,7 +26,8 @@
     "usage": "AI 利用状況",
     "manageFeeds": "フィードの管理",
     "search": "検索",
-    "digests": "ダイジェスト"
+    "digests": "ダイジェスト",
+    "highlights": "ハイライト"
   },
   "actions": {
     "add": "追加",
@@ -107,7 +108,16 @@
         },
         "retranslate": "翻訳し直す",
         "resummarize": "作り直す",
-        "sameStory": "同じ話題の記事"
+        "sameStory": "同じ話題の記事",
+        "highlights": {
+          "title": "ハイライトとメモ",
+          "add": "ハイライト",
+          "addNote": "メモを追加",
+          "editNote": "メモを編集",
+          "remove": "削除",
+          "note": "メモ",
+          "hint": "本文を選択するとハイライトできます"
+        }
       },
       "addFeed": "フィードを追加",
       "favorite": {
@@ -592,6 +602,12 @@
         "noArticles": "直近 1 日に届いた記事がありません",
         "unavailable": "AI に書かせることができませんでした。キーとモデルの設定を確認してください"
       }
+    },
+    "highlights": {
+      "title": "ハイライト",
+      "export": "Markdown で書き出す",
+      "empty": "ハイライトはまだありません",
+      "emptyDescription": "記事の本文を選択すると、その箇所をハイライトしてメモを付けられます"
     }
   },
   "errors": {

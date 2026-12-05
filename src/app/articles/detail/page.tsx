@@ -62,6 +62,7 @@ import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle, listStoryArticles } from "@/queries/article";
 import { findChat, listChats } from "@/queries/chat";
+import { listArticleHighlights } from "@/queries/highlight";
 import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
@@ -72,6 +73,7 @@ import { translateArticle } from "@/usecases/article/translate";
 import { unclipArticle } from "@/usecases/article/unclip";
 import { storedMessage } from "@/usecases/chat/respond";
 import { ArticleActions } from "./_components/article-actions";
+import { HighlightArea, HighlightList } from "./_components/highlights";
 import { actionSchema } from "./_helpers/action-schema";
 import type { Route } from "./+types/page";
 import classes from "./page.module.css";
@@ -95,23 +97,32 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
   const store = getArticleContentStore();
   const openChatId = new URL(request.url).searchParams.get(articleChatParam);
-  const [content, translatedContent, chats, openChat, settings, sameStory] =
-    await Promise.all([
-      store.get({ articleId: article.id }),
-      article.translation == null
-        ? null
-        : store.getTranslation({ articleId: article.id }),
-      listChats(getPrisma(), { articleId: article.id }),
-      openChatId == null ? null : findChat(getPrisma(), { id: openChatId }),
-      readSettings(getPrisma()),
-      article.storyId == null
-        ? []
-        : listStoryArticles(getPrisma(), {
-            storyId: article.storyId,
-            exceptArticleId: article.id,
-          }),
-    ]);
+  const [
+    content,
+    translatedContent,
+    chats,
+    openChat,
+    settings,
+    sameStory,
+    highlights,
+  ] = await Promise.all([
+    store.get({ articleId: article.id }),
+    article.translation == null
+      ? null
+      : store.getTranslation({ articleId: article.id }),
+    listChats(getPrisma(), { articleId: article.id }),
+    openChatId == null ? null : findChat(getPrisma(), { id: openChatId }),
+    readSettings(getPrisma()),
+    article.storyId == null
+      ? []
+      : listStoryArticles(getPrisma(), {
+          storyId: article.storyId,
+          exceptArticleId: article.id,
+        }),
+    listArticleHighlights(getPrisma(), { articleId: article.id }),
+  ]);
   return {
+    highlights: highlights.map(({ id, text, note }) => ({ id, text, note })),
     // The articles of other feeds that tell the same story.
     sameStory,
     article: {
@@ -540,9 +551,22 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           )}
 
           {content != null ? (
-            <Markdown codeCopyLabels={codeCopyLabels}>
-              {translated ? translation.content : content}
-            </Markdown>
+            <>
+              <HighlightArea
+                articleId={article.id}
+                highlights={loaderData.highlights.filter(
+                  (highlight) => highlight.text !== "",
+                )}
+              >
+                <Markdown codeCopyLabels={codeCopyLabels}>
+                  {translated ? translation.content : content}
+                </Markdown>
+              </HighlightArea>
+              <HighlightList
+                articleId={article.id}
+                highlights={loaderData.highlights}
+              />
+            </>
           ) : awaitingContent ? (
             <EmptyState
               mt="xl"
