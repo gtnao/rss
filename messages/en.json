@@ -461,7 +461,8 @@
         "translation": "Google Translate",
         "translationDescription": "US dollars for a million characters (listed at {listed, number})",
         "noModels": "Prices show here once there is a model to ask"
-      }
+      },
+      "groups": "In this category"
     },
     "folders": {
       "detail": {

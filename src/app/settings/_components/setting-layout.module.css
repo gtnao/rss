@@ -4,6 +4,11 @@
 
 .heading {
   margin-bottom: var(--mantine-spacing-sm);
+
+  /* Scrolled to, a group stops clear of the top of the screen. */
+  & > [data-setting-group] {
+    scroll-margin-top: var(--mantine-spacing-xl);
+  }
 }
 
 .rows {

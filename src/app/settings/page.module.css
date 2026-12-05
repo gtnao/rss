@@ -13,3 +13,27 @@
 .category {
   flex: none;
 }
+
+.layout {
+  display: flex;
+  gap: calc(var(--mantine-spacing-xl) * 1.5);
+  align-items: flex-start;
+}
+
+.panels {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Beside the settings where there is room, staying while they scroll. */
+.groups {
+  display: none;
+  position: sticky;
+  top: var(--mantine-spacing-xl);
+  flex: none;
+  width: 12rem;
+
+  @media (min-width: 80em) {
+    display: block;
+  }
+}

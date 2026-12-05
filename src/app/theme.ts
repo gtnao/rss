@@ -48,8 +48,12 @@ export const baseVariables = {
     "--app-color-placeholder": "var(--mantine-color-gray-1)",
     "--app-color-accent-text": "var(--mantine-color-indigo-7)",
     // Behind a passage the reader marked.
-    "--app-color-highlight": "var(--mantine-color-yellow-2)",
-    "--app-color-highlight-active": "var(--mantine-color-yellow-4)",
+    // See-through, so that it shows on a theme's own paper, yellow ones
+    // included.
+    "--app-color-highlight":
+      "color-mix(in srgb, var(--mantine-color-yellow-5) 42%, transparent)",
+    "--app-color-highlight-active":
+      "color-mix(in srgb, var(--mantine-color-orange-5) 50%, transparent)",
     // The series of a chart, told apart by people who see colors
     // differently too.
     "--app-chart-1": "#257de0",
@@ -66,9 +70,9 @@ export const baseVariables = {
     "--app-color-placeholder": "var(--mantine-color-dark-6)",
     "--app-color-accent-text": "var(--mantine-color-indigo-3)",
     "--app-color-highlight":
-      "color-mix(in srgb, var(--mantine-color-yellow-6) 40%, transparent)",
+      "color-mix(in srgb, var(--mantine-color-yellow-6) 26%, transparent)",
     "--app-color-highlight-active":
-      "color-mix(in srgb, var(--mantine-color-yellow-5) 65%, transparent)",
+      "color-mix(in srgb, var(--mantine-color-yellow-5) 46%, transparent)",
     "--app-chart-1": "#338ced",
     "--app-chart-2": "#e76624",
     "--app-chart-3": "#00a888",

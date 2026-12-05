@@ -1,4 +1,4 @@
-import { Tabs } from "@mantine/core";
+import { TableOfContents, Tabs } from "@mantine/core";
 import {
   IconAdjustments,
   IconBook2,
@@ -202,43 +202,63 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           ))}
         </Tabs.List>
 
-        <Tabs.Panel value="general">
-          <GeneralPanel
-            settings={settings}
-            themes={themes}
-            theme={loaderData.chosen}
-            fonts={fonts}
-            font={loaderData.chosenFont}
+        <div className={classes.layout}>
+          <div className={classes.panels}>
+            <Tabs.Panel value="general">
+              <GeneralPanel
+                settings={settings}
+                themes={themes}
+                theme={loaderData.chosen}
+                fonts={fonts}
+                font={loaderData.chosenFont}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="reading">
+              <ReadingPanel
+                preferences={loaderData.preferences}
+                settings={settings}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="feeds">
+              <FeedsPanel
+                settings={settings}
+                available={{ ai, stories: services.openai }}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="ai">
+              <AiPanel
+                settings={settings}
+                available={services}
+                providers={loaderData.providers}
+                usedToday={loaderData.usedToday}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="interests">
+              <InterestsPanel
+                // What the app made out anew is shown in place of what was.
+                key={settings.learnedInterests}
+                settings={settings}
+                available={ai}
+              />
+            </Tabs.Panel>
+          </div>
+          {/* The groups of the category shown, each a way to it. */}
+          <TableOfContents
+            // Found again when another category is shown.
+            key={category}
+            className={classes.groups}
+            aria-label={translate("pages.settings.groups")}
+            variant="light"
+            size="sm"
+            radius="sm"
+            scrollSpyOptions={{ selector: "[data-setting-group]" }}
+            getControlProps={({ data }) => ({
+              onClick: () =>
+                data.getNode().scrollIntoView({ behavior: "smooth" }),
+              children: data.value,
+            })}
           />
-        </Tabs.Panel>
-        <Tabs.Panel value="reading">
-          <ReadingPanel
-            preferences={loaderData.preferences}
-            settings={settings}
-          />
-        </Tabs.Panel>
-        <Tabs.Panel value="feeds">
-          <FeedsPanel
-            settings={settings}
-            available={{ ai, stories: services.openai }}
-          />
-        </Tabs.Panel>
-        <Tabs.Panel value="ai">
-          <AiPanel
-            settings={settings}
-            available={services}
-            providers={loaderData.providers}
-            usedToday={loaderData.usedToday}
-          />
-        </Tabs.Panel>
-        <Tabs.Panel value="interests">
-          <InterestsPanel
-            // What the app made out anew is shown in place of what was.
-            key={settings.learnedInterests}
-            settings={settings}
-            available={ai}
-          />
-        </Tabs.Panel>
+        </div>
       </Tabs>
     </PageContainer>
   );

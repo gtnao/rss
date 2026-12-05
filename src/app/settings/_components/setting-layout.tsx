@@ -12,7 +12,8 @@ export function SettingGroup(props: {
   return (
     <section className={classes.group}>
       <div className={classes.heading}>
-        <Title order={2} size="h4">
+        {/* Named for the list of the page's groups, which finds it by this. */}
+        <Title order={2} size="h4" data-setting-group>
           {props.title}
         </Title>
         {props.description != null && (

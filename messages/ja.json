@@ -461,7 +461,8 @@
         "translation": "Google 翻訳",
         "translationDescription": "100 万文字あたりの米ドル（公表価格は {listed, number}）",
         "noModels": "使うモデルが決まると、ここに単価が並びます"
-      }
+      },
+      "groups": "このカテゴリの項目"
     },
     "folders": {
       "detail": {
