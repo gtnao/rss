@@ -11,3 +11,8 @@
   text-decoration: none;
   cursor: grab;
 }
+
+.address {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

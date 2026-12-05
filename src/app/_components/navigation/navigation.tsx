@@ -1,18 +1,10 @@
-import {
-  ActionIcon,
-  Group,
-  ScrollArea,
-  Text,
-  ThemeIcon,
-  Tooltip,
-} from "@mantine/core";
+import { ActionIcon, Group, ScrollArea, Text, Tooltip } from "@mantine/core";
 import {
   IconBookmark,
   IconInbox,
   IconMessages,
   IconPaperclip,
   IconPlus,
-  IconRss,
   IconSettings,
   IconStar,
 } from "@tabler/icons-react";
@@ -49,9 +41,7 @@ export function Navigation({
   return (
     <div className={classes.root}>
       <Group gap="sm" px="sm" h={56} wrap="nowrap">
-        <ThemeIcon size={30} radius="md">
-          <IconRss size={18} stroke={2.4} />
-        </ThemeIcon>
+        <img src="/icon.svg" alt="" width={30} height={30} />
         <Text fw={800} fz="lg">
           {translate("app.name")}
         </Text>

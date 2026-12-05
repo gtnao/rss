@@ -22,10 +22,13 @@ import {
 import { IntlProvider, useTranslations } from "use-intl";
 import { locale, messages, timeZone } from "@/i18n/config";
 import { PageLoadingBar } from "./_components/navigation-progress";
+import { SessionGuard } from "./_components/session-guard";
 import { chosenTheme } from "./_helpers/themes/cookie";
 import { findTheme } from "./_helpers/themes/definitions";
 import { mantineThemeFor } from "./_helpers/themes/mantine";
 import type { Route } from "./+types/root";
+
+const appName = messages.app.name;
 
 export async function loader({ request }: Route.LoaderArgs) {
   return { theme: (await chosenTheme(request)).name };
@@ -39,7 +42,24 @@ export function Layout({ children }: { children: ReactNode }) {
     <html lang={locale} {...mantineHtmlProps}>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="viewport"
+          // Under the home indicator of a phone too: what sits at the bottom
+          // keeps clear of it by the safe area.
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link
+          rel="manifest"
+          href="/manifest.webmanifest"
+          // Asked for with the login's cookies: without them the service in
+          // front of the app answers with its login page.
+          crossOrigin="use-credentials"
+        />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content={appName} />
         <ColorSchemeScript defaultColorScheme="auto" />
         <Meta />
         <Links />
@@ -52,6 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
             defaultColorScheme="auto"
           >
             <PageLoadingBar />
+            <SessionGuard />
             <Notifications position="bottom-center" />
             {children}
           </MantineProvider>

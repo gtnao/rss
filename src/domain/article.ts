@@ -42,6 +42,22 @@ export function normalizeArticleUrl(value: string): string | null {
 
 // What an article is called until its page has been read: its address, as
 // it is said aloud.
+// The address among what another app shared: it comes in a field of its own,
+// or within the text or the title shared with it.
+export function sharedArticleUrl(shared: {
+  url: string | null;
+  text: string | null;
+  title: string | null;
+}): string | null {
+  for (const value of [shared.url, shared.text, shared.title]) {
+    const found = /https?:\/\/[^\s<>"]+/.exec(value ?? "")?.[0];
+    if (found != null) {
+      return found;
+    }
+  }
+  return null;
+}
+
 export function articleTitleFromUrl(url: string): string {
   return articleTitle(url.replace(/^https?:\/\//, "").replace(/\/$/, ""));
 }

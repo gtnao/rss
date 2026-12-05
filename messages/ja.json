@@ -153,7 +153,8 @@
       "readOnScrollDescription": "一覧で画面の上へ通り過ぎた記事を、開かなくても既読にします",
       "clipping": "クリップ",
       "bookmarkletDescription": "下のボタンをブラウザのブックマークバーにドラッグしてください。読んでいるページでそれを押すと、そのページをクリップする画面が開きます",
-      "bookmarkletLabel": "RSS にクリップ"
+      "bookmarkletLabel": "RSS にクリップ",
+      "shareDescription": "スマートフォンでは、ホーム画面に追加すると使えます。Android は共有メニューに RSS が出ます。iPhone は「ショートカット」アプリで、共有シートから URL を受け取り、下の URL の後ろに「URL エンコード」した入力をつなげて「URL を開く」ショートカットを作ると、共有メニューからクリップできます"
     },
     "folders": {
       "detail": {

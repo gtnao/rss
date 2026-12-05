@@ -1,6 +1,6 @@
-import { Text } from "@mantine/core";
+import { Code, Text } from "@mantine/core";
 import { IconPaperclip } from "@tabler/icons-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { routes } from "@/app/_helpers/routes";
 import classes from "./clip-bookmarklet.module.css";
@@ -10,12 +10,13 @@ import classes from "./clip-bookmarklet.module.css";
 export function ClipBookmarklet() {
   const translate = useTranslations("pages.settings");
   const link = useRef<HTMLAnchorElement>(null);
+  const [clipUrl, setClipUrl] = useState(`${routes.clips.new()}?url=`);
   // Set on the element itself: React does not render an address that runs
   // script. It needs the site's own address, which only the browser knows.
   useEffect(() => {
-    const target = JSON.stringify(
-      `${window.location.origin}${routes.clips.new()}?url=`,
-    );
+    const address = `${window.location.origin}${routes.clips.new()}?url=`;
+    setClipUrl(address);
+    const target = JSON.stringify(address);
     link.current?.setAttribute(
       "href",
       `javascript:void(location.href=${target}+encodeURIComponent(location.href))`,
@@ -35,6 +36,12 @@ export function ClipBookmarklet() {
         <IconPaperclip size={15} />
         {translate("bookmarkletLabel")}
       </a>
+      <Text size="sm" c="dimmed" mt="lg" mb="xs">
+        {translate("shareDescription")}
+      </Text>
+      <Code block className={classes.address}>
+        {clipUrl}
+      </Code>
     </div>
   );
 }

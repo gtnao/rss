@@ -6,7 +6,7 @@ import { routes } from "@/app/_helpers/routes";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
-import { articleUrlLength } from "@/domain/article";
+import { articleUrlLength, sharedArticleUrl } from "@/domain/article";
 import { getTranslations } from "@/i18n/translate";
 import { clipArticle } from "@/usecases/article/clip";
 import { NewClipForm } from "./_components/new-clip-form";
@@ -18,15 +18,17 @@ export function meta() {
 }
 
 // The address to clip can be handed over in the page's own: that is how the
-// bookmarklet passes the page it was used on. It is only filled in. Clipping
-// takes the reader sending the form.
+// bookmarklet passes the page it was used on, and how a phone passes what
+// was shared to the installed app. It is only filled in. Clipping takes the
+// reader sending the form.
 export function loader({ request }: Route.LoaderArgs) {
-  return {
-    url: (new URL(request.url).searchParams.get("url") ?? "").slice(
-      0,
-      articleUrlLength.max,
-    ),
-  };
+  const given = new URL(request.url).searchParams;
+  const url = sharedArticleUrl({
+    url: given.get("url"),
+    text: given.get("text"),
+    title: given.get("title"),
+  });
+  return { url: (url ?? "").slice(0, articleUrlLength.max) };
 }
 
 export async function action({ request }: Route.ActionArgs) {
