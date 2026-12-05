@@ -5,9 +5,9 @@ import {
   highlightTextLength,
 } from "@/domain/highlight";
 import { addHighlight } from "@/usecases/highlight/add";
-import { commentOnHighlight } from "@/usecases/highlight/comment";
 import { removeHighlight } from "@/usecases/highlight/remove";
-import { removeHighlightComment } from "@/usecases/highlight/uncomment";
+import { addHighlightComment } from "@/usecases/highlight-comment/add";
+import { removeHighlightComment } from "@/usecases/highlight-comment/remove";
 import type { Route } from "./+types/route";
 
 const actionSchema = z.discriminatedUnion("intent", [
@@ -43,7 +43,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     return { ok: true as const, highlightId: result.highlightId };
   }
   if (input.intent === "comment") {
-    const result = await commentOnHighlight({
+    const result = await addHighlightComment({
       input: { highlightId: input.highlightId, text: input.text },
     });
     if (!result.ok) {

@@ -10,7 +10,7 @@ type Result = UsecaseResult<
 >;
 
 // Writes a comment on a marked passage, after those there are.
-export async function commentOnHighlight({ input }: Args): Promise<Result> {
+export async function addHighlightComment({ input }: Args): Promise<Result> {
   const text = input.text.trim().slice(0, highlightCommentLength.max);
   if (text === "") {
     return { ok: false, failure: { kind: "empty" } };

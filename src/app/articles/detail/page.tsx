@@ -12,13 +12,9 @@ import {
 import {
   IconAlertCircle,
   IconArrowLeft,
-  IconArrowsMaximize,
   IconExternalLink,
   IconFileOff,
-  IconFiles,
-  IconRefresh,
   IconSparkles,
-  IconX,
 } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -35,18 +31,11 @@ import {
   type ActionFailure,
   actionFailure,
 } from "@/app/_helpers/action-result";
-import {
-  type ArticleMark,
-  noteMarked,
-  noteRead,
-  useArticleMarks,
-} from "@/app/_helpers/article-marks";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { articleChatParam, routes } from "@/app/_helpers/routes";
 import { useAppHotkeys } from "@/app/_helpers/use-app-hotkeys";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { useScrolledPast } from "@/app/_helpers/use-scrolled-past";
-import { Conversation } from "@/app/chats/_components/conversation";
 import { Markdown } from "@/components/markdown";
 import { PageContainer } from "@/components/page-container";
 import { RemoteImage } from "@/components/remote-image";
@@ -56,6 +45,7 @@ import { getArticleContentStore } from "@/di/article-content-store";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator, hasTranslationService } from "@/di/translator";
+import { storedMessage } from "@/domain/chat-history";
 import { isWrittenIn } from "@/domain/language";
 import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getTranslations } from "@/i18n/translate";
@@ -71,10 +61,13 @@ import { markArticlesRead } from "@/usecases/article/read";
 import { summarizeArticle } from "@/usecases/article/summarize";
 import { translateArticle } from "@/usecases/article/translate";
 import { unclipArticle } from "@/usecases/article/unclip";
-import { storedMessage } from "@/usecases/chat/respond";
 import { ArticleActions } from "./_components/article-actions";
+import { ChatPanel } from "./_components/chat-panel";
 import { HighlightArea } from "./_components/highlights";
+import { RedoButton } from "./_components/redo-button";
+import { SameStory } from "./_components/same-story";
 import { actionSchema } from "./_helpers/action-schema";
+import { useMark, useRead } from "./_helpers/use-marks";
 import type { Route } from "./+types/page";
 import classes from "./page.module.css";
 
@@ -534,28 +527,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
               </section>
             )}
 
-            {loaderData.sameStory.length > 0 && (
-              <section className={classes.summary}>
-                <h2 className={classes.summaryTitle}>
-                  <IconFiles size={14} />
-                  {translate("pages.articles.detail.sameStory")}
-                </h2>
-                <ul className={classes.sameStory}>
-                  {loaderData.sameStory.map((other) => (
-                    <li key={other.id}>
-                      <Link to={routes.articles.detail(other.id)}>
-                        {other.title}
-                      </Link>
-                      {other.feedTitle != null && (
-                        <Text span size="xs" c="dimmed" ml={6}>
-                          {other.feedTitle}
-                        </Text>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            <SameStory articles={loaderData.sameStory} />
 
             {content != null ? (
               <HighlightArea
@@ -601,113 +573,8 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
         </div>
       </article>
       {openChat != null && (
-        <aside className={classes.chat}>
-          <Conversation
-            key={openChat.id}
-            chat={openChat}
-            about="article"
-            messages={openChat.messages}
-            variant="panel"
-            header={(title) => (
-              <div className={classes.chatBar}>
-                <Text fw={650} size="sm" truncate style={{ flex: 1 }}>
-                  {title ?? translate("pages.chats.untitled")}
-                </Text>
-                <Tooltip
-                  label={translate("pages.articles.detail.chatPanel.full")}
-                >
-                  <ActionIcon
-                    component={Link}
-                    to={routes.chats.detail(openChat.id)}
-                    variant="subtle"
-                    color="gray"
-                    aria-label={translate(
-                      "pages.articles.detail.chatPanel.full",
-                    )}
-                  >
-                    <IconArrowsMaximize size={16} />
-                  </ActionIcon>
-                </Tooltip>
-                <Tooltip
-                  label={translate("pages.articles.detail.chatPanel.close")}
-                >
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label={translate(
-                      "pages.articles.detail.chatPanel.close",
-                    )}
-                    onClick={() => showChat(null)}
-                  >
-                    <IconX size={17} />
-                  </ActionIcon>
-                </Tooltip>
-              </div>
-            )}
-          />
-        </aside>
+        <ChatPanel chat={openChat} onClose={() => showChat(null)} />
       )}
     </div>
   );
-}
-
-// A mark on the article, shown as set from the click, before the server has
-// answered.
-// Has what was made of the article (its translation, its summary) made
-// again: with another model, or other instructions, since it was made.
-function RedoButton(props: {
-  label: string;
-  pending: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={classes.redo}
-      disabled={props.pending}
-      onClick={props.onClick}
-    >
-      {props.pending ? <Loader size={10} /> : <IconRefresh size={12} />}
-      {props.label}
-    </button>
-  );
-}
-
-function useMark(articleId: string, mark: ArticleMark, marked: boolean) {
-  const fetcher = useFetcher<ActionData>();
-  const pending = fetcher.formData?.get("marked");
-  return {
-    on: pending == null ? marked : pending === "true",
-    set: (on: boolean) => {
-      // For the lists already loaded, which are come back to as they were.
-      noteMarked(articleId, mark, on);
-      void fetcher.submit(
-        { intent: "mark", mark, marked: String(on) },
-        { method: "post" },
-      );
-    },
-  };
-}
-
-// Whether the article is read. Opening its page reads it, once for each time
-// the page is come to, and it can be marked unread again while there.
-function useRead(article: { id: string; read: boolean }) {
-  const { isRead } = useArticleMarks();
-  const { submit } = useFetcher<ActionData>();
-  const opened = useRef<string | null>(null);
-  useEffect(() => {
-    if (opened.current === article.id) {
-      return;
-    }
-    opened.current = article.id;
-    noteRead([article.id], true);
-    void submit({ intent: "open" }, { method: "post" });
-  }, [article.id, submit]);
-  return {
-    on: isRead(article),
-    set: (on: boolean) => {
-      noteRead([article.id], on);
-      void submit({ intent: "read", read: String(on) }, { method: "post" });
-    },
-  };
 }

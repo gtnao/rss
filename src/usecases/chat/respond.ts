@@ -1,7 +1,7 @@
-import type { UIMessage } from "ai";
 import { v7 as uuidv7 } from "uuid";
 import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
 import { chatSystemPrompt, chatTitle } from "@/domain/chat";
+import { keptParts, storedMessage } from "@/domain/chat-history";
 import {
   chatToolPermission,
   pendingApproval,
@@ -236,40 +236,4 @@ function permittedTools(
       },
     ];
   });
-}
-
-// The parts of a reply as they are kept: without the text of the articles
-// the assistant read to write it. A reply would otherwise weigh as much as
-// all it read, each time the conversation is opened or continued. The
-// assistant reads an article again when it needs it again.
-function keptParts(parts: UIMessage["parts"]): UIMessage["parts"] {
-  return parts.map((part): UIMessage["parts"][number] => {
-    if (part.type !== "tool-getArticle" || !("output" in part)) {
-      return part;
-    }
-    const output = part.output as { content?: unknown } | null | undefined;
-    return typeof output?.content === "string"
-      ? ({
-          ...part,
-          output: { ...output, content: omittedContent },
-        } as UIMessage["parts"][number])
-      : part;
-  });
-}
-
-const omittedContent =
-  "(Not kept with the conversation. Read the article again if it is needed.)";
-
-// A message as it was kept, in the form the AI SDK takes and shows.
-export function storedMessage(message: {
-  id: string;
-  role: string;
-  parts: string;
-}): UIMessage {
-  return {
-    id: message.id,
-    role: message.role === "user" ? "user" : "assistant",
-    // Also for replies kept before what was read was left out.
-    parts: keptParts(JSON.parse(message.parts) as UIMessage["parts"]),
-  };
 }

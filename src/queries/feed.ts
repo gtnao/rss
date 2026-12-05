@@ -15,6 +15,25 @@ export async function listFeeds(db: Database) {
   });
 }
 
+// The feeds followed with what another reader needs to follow them, in the
+// order the app lists them: by folder, then as put in order.
+export async function listSubscriptions(db: Database) {
+  const feeds = await db.feed.findMany({
+    select: {
+      title: true,
+      name: true,
+      url: true,
+      siteUrl: true,
+      linkPattern: true,
+      folder: { select: { name: true, position: true } },
+    },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  });
+  return feeds.sort(
+    (one, other) => (one.folder?.position ?? 0) - (other.folder?.position ?? 0),
+  );
+}
+
 // The feeds with where each is read from and the folder it is kept in.
 export async function listFeedSources(db: Database) {
   return db.feed.findMany({

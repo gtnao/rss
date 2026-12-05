@@ -2,10 +2,8 @@ import { z } from "zod";
 import { actionFailure } from "@/app/_helpers/action-result";
 import { getTranslations } from "@/i18n/translate";
 import { markArticlesRead } from "@/usecases/article/read";
-import {
-  markAllArticlesRead,
-  undoMarkAllArticlesRead,
-} from "@/usecases/article/read-all";
+import { markAllArticlesRead } from "@/usecases/article/read-all";
+import { undoMarkAllArticlesRead } from "@/usecases/article/undo-read-all";
 import type { Route } from "./+types/route";
 
 // How many articles one request marks: what a list scrolls past in a moment.
