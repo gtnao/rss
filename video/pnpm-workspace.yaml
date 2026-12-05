@@ -1,0 +1,5 @@
+# The introduction video is made apart from the app: its tools are not the
+# app's dependencies.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+strictDepBuilds: false

@@ -132,6 +132,17 @@
   border-radius: var(--mantine-radius-lg) var(--mantine-radius-lg) 0 0;
 }
 
+.write {
+  display: flex;
+  gap: 0.375rem;
+  align-items: flex-end;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
 .quote {
   margin: 0 0 var(--mantine-spacing-md);
   padding: 0.125rem 0 0.125rem var(--mantine-spacing-sm);

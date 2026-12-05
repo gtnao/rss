@@ -449,41 +449,44 @@ function Thread(props: {
       </ul>
       {active && (
         <div className={classes.form}>
-          <Textarea
-            ref={field}
-            autosize
-            minRows={1}
-            maxRows={8}
-            size="xs"
-            maxLength={highlightCommentLength.max}
-            aria-label={translate("write")}
-            placeholder={translate("write")}
-            value={draft}
-            onChange={(event) => setDraft(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              // Enter sends, but not the Enter that settles what is being
-              // typed in Japanese.
-              if (
-                event.key === "Enter" &&
-                !event.shiftKey &&
-                !event.nativeEvent.isComposing
-              ) {
-                event.preventDefault();
-                send();
-              }
-            }}
-            rightSection={
-              <ActionIcon
-                size="sm"
-                radius="xl"
-                disabled={draft.trim() === ""}
-                aria-label={translate("send")}
-                onClick={send}
-              >
-                <IconArrowUp size={14} />
-              </ActionIcon>
-            }
-          />
+          {/* The button stands beside the field, not in it: inside, the
+            field's own scrollbar showed under it. */}
+          <div className={classes.write}>
+            <Textarea
+              className={classes.field}
+              ref={field}
+              autosize
+              minRows={1}
+              maxRows={8}
+              size="xs"
+              maxLength={highlightCommentLength.max}
+              aria-label={translate("write")}
+              placeholder={translate("write")}
+              value={draft}
+              onChange={(event) => setDraft(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                // Enter sends, but not the Enter that settles what is being
+                // typed in Japanese.
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+                  send();
+                }
+              }}
+            />
+            <ActionIcon
+              size="md"
+              radius="xl"
+              disabled={draft.trim() === ""}
+              aria-label={translate("send")}
+              onClick={send}
+            >
+              <IconArrowUp size={15} />
+            </ActionIcon>
+          </div>
           <Button
             variant="subtle"
             color="gray"

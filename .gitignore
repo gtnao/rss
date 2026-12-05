@@ -23,3 +23,8 @@ worker-configuration.d.ts
 
 # Claude Code
 .claude/settings.local.json
+
+# The introduction video: its tools, what was captured and what was made.
+/video/node_modules/
+/video/public/clips/
+/video/out/
