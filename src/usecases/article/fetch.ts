@@ -22,7 +22,15 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
   const article = await db.article.findUnique({
     where: { id: input.articleId },
-    select: { id: true, url: true, _count: { select: { entries: true } } },
+    select: {
+      id: true,
+      url: true,
+      // The feeds that told what the article is called: not the pages
+      // followed in place of a feed, which only link to it.
+      _count: {
+        select: { entries: { where: { feed: { linkPattern: null } } } },
+      },
+    },
   });
   if (article == null) {
     return { ok: false, failure: { kind: "notFound" } };
@@ -44,8 +52,9 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
       update: fetched.embed,
     });
   }
-  // What a feed said of the article stands. An article no feed lists, one
-  // the reader clipped, is described by its own page.
+  // What a feed said of the article stands. An article no feed describes,
+  // one the reader clipped or one a page only links to, is described by its
+  // own page.
   const described =
     article._count.entries > 0
       ? {}
@@ -54,7 +63,10 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
             ? {}
             : { title: articleTitle(fetched.title) }),
           excerpt: fetched.excerpt?.slice(0, articleExcerptLength.max) ?? null,
-          publishedAt: fetched.publishedAt,
+          // Without a date of its own it keeps when it was found.
+          ...(fetched.publishedAt == null
+            ? {}
+            : { publishedAt: fetched.publishedAt }),
         };
   // After the content: an article with a picture has its content.
   await db.article.update({

@@ -15,6 +15,11 @@ model Feed {
   title        String
   // As the reader named it, shown in place of the title.
   name         String?
+  // Set for a site without a feed, which is followed by a page that lists
+  // its articles: url is then that page's, and this the shape of the
+  // addresses of the links on it that are articles, as in
+  // https://example.com/blog/*. Null for a feed.
+  linkPattern  String?     @map("link_pattern")
   siteUrl      String?     @map("site_url")
   iconUrl      String?     @map("icon_url")
   // Set while the feed is not fetched on schedule. Its articles stay.

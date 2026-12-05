@@ -1,0 +1,28 @@
+.card {
+  padding: var(--mantine-spacing-md);
+
+  &[data-checked] {
+    border-color: var(--mantine-primary-color-filled);
+  }
+}
+
+.body {
+  min-width: 0;
+}
+
+.pattern {
+  overflow-wrap: anywhere;
+}
+
+/* The first few of what the list holds, to tell it by. */
+.links {
+  margin: 0.375rem 0 0;
+  padding-left: 1.125rem;
+  font-size: var(--mantine-font-size-sm);
+
+  & li {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

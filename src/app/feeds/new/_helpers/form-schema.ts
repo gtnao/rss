@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { feedUrlLength, normalizeFeedUrl } from "@/domain/feed";
+import {
+  feedLinkPatternLength,
+  feedUrlLength,
+  normalizeFeedUrl,
+} from "@/domain/feed";
 
 export type FeedFormMessages = {
   required: string;
@@ -19,5 +23,7 @@ export function createFeedFormSchema(messages: FeedFormMessages) {
       .min(1, messages.required)
       .max(feedUrlLength.max, messages.maxLength)
       .refine((value) => normalizeFeedUrl(value) != null, messages.invalidUrl),
+    // Sent with the choice of which links of a page are its articles.
+    linkPattern: z.string().max(feedLinkPatternLength.max).optional(),
   });
 }

@@ -26,12 +26,15 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
   const feed = await db.feed.findUnique({
     where: { id: input.feedId },
-    select: { id: true, url: true },
+    select: { id: true, url: true, linkPattern: true },
   });
   if (feed == null) {
     return { ok: false, failure: { kind: "notFound" } };
   }
-  const fetched = await deps.feedSource.fetch({ url: feed.url });
+  const fetched = await deps.feedSource.fetch({
+    url: feed.url,
+    linkPattern: feed.linkPattern,
+  });
   if (!fetched.ok) {
     await db.feed.update({
       where: { id: feed.id },
@@ -40,6 +43,7 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
     return { ok: false, failure: { kind: fetched.reason } };
   }
   const items = distinctItems(fetched.feed.items);
+  const foundAt = Date.now();
 
   const known = await db.article.findMany({
     where: { url: { in: items.map((item) => item.url) } },
@@ -48,7 +52,16 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
   const articleIdByUrl = new Map(known.map(({ url, id }) => [url, id]));
   const added = items
     .filter((item) => !articleIdByUrl.has(item.url))
-    .map((item) => ({ ...item, id: uuidv7() }));
+    .map((item, index) => ({
+      ...item,
+      id: uuidv7(),
+      // A page that lists articles gives them no dates. Until an article's
+      // own page tells when it is from, it is from when it was found, in
+      // the order of the list: the newest first.
+      publishedAt:
+        item.publishedAt ??
+        (feed.linkPattern == null ? null : new Date(foundAt - index * 1000)),
+    }));
 
   // The jobs go first: a failure after this leaves jobs for articles that were
   // never stored, which are retried and then dropped. The other order could

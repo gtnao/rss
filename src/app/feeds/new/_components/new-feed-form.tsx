@@ -48,7 +48,7 @@ export function NewFeedForm({ error }: Props) {
               inputMode="url"
               autoComplete="off"
               label={translate("models.feed.fields.url")}
-              placeholder="https://example.com/feed.xml"
+              placeholder="https://example.com"
               required
               error={fieldState.error?.message}
             />

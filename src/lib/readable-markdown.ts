@@ -30,6 +30,22 @@ export async function readablePage(input: {
   const page = parseHTML(input.html).document;
   // Read before Readability, which takes the page apart.
   const imageUrl = linkImage(page as unknown as Document, input.url);
+  // What the page says of itself for links to it, which a site writes for
+  // each article. Readability's own guesses are the fallback: on some sites
+  // it takes the article's section for its title, and the site's description
+  // for its excerpt.
+  const described = {
+    title: meta(page as unknown as Document, 'meta[property="og:title"]'),
+    excerpt: meta(
+      page as unknown as Document,
+      'meta[property="og:description"]',
+    ),
+    published:
+      meta(
+        page as unknown as Document,
+        'meta[property="article:published_time"]',
+      ) ?? /"datePublished":\s*"([^"]+)"/.exec(input.html)?.[1],
+  };
   const article = new Readability(page as unknown as Document, {
     // What tells Defuddle a share button from a paragraph, and a code block
     // its language.
@@ -50,17 +66,21 @@ export async function readablePage(input: {
   if (markdown === "") {
     return null;
   }
-  const published =
-    article.publishedTime == null ? null : new Date(article.publishedTime);
+  const publishedTime = described.published ?? article.publishedTime;
+  const published = publishedTime == null ? null : new Date(publishedTime);
   return {
     markdown,
     imageUrl,
     embed: null,
-    title: text(article.title),
-    excerpt: text(article.excerpt),
+    title: described.title ?? text(article.title),
+    excerpt: described.excerpt ?? text(article.excerpt),
     publishedAt:
       published == null || Number.isNaN(published.getTime()) ? null : published,
   };
+}
+
+function meta(page: Document, selector: string): string | null {
+  return text(page.querySelector(selector)?.getAttribute("content"));
 }
 
 function text(value: string | null | undefined): string | null {

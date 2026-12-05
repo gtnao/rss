@@ -111,7 +111,13 @@
     "feeds": {
       "new": {
         "title": "フィードを追加",
-        "description": "読みたいサイトの RSS か Atom のフィードを登録すると、新しい記事を自動で集めます"
+        "description": "サイトかフィードの URL を入れると、RSS や Atom のフィードを探して登録します。フィードのないサイトは、記事一覧のページを入れると、そのページを定期的に見て新しい記事を集めます",
+        "page": {
+          "title": "フィードが見つかりませんでした",
+          "description": "代わりに、このページのリンクを記事として集められます。記事の一覧にあたるものを選んでください",
+          "count": "{count, number} 件のリンク",
+          "submit": "この一覧を購読"
+        }
       },
       "detail": {
         "empty": "記事はまだありません",
@@ -217,7 +223,7 @@
     "unexpected": "予期しないエラーが発生しました。時間をおいて、もう一度お試しください",
     "feedAlreadyRegistered": "このフィードは登録済みです",
     "feedUnreachable": "この URL にアクセスできませんでした",
-    "feedNotFeed": "この URL は RSS か Atom のフィードではありません",
+    "feedNotFeed": "この URL にはフィードも、記事の一覧も見つかりませんでした",
     "articleNoContent": "本文がないため実行できません",
     "translationUnavailable": "翻訳できませんでした。時間をおいて、もう一度お試しください",
     "summaryUnavailable": "要約できませんでした。時間をおいて、もう一度お試しください",

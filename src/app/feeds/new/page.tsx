@@ -12,6 +12,7 @@ import { feedUrlLength } from "@/domain/feed";
 import { getTranslations } from "@/i18n/translate";
 import { registerFeed } from "@/usecases/feed/register";
 import { NewFeedForm } from "./_components/new-feed-form";
+import { PageLinkChoice } from "./_components/page-link-choice";
 import { createFeedFormSchema } from "./_helpers/form-schema";
 import type { Route } from "./+types/page";
 
@@ -36,7 +37,10 @@ export async function action({ request }: Route.ActionArgs) {
       siteIconSource: getSiteIconSource(),
       feedFetchQueue: getFeedFetchQueue(),
     },
-    input: parsed.data,
+    input: {
+      url: parsed.data.url,
+      linkPattern: parsed.data.linkPattern ?? null,
+    },
   });
   if (result.ok) {
     return redirect(routes.feeds.detail(result.feedId));
@@ -50,6 +54,12 @@ export async function action({ request }: Route.ActionArgs) {
       return actionFailure(translate("errors.feedUnreachable"));
     case "notFeed":
       return actionFailure(translate("errors.feedNotFeed"));
+    case "choosePage":
+      // Not a failure to show: the reader is asked which list to follow.
+      return {
+        ok: false as const,
+        choice: { url: parsed.data.url, groups: result.failure.groups },
+      };
   }
 }
 
@@ -61,7 +71,21 @@ export default function NewFeedPage({ actionData }: Route.ComponentProps) {
         title={translate("pages.feeds.new.title")}
         description={translate("pages.feeds.new.description")}
       />
-      <NewFeedForm error={actionData?.failure.message} />
+      <NewFeedForm
+        error={
+          actionData != null && "failure" in actionData
+            ? actionData.failure.message
+            : undefined
+        }
+      />
+      {actionData != null && "choice" in actionData && (
+        <PageLinkChoice
+          // Another address asked for starts the choice over.
+          key={actionData.choice.url}
+          url={actionData.choice.url}
+          groups={actionData.choice.groups}
+        />
+      )}
     </PageContainer>
   );
 }
