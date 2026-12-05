@@ -10,6 +10,7 @@ import {
 import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { Translator } from "@/ports/translator";
 import { getPrisma } from "@/prisma/client";
+import { indexArticleText } from "@/usecases/_helpers/article-text";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 import { recordUsage } from "@/usecases/_helpers/usage";
 
@@ -99,5 +100,6 @@ export async function translateArticle({ deps, input }: Args): Promise<Result> {
     create: { articleId: article.id, ...data },
     update: data,
   });
+  await indexArticleText(db, deps.articleContentStore, article.id);
   return { ok: true };
 }

@@ -24,7 +24,8 @@
     "outOfFolder": "フォルダの外へ",
     "recommended": "おすすめ",
     "usage": "AI 利用状況",
-    "manageFeeds": "フィードの管理"
+    "manageFeeds": "フィードの管理",
+    "search": "検索"
   },
   "actions": {
     "add": "追加",
@@ -568,6 +569,14 @@
       "cost": "推定コスト",
       "costDetail": "トークン数と文字数に単価を掛けた目安",
       "costDetailUnpriced": "単価が不明なモデル {count, number} 件を除く目安"
+    },
+    "search": {
+      "title": "検索",
+      "placeholder": "記事を検索",
+      "start": "記事の本文まで検索します",
+      "startDescription": "空白で区切った語をすべて含む記事を探します。翻訳や要約の文章も対象です",
+      "empty": "見つかりませんでした",
+      "emptyDescription": "語を減らすか、別の言い方で試してください"
     }
   },
   "errors": {

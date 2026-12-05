@@ -50,7 +50,7 @@ export function chatTools(): ChatTool[] {
     chatTool({
       name: "searchArticles",
       description:
-        "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles. Can be narrowed to a feed, a folder, the unread, a mark, or the last days: null narrows nothing.",
+        "Find the reader's articles that say every word given, in their title or anywhere in their text (their translation and summary included), newest first. With no words, list the latest articles. Can be narrowed to a feed, a folder, the unread, a mark, or the last days: null narrows nothing.",
       input: z.object({
         query: z.string().describe("Words separated by spaces. May be empty."),
         feedId: z.string().nullable().describe("Only this feed's articles."),

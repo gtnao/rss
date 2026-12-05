@@ -37,7 +37,9 @@ export type ArticleFilter =
   | { kind: "clip" }
   // The unread ones that suit the reader's interests, the best suited
   // first.
-  | { kind: "recommended" };
+  | { kind: "recommended" }
+  // Those found by a search, all on one page.
+  | { kind: "found"; articleIds: string[] };
 
 // A page of articles, newest first. The cursor is the id of the last article
 // of the page before; null asks for the first page.
@@ -51,10 +53,11 @@ export async function listArticles(
   },
 ) {
   const { filter } = input;
+  const size = filter.kind === "found" ? filter.articleIds.length : pageSize;
   // Read first: what is found depends on it.
   const settings = await readSettings(db);
   const found = await find();
-  const articles = found.slice(0, pageSize).map((article) => {
+  const articles = found.slice(0, size).map((article) => {
     const lead =
       settings.listSummaries && article.summary != null
         ? summaryLead(article.summary.text)
@@ -85,7 +88,7 @@ export async function listArticles(
   });
   return {
     articles,
-    nextCursor: found.length > pageSize ? (articles.at(-1)?.id ?? null) : null,
+    nextCursor: found.length > size ? (articles.at(-1)?.id ?? null) : null,
   };
 
   function find() {
@@ -108,7 +111,9 @@ export async function listArticles(
                         },
                         read: { is: null },
                       }
-                    : {}),
+                    : filter.kind === "found"
+                      ? { id: { in: filter.articleIds } }
+                      : {}),
         ...(input.unreadOnly === true ? { read: { is: null } } : {}),
       },
       select: {
@@ -143,7 +148,7 @@ export async function listArticles(
         ? {}
         : { cursor: { id: input.cursor }, skip: 1 }),
       // One more than is shown, to learn whether there is a page after.
-      take: pageSize + 1,
+      take: size + 1,
     });
   }
 }
@@ -203,9 +208,48 @@ export async function countUnreadArticles(db: Database) {
   };
 }
 
-// The articles whose title or excerpt has every word of the query, newest
-// first. Without words, the latest articles. What articles say in full is not
-// searched: it is kept apart from the database.
+// As many articles as a search by text finds: D1 takes a hundred values in
+// one query, and these are asked for by id after.
+export const foundArticleLimit = 60;
+
+// The ids of the articles that say every word given, in their title or
+// their text (their translation and summary included), newest first. A word
+// of three letters or more is looked up in the index; a shorter one, which
+// the index cannot tell, is looked for through all that is kept.
+export async function findArticleIdsByText(
+  db: Database,
+  input: { words: string[]; limit: number },
+): Promise<string[]> {
+  const long = input.words.filter((word) => [...word].length >= 3);
+  const short = input.words.filter((word) => [...word].length < 3);
+  const conditions = [
+    ...(long.length === 0 ? [] : ["article_texts MATCH ?"]),
+    ...short.map(
+      () =>
+        "(article_texts.title LIKE ? ESCAPE '\\' OR article_texts.body LIKE ? ESCAPE '\\')",
+    ),
+  ];
+  if (conditions.length === 0) {
+    return [];
+  }
+  const rows = await db.$queryRawUnsafe<{ id: string }[]>(
+    `SELECT a.id AS id FROM article_texts JOIN articles a ON a.id = article_texts.article_id
+     WHERE ${conditions.join(" AND ")}
+     ORDER BY a.published_at DESC, a.id DESC LIMIT ?`,
+    ...(long.length === 0
+      ? []
+      : [long.map((word) => `"${word.replaceAll('"', '""')}"`).join(" ")]),
+    ...short.flatMap((word) => {
+      const pattern = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
+      return [pattern, pattern];
+    }),
+    input.limit,
+  );
+  return rows.map((row) => row.id);
+}
+
+// The articles that say every word of the query, in their title, excerpt or
+// text, newest first. Without words, the latest articles.
 export async function searchArticles(
   db: Database,
   input: {
@@ -221,12 +265,32 @@ export async function searchArticles(
   },
 ) {
   const words = input.query.split(/\s+/).filter((word) => word !== "");
+  const byText =
+    words.length === 0
+      ? []
+      : await findArticleIdsByText(db, { words, limit: foundArticleLimit });
   const found = await db.article.findMany({
     where: {
       AND: [
-        ...words.map((word) => ({
-          OR: [{ title: { contains: word } }, { excerpt: { contains: word } }],
-        })),
+        // By their text, or else by their title and excerpt: an article is
+        // searched by those before its text is kept.
+        ...(words.length === 0
+          ? []
+          : [
+              {
+                OR: [
+                  { id: { in: byText } },
+                  {
+                    AND: words.map((word) => ({
+                      OR: [
+                        { title: { contains: word } },
+                        { excerpt: { contains: word } },
+                      ],
+                    })),
+                  },
+                ],
+              },
+            ]),
         ...(input.feedId == null
           ? []
           : [{ entries: { some: { feedId: input.feedId } } }]),

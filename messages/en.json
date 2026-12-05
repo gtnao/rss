@@ -24,7 +24,8 @@
     "outOfFolder": "Out of the folder",
     "recommended": "Recommended",
     "usage": "AI usage",
-    "manageFeeds": "Manage feeds"
+    "manageFeeds": "Manage feeds",
+    "search": "Search"
   },
   "actions": {
     "add": "Add",
@@ -568,6 +569,14 @@
       "cost": "Estimated cost",
       "costDetail": "Tokens and characters times the prices set",
       "costDetailUnpriced": "Leaves out {count, plural, one {# model} other {# models}} with no price set"
+    },
+    "search": {
+      "title": "Search",
+      "placeholder": "Search articles",
+      "start": "Searches the full text of your articles",
+      "startDescription": "Finds the articles that say every word, separated by spaces. Translations and summaries are searched too",
+      "empty": "Nothing found",
+      "emptyDescription": "Try fewer words, or other words"
     }
   },
   "errors": {

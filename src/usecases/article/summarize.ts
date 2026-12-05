@@ -3,6 +3,7 @@ import type { Settings } from "@/domain/settings";
 import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { Summarizer } from "@/ports/summarizer";
 import { getPrisma } from "@/prisma/client";
+import { indexArticleText } from "@/usecases/_helpers/article-text";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 import { recordUsage } from "@/usecases/_helpers/usage";
 
@@ -71,5 +72,6 @@ export async function summarizeArticle({ deps, input }: Args): Promise<Result> {
     create: { articleId: article.id, text },
     update: { text },
   });
+  await indexArticleText(db, deps.articleContentStore, article.id);
   return { ok: true };
 }

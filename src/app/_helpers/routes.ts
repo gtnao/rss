@@ -27,6 +27,7 @@ export const routes = {
   preferences: "/preferences",
   settings: "/settings",
   usage: "/usage",
+  search: "/search",
   folders: {
     // Where folders are made and put in order.
     manage: "/folders",

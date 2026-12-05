@@ -4,6 +4,7 @@ import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { ArticleFetchQueue } from "@/ports/article-fetch-queue";
 import type { ArticleSource } from "@/ports/article-source";
 import { getPrisma } from "@/prisma/client";
+import { indexArticleText } from "@/usecases/_helpers/article-text";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
@@ -84,6 +85,7 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
     where: { id: article.id },
     data: { imageUrl: fetched.imageUrl, ...described },
   });
+  await indexArticleText(db, deps.articleContentStore, article.id);
   // Last, now that there is content to work on. Each is a job of its own,
   // which decides for itself whether it is still wanted and allowed.
   const feeds = article.entries.map((entry) => entry.feed);
