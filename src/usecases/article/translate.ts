@@ -47,7 +47,7 @@ export async function translateArticle({ deps, input }: Args): Promise<Result> {
   const [title = "", ...segments] = translated;
   await deps.articleContentStore.putTranslation({
     articleId: article.id,
-    markdown: htmlToMarkdown(body.assemble(segments)),
+    markdown: htmlToMarkdown(body.assemble(segments).innerHTML),
   });
   // After the text: an article with a translation has its translated text.
   const data = { title: htmlToText(title) || article.title };

@@ -1,6 +1,6 @@
 import { Readability } from "@mozilla/readability";
+import { Defuddle } from "defuddle/node";
 import { parseHTML } from "linkedom";
-import { htmlToMarkdown } from "./html-markdown";
 
 export type ReadablePage = {
   markdown: string;
@@ -17,37 +17,36 @@ export type ReadablePage = {
 // The part of a web page that is its article, as Markdown, with the picture
 // the page offers for links to it. Returns null for a page with nothing to
 // read.
-export function readablePage(input: {
+//
+// Two libraries each do the part they are better at. Readability chooses
+// which part of the page is the article: it leaves out more of what surrounds
+// one on news sites. Defuddle then cleans what was chosen (links on headings,
+// share buttons, markup of each site's own for code, footnotes and tables)
+// and writes the Markdown.
+export async function readablePage(input: {
   html: string;
   url: string;
-}): ReadablePage | null {
+}): Promise<ReadablePage | null> {
   const page = parseHTML(input.html).document;
   // Read before Readability, which takes the page apart.
   const imageUrl = linkImage(page as unknown as Document, input.url);
   const article = new Readability(page as unknown as Document, {
-    // A code block names its language in a class.
+    // What tells Defuddle a share button from a paragraph, and a code block
+    // its language.
     keepClasses: true,
   }).parse();
   if (article?.content == null) {
     return null;
   }
   const { document } = parseHTML(
-    `<!doctype html><html><body>${article.content}</body></html>`,
+    `<!doctype html><html><head></head><body><article>${article.content}</article></body></html>`,
   );
-  // Markdown is read away from the page, where a relative address leads
-  // nowhere.
-  for (const [selector, attribute] of [
-    ["a[href]", "href"],
-    ["img[src]", "src"],
-  ] as const) {
-    for (const element of document.querySelectorAll(selector)) {
-      const value = element.getAttribute(attribute);
-      if (value != null && URL.canParse(value, input.url)) {
-        element.setAttribute(attribute, new URL(value, input.url).href);
-      }
-    }
-  }
-  const markdown = htmlToMarkdown(document.body);
+  const cleaned = await Defuddle(document as unknown as Document, input.url, {
+    markdown: true,
+    // Only what the page itself holds: no asking other services for it.
+    useAsync: false,
+  });
+  const markdown = cleaned.content.trim();
   if (markdown === "") {
     return null;
   }

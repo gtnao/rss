@@ -88,7 +88,7 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
     tools: deps.chatTools,
     replyId: uuidv7(),
     async onFinish(reply) {
-      const data = { parts: JSON.stringify(reply.parts) };
+      const data = { parts: JSON.stringify(keptParts(reply.parts)) };
       await db.chatMessage.upsert({
         where: { id: reply.id },
         create: { id: reply.id, chatId: chat.id, role: "assistant", ...data },
@@ -99,6 +99,28 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
   return { ok: true, response };
 }
 
+// The parts of a reply as they are kept: without the text of the articles
+// the assistant read to write it. A reply would otherwise weigh as much as
+// all it read, each time the conversation is opened or continued. The
+// assistant reads an article again when it needs it again.
+function keptParts(parts: UIMessage["parts"]): UIMessage["parts"] {
+  return parts.map((part): UIMessage["parts"][number] => {
+    if (part.type !== "tool-getArticle" || !("output" in part)) {
+      return part;
+    }
+    const output = part.output as { content?: unknown } | null | undefined;
+    return typeof output?.content === "string"
+      ? ({
+          ...part,
+          output: { ...output, content: omittedContent },
+        } as UIMessage["parts"][number])
+      : part;
+  });
+}
+
+const omittedContent =
+  "(Not kept with the conversation. Read the article again if it is needed.)";
+
 // A message as it was kept, in the form the AI SDK takes and shows.
 export function storedMessage(message: {
   id: string;
@@ -108,6 +130,7 @@ export function storedMessage(message: {
   return {
     id: message.id,
     role: message.role === "user" ? "user" : "assistant",
-    parts: JSON.parse(message.parts) as UIMessage["parts"],
+    // Also for replies kept before what was read was left out.
+    parts: keptParts(JSON.parse(message.parts) as UIMessage["parts"]),
   };
 }

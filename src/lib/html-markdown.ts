@@ -56,8 +56,11 @@ function codeLanguage(pre: Element): string | null {
   return null;
 }
 
-export function htmlToMarkdown(element: Element): string {
-  return turndown.turndown(element as unknown as HTMLElement).trim();
+// Takes the HTML as text, which the converter parses itself: its table rules
+// ask a table for its rows, which the parser used elsewhere here (linkedom)
+// does not give, and every table came out as its cells run together.
+export function htmlToMarkdown(html: string): string {
+  return turndown.turndown(html).trim();
 }
 
 // Raw HTML in the Markdown comes out as it is: the result is for a program to

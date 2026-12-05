@@ -1,6 +1,8 @@
 import { Typography } from "@mantine/core";
 import { useMemo, useSyncExternalStore } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { HighlightedCode } from "@/components/highlighted-code";
 import { RemoteImage } from "@/components/remote-image";
@@ -19,6 +21,11 @@ type WrittenNode = {
 };
 
 const plugins = [remarkGfm];
+// Markdown made from a web page keeps as HTML what Markdown has no form for:
+// a line break in a table cell, superscript, a part that folds. That is
+// shown as written, after everything that could run script or load a page is
+// taken out.
+const htmlPlugins = [rehypeRaw, rehypeSanitize];
 
 // Formatted in the browser only: parsing a long text takes more processor
 // time than the server is given for a request.
@@ -37,15 +44,19 @@ export function Markdown({ children, codeCopyLabels }: Props) {
   }
   return (
     <Typography className={classes.prose}>
-      <ReactMarkdown remarkPlugins={plugins} components={components}>
+      <ReactMarkdown
+        remarkPlugins={plugins}
+        rehypePlugins={htmlPlugins}
+        components={components}
+      >
         {children}
       </ReactMarkdown>
     </Typography>
   );
 }
 
-// Text written by someone else: raw HTML in it is shown as text, and
-// react-markdown drops addresses that would run script.
+// Text written by someone else: react-markdown drops addresses that would
+// run script.
 function componentsWith(codeCopyLabels: Props["codeCopyLabels"]): Components {
   return {
     // A link to elsewhere opens beside the page; one within the site, which

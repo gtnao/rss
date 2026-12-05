@@ -29,6 +29,8 @@ export default defineConfig({
       "highlight.js/lib/common",
       "react-hook-form",
       "react-markdown",
+      "rehype-raw",
+      "rehype-sanitize",
       "remark-gfm",
       "use-intl",
       "use-intl/core",

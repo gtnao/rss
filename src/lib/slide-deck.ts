@@ -133,7 +133,7 @@ export function slideDeckPage(input: {
   const published = /"datePublished":\s*"([^"]+)"/.exec(input.html)?.[1];
   const publishedAt = published == null ? null : new Date(published);
   return {
-    markdown: htmlToMarkdown(document.body as unknown as HTMLElement),
+    markdown: htmlToMarkdown(document.body.innerHTML),
     imageUrl: httpUrl(meta(page, 'meta[property="og:image"]'), input.url),
     embed: { url: deck.embedUrl, aspectRatio: deck.aspectRatio },
     title: deck.title ?? meta(page, 'meta[property="og:title"]'),
