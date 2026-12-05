@@ -40,6 +40,9 @@ import type { Route } from "./+types/page";
 
 // How long after a feed is added its first fetch is still expected.
 const firstFetchWindowMs = 60_000;
+// How long after a feed is added its articles' own pages are still being
+// read. Kept short: every look at the page in that time is a load.
+const articlePagesWindowMs = 120_000;
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return loaderData == null
@@ -88,6 +91,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     awaitingFirstFetch:
       feed._count.entries === 0 &&
       Date.now() - feed.createdAt.getTime() < firstFetchWindowMs,
+    // An article listed by a page has only its title until its own page is
+    // read: the picture and the excerpt come then.
+    awaitingArticlePages:
+      Date.now() - feed.createdAt.getTime() < articlePagesWindowMs &&
+      page.articles.some(
+        (article) => article.imageUrl == null && article.excerpt == null,
+      ),
   };
 }
 
@@ -149,9 +159,12 @@ export function shouldRevalidate({
 export default function FeedPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
   const format = useFormatter();
-  const { feed, page, preferences, awaitingFirstFetch } = loaderData;
+  const { feed, page, preferences, awaitingFirstFetch, awaitingArticlePages } =
+    loaderData;
   const refresh = useRefresh(feed.fetchedAt, feed.fetchFailure);
-  useRefreshWhile(awaitingFirstFetch || refresh.awaiting);
+  useRefreshWhile(
+    awaitingFirstFetch || awaitingArticlePages || refresh.awaiting,
+  );
   return (
     <PageContainer>
       <PageHeader
