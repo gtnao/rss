@@ -20,7 +20,8 @@
     "expandFolder": "フォルダを開く",
     "collapseFolder": "フォルダを閉じる",
     "chats": "チャット",
-    "clips": "クリップ"
+    "clips": "クリップ",
+    "outOfFolder": "フォルダの外へ"
   },
   "actions": {
     "add": "追加",
@@ -140,7 +141,8 @@
           "deleteDescription": "このフィードと、このフィードだけに載っている記事を削除します。お気に入りとあとで読むに入れた記事は残ります。記事を残したまま止めるには「更新を停止」を使ってください。",
           "move": "フォルダに移動",
           "noFolder": "フォルダなし",
-          "newFolder": "新しいフォルダ"
+          "newFolder": "新しいフォルダ",
+          "fetchOlder": "古い記事をさらに取得"
         }
       }
     },

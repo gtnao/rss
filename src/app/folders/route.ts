@@ -2,7 +2,7 @@ import { z } from "zod";
 import { actionFailure } from "@/app/_helpers/action-result";
 import { folderNameLength } from "@/domain/folder";
 import { getTranslations } from "@/i18n/translate";
-import { reorderFeeds } from "@/usecases/feed/reorder";
+import { arrangeFeeds } from "@/usecases/feed/arrange";
 import { createFolder } from "@/usecases/folder/create";
 import { reorderFolders } from "@/usecases/folder/reorder";
 import type { Route } from "./+types/route";
@@ -20,7 +20,12 @@ const formSchema = z.discriminatedUnion("intent", [
     feedId: z.uuid().optional(),
   }),
   z.object({ intent: z.literal("reorder"), folderIds: ids }),
-  z.object({ intent: z.literal("reorderFeeds"), feedIds: ids }),
+  z.object({
+    intent: z.literal("arrangeFeeds"),
+    // Empty for the feeds in no folder.
+    folderId: z.union([z.uuid(), z.literal("")]),
+    feedIds: ids,
+  }),
 ]);
 
 // What is done with folders apart from one folder's own page.
@@ -45,8 +50,16 @@ export async function action({ request }: Route.ActionArgs) {
     case "reorder":
       await reorderFolders({ input });
       return { ok: true as const };
-    case "reorderFeeds":
-      await reorderFeeds({ input });
-      return { ok: true as const };
+    case "arrangeFeeds": {
+      const result = await arrangeFeeds({
+        input: {
+          folderId: input.folderId === "" ? null : input.folderId,
+          feedIds: input.feedIds,
+        },
+      });
+      return result.ok
+        ? { ok: true as const }
+        : actionFailure(translate("validation.invalid"));
+    }
   }
 }
