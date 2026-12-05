@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { UIMessage } from "ai";
+import type { TokenUsage } from "@/domain/usage";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 
 type Config = {
@@ -70,7 +71,17 @@ type Part =
 export function createAnthropicChatResponder(config: Config): ChatResponder {
   const client = new Anthropic({ apiKey: config.apiKey });
   return {
-    async respond({ model, system, messages, tools, replyId, onFinish }) {
+    async respond({
+      model,
+      system,
+      messages,
+      tools,
+      replyId,
+      onFinish,
+      onUsage,
+    }) {
+      // What the steps of the reply took, added up as each ends.
+      const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
       const encoder = new TextEncoder();
       let reader: ReadableStreamDefaultController<Uint8Array> | null = null;
       const parts: Part[] = [];
@@ -106,6 +117,7 @@ export function createAnthropicChatResponder(config: Config): ChatResponder {
             messages,
             tools,
             write,
+            usage,
           });
           write([{ type: "finish" }]);
         } catch (error) {
@@ -117,6 +129,10 @@ export function createAnthropicChatResponder(config: Config): ChatResponder {
           reader?.close();
         } catch {
           // The reader has left.
+        }
+        // Taken whether or not the reply came to anything.
+        if (usage.inputTokens + usage.outputTokens > 0) {
+          await onUsage(usage);
         }
         // What was said before a failure is still kept.
         if (parts.some((part) => part.type === "text")) {
@@ -196,6 +212,7 @@ async function reply(args: {
   messages: UIMessage[];
   tools: ChatTool[];
   write: (chunks: Chunk[]) => void;
+  usage: TokenUsage;
 }): Promise<void> {
   const { client, write } = args;
   const tools: Anthropic.Beta.BetaToolUnion[] = [
@@ -254,6 +271,12 @@ async function reply(args: {
       }
       message = await stream.finalMessage();
       retries = 0;
+      // What the model read counts whether or not it was read from a cache.
+      args.usage.inputTokens +=
+        message.usage.input_tokens +
+        (message.usage.cache_read_input_tokens ?? 0) +
+        (message.usage.cache_creation_input_tokens ?? 0);
+      args.usage.outputTokens += message.usage.output_tokens;
     } catch (error) {
       // A tool's input that could not be read, or a dropped connection, is
       // worth asking for again. What the API itself refused is not.

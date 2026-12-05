@@ -17,7 +17,7 @@ export function createOpenAISummarizer(config: Config): Summarizer {
         new Intl.DisplayNames(["en"], { type: "language" }).of(language) ??
         language;
       try {
-        const { text } = await generateText({
+        const { text, usage } = await generateText({
           model: openai(model.name),
           system: [
             "You summarize an article for a reader deciding whether to read it in full.",
@@ -40,7 +40,15 @@ export function createOpenAISummarizer(config: Config): Summarizer {
           maxRetries: 1,
         });
         const summary = text.trim();
-        return summary === "" ? null : summary;
+        return summary === ""
+          ? null
+          : {
+              text: summary,
+              usage: {
+                inputTokens: usage.inputTokens ?? 0,
+                outputTokens: usage.outputTokens ?? 0,
+              },
+            };
       } catch (error) {
         console.error("openai summarize", error);
         return null;

@@ -7,6 +7,7 @@ import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
+import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
   deps: {
@@ -105,6 +106,15 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
     messages: history.map(storedMessage),
     tools: deps.chatTools,
     replyId: uuidv7(),
+    async onUsage(tokens) {
+      await recordUsage({
+        purpose: "chat",
+        provider: model.provider,
+        model: model.name,
+        automatic: false,
+        tokens,
+      });
+    },
     async onFinish(reply) {
       const data = { parts: JSON.stringify(keptParts(reply.parts)) };
       await db.chatMessage.upsert({

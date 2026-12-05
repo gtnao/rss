@@ -264,3 +264,25 @@ model ArticleRecommendation {
   @@index([score])
   @@map("article_recommendations")
 }
+
+// One asking of a service that is paid for by use: a model, or the
+// translator.
+model Usage {
+  id           String   @id @default(uuid(7))
+  // chat, summary, interests, recommendation, translation.
+  purpose      String
+  // openai, anthropic, google.
+  provider     String
+  // The model asked. Empty for the translator, which has none to name.
+  model        String
+  // Done without being asked for, not by the reader's hand.
+  automatic    Boolean  @default(false)
+  inputTokens  Int      @default(0) @map("input_tokens")
+  outputTokens Int      @default(0) @map("output_tokens")
+  // What a translation is charged by.
+  characters   Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("usages")
+}

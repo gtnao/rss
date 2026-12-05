@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import type { TokenUsage } from "@/domain/usage";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 
 type Config = { apiKey: string; timeoutMs: number };
@@ -48,7 +49,9 @@ export function createAnthropicInterestAdvisor(
           .flatMap((block) => (block.type === "text" ? [block.text] : []))
           .join("")
           .trim();
-        return profile === "" ? null : profile;
+        return profile === ""
+          ? null
+          : { profile, usage: tokens(message.usage) };
       } catch (error) {
         console.error("anthropic interest profile", error);
         return null;
@@ -80,7 +83,10 @@ export function createAnthropicInterestAdvisor(
         ) {
           return null;
         }
-        return message.parsed_output?.ratings ?? null;
+        const ratings = message.parsed_output?.ratings;
+        return ratings == null
+          ? null
+          : { ratings, usage: tokens(message.usage) };
       } catch (error) {
         console.error("anthropic interest rating", error);
         return null;
@@ -131,3 +137,19 @@ const ratingsSchema = z.object({
     z.object({ id: z.string(), score: z.number(), reason: z.string() }),
   ),
 });
+
+// What the model read counts whether or not it was read from a cache.
+function tokens(usage: {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+}): TokenUsage {
+  return {
+    inputTokens:
+      usage.input_tokens +
+      (usage.cache_read_input_tokens ?? 0) +
+      (usage.cache_creation_input_tokens ?? 0),
+    outputTokens: usage.output_tokens,
+  };
+}

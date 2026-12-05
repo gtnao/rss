@@ -47,6 +47,12 @@ export const baseVariables = {
     "--app-color-border": "var(--mantine-color-gray-2)",
     "--app-color-placeholder": "var(--mantine-color-gray-1)",
     "--app-color-accent-text": "var(--mantine-color-indigo-7)",
+    // The series of a chart, told apart by people who see colors
+    // differently too.
+    "--app-chart-1": "#257de0",
+    "--app-chart-2": "#f47230",
+    "--app-chart-3": "#00b894",
+    "--app-chart-4": "#f2a600",
   },
   dark: {
     "--app-color-sidebar": "var(--mantine-color-dark-8)",
@@ -55,5 +61,9 @@ export const baseVariables = {
     "--app-color-border": "var(--mantine-color-dark-5)",
     "--app-color-placeholder": "var(--mantine-color-dark-6)",
     "--app-color-accent-text": "var(--mantine-color-indigo-3)",
+    "--app-chart-1": "#338ced",
+    "--app-chart-2": "#e76624",
+    "--app-chart-3": "#00a888",
+    "--app-chart-4": "#d28e05",
   },
 };

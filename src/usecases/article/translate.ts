@@ -8,11 +8,20 @@ import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { Translator } from "@/ports/translator";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
+import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
   deps: { articleContentStore: ArticleContentStore; translator: Translator };
-  input: { articleId: string; language: string };
+  input: {
+    articleId: string;
+    language: string;
+    // Done without being asked for, not by the reader's hand.
+    automatic: boolean;
+  };
 };
+
+// Whose translator the app asks.
+const translationProvider = "google";
 
 type Result = UsecaseResult<
   { kind: "notFound" } | { kind: "noContent" } | { kind: "unavailable" }
@@ -37,13 +46,22 @@ export async function translateArticle({ deps, input }: Args): Promise<Result> {
   }
   // Translators keep HTML's markup, not Markdown's.
   const body = translatableHtml(markdownToHtml(content));
+  const htmls = [textToHtml(article.title), ...body.segments];
   const translated = await deps.translator.translate({
-    htmls: [textToHtml(article.title), ...body.segments],
+    htmls,
     language: input.language,
   });
   if (translated == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  await recordUsage({
+    purpose: "translation",
+    provider: translationProvider,
+    model: "",
+    automatic: input.automatic,
+    // What was sent, markup included, which is what is charged.
+    characters: htmls.reduce((total, html) => total + html.length, 0),
+  });
   const [title = "", ...segments] = translated;
   await deps.articleContentStore.putTranslation({
     articleId: article.id,

@@ -197,7 +197,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     input.intent === "translate"
       ? await translateArticle({
           deps: { articleContentStore, translator: getTranslator() },
-          input: { articleId, language: locale },
+          input: { articleId, language: locale, automatic: false },
         })
       : await summarizeArticle({
           deps: {
@@ -208,6 +208,7 @@ export async function action({ params, request }: Route.ActionArgs) {
           input: {
             articleId,
             language: locale,
+            automatic: false,
             settings: await readSettings(getPrisma()),
           },
         });

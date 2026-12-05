@@ -4,6 +4,7 @@ import type { Settings } from "@/domain/settings";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
+import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
   deps: {
@@ -73,7 +74,7 @@ export async function recommendArticles({
   if (articles.length === 0) {
     return { ok: true, ratedCount: 0 };
   }
-  const ratings = await deps.interestAdvisor.rate({
+  const judged = await deps.interestAdvisor.rate({
     model,
     language: input.language,
     profile,
@@ -84,9 +85,17 @@ export async function recommendArticles({
       feed: article.entries[0]?.feed.title ?? null,
     })),
   });
-  if (ratings == null) {
+  if (judged == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  const { ratings } = judged;
+  await recordUsage({
+    purpose: "recommendation",
+    provider: model.provider,
+    model: model.name,
+    automatic: true,
+    tokens: judged.usage,
+  });
   const rated = new Map(ratings.map((rating) => [rating.id, rating]));
   for (const article of articles) {
     // One the model left out counts as nothing to the reader, so that it is

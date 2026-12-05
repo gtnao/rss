@@ -108,13 +108,18 @@ export async function automateArticle({ deps, input }: Args): Promise<Result> {
     input.kind === "translate"
       ? await translateArticle({
           deps,
-          input: { articleId: article.id, language: input.language },
+          input: {
+            articleId: article.id,
+            language: input.language,
+            automatic: true,
+          },
         })
       : await summarizeArticle({
           deps,
           input: {
             articleId: article.id,
             language: input.language,
+            automatic: true,
             settings: input.settings,
           },
         });

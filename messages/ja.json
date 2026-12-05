@@ -22,7 +22,8 @@
     "chats": "チャット",
     "clips": "クリップ",
     "outOfFolder": "フォルダの外へ",
-    "recommended": "おすすめ"
+    "recommended": "おすすめ",
+    "usage": "利用状況"
   },
   "actions": {
     "add": "追加",
@@ -353,6 +354,47 @@
         "description": "ページの URL を追加すると、本文を取得して保存します。フィードに関係なく、あとから読み返せます",
         "submit": "クリップする"
       }
+    },
+    "usage": {
+      "title": "利用状況",
+      "description": "AI と翻訳をどれだけ使ったかの記録です。記録を始める前の分は含みません",
+      "period": "期間",
+      "days": "{count, number} 日",
+      "empty": "まだ記録がありません",
+      "emptyDescription": "チャット、要約、翻訳、おすすめの判定を使うと、ここに使用量が出ます",
+      "tokens": "トークン",
+      "tokensDetail": "入力 {input} / 出力 {output}",
+      "requests": "AI の呼び出し",
+      "requestsDetail": "チャットは返信 1 回を 1 と数えます",
+      "translations": "翻訳した記事",
+      "translationsDetail": "うち自動 {automatic}",
+      "characters": "翻訳した文字数",
+      "charactersDetail": "Google 翻訳に送った文字数",
+      "tokensByDay": "日ごとのトークン",
+      "breakdown": "内訳",
+      "breakdowns": {
+        "purpose": "用途",
+        "model": "モデル",
+        "direction": "入出力"
+      },
+      "purposes": {
+        "chat": "チャット",
+        "summary": "要約",
+        "recommendation": "おすすめの判定",
+        "interests": "興味の推定",
+        "translation": "翻訳"
+      },
+      "otherModels": "その他",
+      "inputTokens": "入力",
+      "outputTokens": "出力",
+      "byPurpose": "用途ごと",
+      "byModel": "モデルごと",
+      "purpose": "用途",
+      "model": "モデル",
+      "automatic": "自動",
+      "charactersByDay": "日ごとの翻訳文字数",
+      "noTokens": "この期間に AI の利用はありません",
+      "noTranslations": "この期間に翻訳はありません"
     }
   },
   "errors": {

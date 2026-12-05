@@ -4,6 +4,7 @@ import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { Summarizer } from "@/ports/summarizer";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
+import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
   deps: {
@@ -15,6 +16,8 @@ type Args = {
   input: {
     articleId: string;
     language: string;
+    // Done without being asked for, not by the reader's hand.
+    automatic: boolean;
     settings: Pick<Settings, "summaryModel" | "summaryInstructions">;
   };
 };
@@ -45,16 +48,24 @@ export async function summarizeArticle({ deps, input }: Args): Promise<Result> {
   if (model == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
-  const text = await deps.summarizer.summarize({
+  const summary = await deps.summarizer.summarize({
     model,
     instructions: settings.summaryInstructions,
     title: article.title,
     markdown: content,
     language: input.language,
   });
-  if (text == null) {
+  if (summary == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  const { text } = summary;
+  await recordUsage({
+    purpose: "summary",
+    provider: model.provider,
+    model: model.name,
+    automatic: input.automatic,
+    tokens: summary.usage,
+  });
   await db.articleSummary.upsert({
     where: { articleId: article.id },
     create: { articleId: article.id, text },

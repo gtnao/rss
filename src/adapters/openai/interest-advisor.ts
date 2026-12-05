@@ -1,6 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import type { TokenUsage } from "@/domain/usage";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 
 type Config = { apiKey: string; timeoutMs: number };
@@ -11,7 +12,7 @@ export function createOpenAIInterestAdvisor(config: Config): InterestAdvisor {
     async profile({ model, language, learned, signals }) {
       const languageName = languageNameOf(language);
       try {
-        const { text } = await generateText({
+        const { text, usage } = await generateText({
           model: openai(model.name),
           system: [
             "You keep a short profile of what a reader of a feed reader is interested in.",
@@ -25,7 +26,7 @@ export function createOpenAIInterestAdvisor(config: Config): InterestAdvisor {
           maxRetries: 1,
         });
         const profile = text.trim();
-        return profile === "" ? null : profile;
+        return profile === "" ? null : { profile, usage: tokens(usage) };
       } catch (error) {
         console.error("openai interest profile", error);
         return null;
@@ -34,7 +35,7 @@ export function createOpenAIInterestAdvisor(config: Config): InterestAdvisor {
     async rate({ model, language, profile, articles }) {
       const languageName = languageNameOf(language);
       try {
-        const { output } = await generateText({
+        const { output, usage } = await generateText({
           model: openai(model.name),
           system: [
             "You judge which new articles a reader of a feed reader would want to read, from what they are interested in.",
@@ -48,12 +49,22 @@ export function createOpenAIInterestAdvisor(config: Config): InterestAdvisor {
           abortSignal: AbortSignal.timeout(config.timeoutMs),
           maxRetries: 1,
         });
-        return output.ratings;
+        return { ratings: output.ratings, usage: tokens(usage) };
       } catch (error) {
         console.error("openai interest rating", error);
         return null;
       }
     },
+  };
+}
+
+function tokens(usage: {
+  inputTokens?: number | undefined;
+  outputTokens?: number | undefined;
+}): TokenUsage {
+  return {
+    inputTokens: usage.inputTokens ?? 0,
+    outputTokens: usage.outputTokens ?? 0,
   };
 }
 

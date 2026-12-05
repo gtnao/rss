@@ -3,6 +3,7 @@ import type { Settings } from "@/domain/settings";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
+import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
   deps: {
@@ -107,15 +108,23 @@ export async function learnInterests({ deps, input }: Args): Promise<Result> {
   if (signals.length === 0) {
     return { ok: false, failure: { kind: "nothingNew" } };
   }
-  const profile = await deps.interestAdvisor.profile({
+  const made = await deps.interestAdvisor.profile({
     model,
     language: input.language,
     learned: input.settings.learnedInterests,
     signals,
   });
-  if (profile == null) {
+  if (made == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  const { profile } = made;
+  await recordUsage({
+    purpose: "interests",
+    provider: model.provider,
+    model: model.name,
+    automatic: !input.force,
+    tokens: made.usage,
+  });
   for (const [key, value] of [
     ["learnedInterests", profile],
     [learnedAtKey, now.toISOString()],

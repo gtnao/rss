@@ -1,5 +1,6 @@
 import type { UIMessage } from "ai";
 import type { AiModel } from "@/domain/ai-model";
+import type { TokenUsage } from "@/domain/usage";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 
 type Config = {
@@ -18,7 +19,17 @@ type Config = {
 // The browser still reads the stream with the SDK.
 export function createOpenAIChatResponder(config: Config): ChatResponder {
   return {
-    async respond({ model, system, messages, tools, replyId, onFinish }) {
+    async respond({
+      model,
+      system,
+      messages,
+      tools,
+      replyId,
+      onFinish,
+      onUsage,
+    }) {
+      // What the steps of the reply took, added up as each ends.
+      const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
       const encoder = new TextEncoder();
       let reader: ReadableStreamDefaultController<Uint8Array> | null = null;
       const parts: Part[] = [];
@@ -46,7 +57,15 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
       const work = async () => {
         write([{ type: "start", messageId: replyId }]);
         try {
-          await reply({ config, model, system, messages, tools, write });
+          await reply({
+            config,
+            model,
+            system,
+            messages,
+            tools,
+            write,
+            usage,
+          });
           write([{ type: "finish" }]);
         } catch (error) {
           console.error("openai chat", error);
@@ -57,6 +76,10 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
           reader?.close();
         } catch {
           // The reader has left.
+        }
+        // Taken whether or not the reply came to anything.
+        if (usage.inputTokens + usage.outputTokens > 0) {
+          await onUsage(usage);
         }
         // What was said before a failure is still kept.
         if (parts.some((part) => part.type === "text")) {
@@ -189,6 +212,7 @@ async function reply(args: {
   messages: UIMessage[];
   tools: ChatTool[];
   write: (chunks: Chunk[]) => void;
+  usage: TokenUsage;
 }): Promise<void> {
   const { config, write } = args;
   const tools = [
@@ -243,7 +267,7 @@ async function reply(args: {
     for await (const events of serverEvents(response.body)) {
       const chunks: Chunk[] = [];
       for (const event of events) {
-        const id = stepEvent(event, chunks, calls, sources);
+        const id = stepEvent(event, chunks, calls, sources, args.usage);
         previous = id ?? previous;
       }
       write(chunks);
@@ -324,8 +348,21 @@ function stepEvent(
   chunks: Chunk[],
   calls: FunctionCall[],
   sources: Set<string>,
+  usage: TokenUsage,
 ): string | null {
   switch (event.type) {
+    case "response.completed": {
+      const taken = (
+        JSON.parse(event.data) as {
+          response: {
+            usage?: { input_tokens?: number; output_tokens?: number } | null;
+          };
+        }
+      ).response.usage;
+      usage.inputTokens += taken?.input_tokens ?? 0;
+      usage.outputTokens += taken?.output_tokens ?? 0;
+      return null;
+    }
     case "response.created":
       return (JSON.parse(event.data) as { response: { id: string } }).response
         .id;

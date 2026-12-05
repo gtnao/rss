@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { TokenUsage } from "@/domain/usage";
 import type { Summarizer } from "@/ports/summarizer";
 
 type Config = {
@@ -60,11 +61,29 @@ export function createAnthropicSummarizer(config: Config): Summarizer {
           .flatMap((block) => (block.type === "text" ? [block.text] : []))
           .join("")
           .trim();
-        return summary === "" ? null : summary;
+        return summary === ""
+          ? null
+          : { text: summary, usage: tokens(message.usage) };
       } catch (error) {
         console.error("anthropic summarize", error);
         return null;
       }
     },
+  };
+}
+
+// What the model read counts whether or not it was read from a cache.
+function tokens(usage: {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+}): TokenUsage {
+  return {
+    inputTokens:
+      usage.input_tokens +
+      (usage.cache_read_input_tokens ?? 0) +
+      (usage.cache_creation_input_tokens ?? 0),
+    outputTokens: usage.output_tokens,
   };
 }

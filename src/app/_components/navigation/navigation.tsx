@@ -1,6 +1,7 @@
 import { ActionIcon, Group, ScrollArea, Text, Tooltip } from "@mantine/core";
 import {
   IconBookmark,
+  IconChartBar,
   IconInbox,
   IconMessages,
   IconPaperclip,
@@ -87,6 +88,11 @@ export function Navigation({
         to={routes.chats.list}
         icon={<IconMessages size={18} />}
         label={translate("navigation.chats")}
+      />
+      <Item
+        to={routes.usage}
+        icon={<IconChartBar size={18} />}
+        label={translate("navigation.usage")}
       />
 
       <Group gap={2} pl="sm" pr={4} mt="lg" mb={4} wrap="nowrap">

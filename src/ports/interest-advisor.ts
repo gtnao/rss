@@ -1,4 +1,5 @@
 import type { AiModel } from "@/domain/ai-model";
+import type { TokenUsage } from "@/domain/usage";
 
 // Something that makes out what a reader is interested in, and judges
 // articles against it.
@@ -18,7 +19,7 @@ export interface InterestAdvisor {
       // favorite and readLater are kept on purpose. opened was only read.
       kind: "favorite" | "readLater" | "opened";
     }[];
-  }): Promise<string | null>;
+  }): Promise<{ profile: string; usage: TokenUsage } | null>;
 
   // How well each article suits the interests, with why in one sentence in
   // the language asked for. Articles may be left out. Null when the
@@ -34,5 +35,8 @@ export interface InterestAdvisor {
       excerpt: string | null;
       feed: string | null;
     }[];
-  }): Promise<{ id: string; score: number; reason: string }[] | null>;
+  }): Promise<{
+    ratings: { id: string; score: number; reason: string }[];
+    usage: TokenUsage;
+  } | null>;
 }

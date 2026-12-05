@@ -1,5 +1,6 @@
 import type { UIMessage } from "ai";
 import type { AiModel } from "@/domain/ai-model";
+import type { TokenUsage } from "@/domain/usage";
 
 // Something the assistant can do to answer, besides talking: look something
 // up, or act in the app for the reader.
@@ -29,5 +30,8 @@ export interface ChatResponder {
     // The id the reply is to carry.
     replyId: string;
     onFinish(reply: UIMessage): Promise<void>;
+    // Called once with what the model took for the reply, all its steps
+    // together, when it took anything.
+    onUsage(usage: TokenUsage): Promise<void>;
   }): Promise<Response>;
 }
