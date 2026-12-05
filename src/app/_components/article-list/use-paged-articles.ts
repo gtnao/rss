@@ -4,8 +4,8 @@ import { useFetcher, useLocation } from "react-router";
 import { nextPageHref } from "@/app/_helpers/routes";
 import type { ArticlePage } from "@/queries/article";
 
-// The pages loaded after the first, by the history entry they were loaded
-// in, so that coming back to a list finds it as long as it was left and the
+// The pages loaded after the first, by the list they were loaded in (its
+// history entry and what it lists), so that coming back to a list finds it as long as it was left and the
 // browser can scroll back to where it was.
 const loadedPages = new Map<string, ArticlePage[]>();
 
@@ -20,10 +20,14 @@ type PagedArticles = {
   end: (element: HTMLElement | null) => void;
 };
 
-export function usePagedArticles(first: ArticlePage): PagedArticles {
+export function usePagedArticles(
+  first: ArticlePage,
+  // Tells this list from any other, the same page listed otherwise included.
+  listKey: string,
+): PagedArticles {
   const location = useLocation();
   const fetcher = useFetcher<{ page: ArticlePage }>();
-  const [pages, setPages] = useState(() => loadedPages.get(location.key) ?? []);
+  const [pages, setPages] = useState(() => loadedPages.get(listKey) ?? []);
   const loaded = fetcher.data?.page;
   useEffect(() => {
     if (loaded != null) {
@@ -33,8 +37,8 @@ export function usePagedArticles(first: ArticlePage): PagedArticles {
     }
   }, [loaded]);
   useEffect(() => {
-    loadedPages.set(location.key, pages);
-  }, [location.key, pages]);
+    loadedPages.set(listKey, pages);
+  }, [listKey, pages]);
 
   const nextCursor = (pages.at(-1) ?? first).nextCursor;
   const { ref, entry } = useIntersection({ rootMargin: "800px" });

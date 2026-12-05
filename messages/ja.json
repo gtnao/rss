@@ -19,7 +19,8 @@
     "add": "追加",
     "cancel": "キャンセル",
     "copy": "コピー",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "undo": "取り消す"
   },
   "validation": {
     "required": "入力してください",
@@ -64,7 +65,9 @@
         "showSummary": "要約を表示",
         "hideSummary": "要約を隠す",
         "summary": "要約",
-        "translated": "機械翻訳です"
+        "translated": "機械翻訳です",
+        "markRead": "既読にする",
+        "markUnread": "未読に戻す"
       },
       "addFeed": "フィードを追加",
       "favorite": {
@@ -94,7 +97,10 @@
     "settings": {
       "title": "設定",
       "theme": "テーマ",
-      "themeDescription": "各テーマの左がライト、右がダークです。どちらで表示するかは、サイドバーの切り替えか OS の設定に従います"
+      "themeDescription": "各テーマの左がライト、右がダークです。どちらで表示するかは、サイドバーの切り替えか OS の設定に従います",
+      "reading": "読み方",
+      "readOnScroll": "スクロールで既読にする",
+      "readOnScrollDescription": "一覧で画面の上へ通り過ぎた記事を、開かなくても既読にします"
     }
   },
   "errors": {
@@ -106,5 +112,14 @@
     "articleNoContent": "本文がないため実行できません",
     "translationUnavailable": "翻訳できませんでした。時間をおいて、もう一度お試しください",
     "summaryUnavailable": "要約できませんでした。時間をおいて、もう一度お試しください"
+  },
+  "components": {
+    "articleList": {
+      "all": "すべて",
+      "unreadOnly": "未読のみ",
+      "markAllRead": "すべて既読にする",
+      "markedAllRead": "{count, number} 件を既読にしました",
+      "allRead": "未読の記事はありません"
+    }
   }
 }

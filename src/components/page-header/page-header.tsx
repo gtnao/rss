@@ -11,8 +11,15 @@ type Props = {
 
 export function PageHeader({ title, leading, description, actions }: Props) {
   return (
-    <Group justify="space-between" align="flex-start" wrap="nowrap" mb="xl">
-      <Group gap="md" wrap="nowrap" align="center" miw={0}>
+    // The actions go under the title where there is no room beside it.
+    <Group justify="space-between" align="flex-start" gap="sm" mb="xl">
+      <Group
+        gap="md"
+        wrap="nowrap"
+        align="center"
+        miw={0}
+        style={{ flex: "1 1 16rem" }}
+      >
         {leading}
         <Stack gap={2} miw={0}>
           <Title order={1} style={{ overflowWrap: "anywhere" }}>

@@ -4,7 +4,10 @@ export const routes = {
     favorites: "/favorites",
     readLater: "/read-later",
     detail: (id: string) => `/articles/${encodeURIComponent(id)}`,
+    // Where articles are marked read apart from their own pages.
+    reads: "/articles/reads",
   },
+  preferences: "/preferences",
   settings: "/settings",
   feeds: {
     new: "/feeds/new",

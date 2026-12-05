@@ -2,6 +2,8 @@ import { ActionIcon, Tooltip } from "@mantine/core";
 import {
   IconBookmark,
   IconBookmarkFilled,
+  IconCircle,
+  IconCircleCheck,
   IconExternalLink,
   IconLanguage,
   IconSparkles,
@@ -15,6 +17,7 @@ type Toggle = { on: boolean; set: (on: boolean) => void };
 
 type Props = {
   url: string;
+  read: Toggle;
   favorite: Toggle;
   readLater: Toggle;
   translation: {
@@ -37,9 +40,16 @@ type Props = {
 // What can be done with the article being read, in the bar above it.
 export function ArticleActions(props: Props) {
   const translate = useTranslations("pages.articles.detail");
-  const { favorite, readLater, translation, summary } = props;
+  const { read, favorite, readLater, translation, summary } = props;
   return (
     <ActionIcon.Group>
+      <Action
+        label={translate(read.on ? "markUnread" : "markRead")}
+        active={false}
+        onClick={() => read.set(!read.on)}
+      >
+        {read.on ? <IconCircleCheck size={17} /> : <IconCircle size={17} />}
+      </Action>
       <Action
         label={translate(favorite.on ? "removeFavorite" : "addFavorite")}
         active={favorite.on}

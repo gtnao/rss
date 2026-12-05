@@ -48,3 +48,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.count {
+  flex: none;
+  margin-left: auto;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

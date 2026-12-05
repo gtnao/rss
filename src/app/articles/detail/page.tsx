@@ -16,7 +16,7 @@ import {
   IconFileOff,
   IconSparkles,
 } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { data, Link, useFetcher, useNavigate } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
@@ -25,6 +25,7 @@ import {
   actionFailure,
 } from "@/app/_helpers/action-result";
 import { pageTitle } from "@/app/_helpers/page-title";
+import { noteRead, useReadMarks } from "@/app/_helpers/read-marks";
 import { routes } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { useScrolledPast } from "@/app/_helpers/use-scrolled-past";
@@ -40,6 +41,8 @@ import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle } from "@/queries/article";
 import { markArticle } from "@/usecases/article/mark";
+import { openArticle } from "@/usecases/article/open";
+import { markArticlesRead } from "@/usecases/article/read";
 import { summarizeArticle } from "@/usecases/article/summarize";
 import { translateArticle } from "@/usecases/article/translate";
 import { ArticleActions } from "./_components/article-actions";
@@ -73,6 +76,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   ]);
   return {
     article: {
+      id: article.id,
       url: article.url,
       title: article.title,
       imageUrl: article.imageUrl,
@@ -80,6 +84,7 @@ export async function loader({ params }: Route.LoaderArgs) {
       feed: article.entries[0]?.feed ?? null,
       favorite: article.favorite != null,
       readLater: article.readLater != null,
+      read: article.read != null,
     },
     content,
     translation:
@@ -109,6 +114,19 @@ export async function action({ params, request }: Route.ActionArgs) {
     });
     if (!result.ok) {
       throw data(null, { status: 404 });
+    }
+    return { ok: true as const };
+  }
+  if (input.intent === "open" || input.intent === "read") {
+    if (input.intent === "open") {
+      const result = await openArticle({ input: { articleId } });
+      if (!result.ok) {
+        throw data(null, { status: 404 });
+      }
+    } else {
+      await markArticlesRead({
+        input: { articleIds: [articleId], read: input.read },
+      });
     }
     return { ok: true as const };
   }
@@ -151,6 +169,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   const { article, content, translation, summary, awaitingContent } =
     loaderData;
   useRefreshWhile(awaitingContent);
+  const read = useRead(article);
   const favorite = useMark("favorite", article.favorite);
   const readLater = useMark("readLater", article.readLater);
   const translating = useFetcher<ActionData>();
@@ -202,6 +221,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
         </Text>
         <ArticleActions
           url={article.url}
+          read={read}
           favorite={favorite}
           readLater={readLater}
           hasContent={content != null}
@@ -347,5 +367,28 @@ function useMark(mark: "favorite" | "readLater", marked: boolean) {
         { intent: "mark", mark, marked: String(on) },
         { method: "post" },
       ),
+  };
+}
+
+// Whether the article is read. Opening its page reads it, once for each time
+// the page is come to, and it can be marked unread again while there.
+function useRead(article: { id: string; read: boolean }) {
+  const { isRead } = useReadMarks();
+  const { submit } = useFetcher<ActionData>();
+  const opened = useRef<string | null>(null);
+  useEffect(() => {
+    if (opened.current === article.id) {
+      return;
+    }
+    opened.current = article.id;
+    noteRead([article.id], true);
+    void submit({ intent: "open" }, { method: "post" });
+  }, [article.id, submit]);
+  return {
+    on: isRead(article),
+    set: (on: boolean) => {
+      noteRead([article.id], on);
+      void submit({ intent: "read", read: String(on) }, { method: "post" });
+    },
   };
 }

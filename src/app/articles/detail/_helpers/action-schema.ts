@@ -7,6 +7,12 @@ export const actionSchema = z.discriminatedUnion("intent", [
     mark: z.enum(["favorite", "readLater"]),
     marked: z.enum(["true", "false"]).transform((value) => value === "true"),
   }),
+  // The page was opened.
+  z.object({ intent: z.literal("open") }),
+  z.object({
+    intent: z.literal("read"),
+    read: z.enum(["true", "false"]).transform((value) => value === "true"),
+  }),
   z.object({ intent: z.literal("translate") }),
   z.object({ intent: z.literal("summarize") }),
 ]);

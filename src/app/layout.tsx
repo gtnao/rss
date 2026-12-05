@@ -3,11 +3,17 @@ import { useTranslations } from "use-intl";
 import { Navigation } from "@/app/_components/navigation";
 import { SidebarLayout } from "@/components/sidebar-layout";
 import { getPrisma } from "@/prisma/client";
+import { countUnreadArticles } from "@/queries/article";
 import { listFeeds } from "@/queries/feed";
 import type { Route } from "./+types/layout";
 
 export async function loader() {
-  return { feeds: await listFeeds(getPrisma()) };
+  const db = getPrisma();
+  const [feeds, unread] = await Promise.all([
+    listFeeds(db),
+    countUnreadArticles(db),
+  ]);
+  return { feeds, unread };
 }
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
@@ -20,7 +26,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     <SidebarLayout
       title={translate("app.name")}
       openLabel={translate("navigation.open")}
-      navbar={<Navigation feeds={loaderData.feeds} />}
+      navbar={
+        <Navigation feeds={loaderData.feeds} unread={loaderData.unread} />
+      }
       locationKey={location.key}
       withHeader={!immersive}
     >

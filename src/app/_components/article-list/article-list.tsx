@@ -2,34 +2,54 @@ import { Loader } from "@mantine/core";
 import { IconBookmarkFilled, IconStarFilled } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
+import { useReadMarks } from "@/app/_helpers/read-marks";
 import { routes } from "@/app/_helpers/routes";
 import { RemoteImage } from "@/components/remote-image";
 import type { ArticlePage } from "@/queries/article";
 import classes from "./article-list.module.css";
 import { usePagedArticles } from "./use-paged-articles";
+import { useReadOnScroll } from "./use-read-on-scroll";
 
 type Props = {
   // The first page. The rest is loaded as the list is scrolled.
   page: ArticlePage;
   // Left out where every article is from the same feed.
   showFeed?: boolean;
+  // Tells one listing of the page from another, as all from unread only: a
+  // list starts over when it changes.
+  listing?: string;
+  // Articles scrolled past count as read.
+  readOnScroll?: boolean;
 };
 
 export function ArticleList(props: Props) {
   // A list starts over wherever it is navigated to, the same page included.
   const { key } = useLocation();
-  return <PagedList key={key} {...props} />;
+  const { generation } = useReadMarks();
+  const listKey = `${key}:${props.listing ?? ""}:${generation}`;
+  return <PagedList key={listKey} {...props} listKey={listKey} />;
 }
 
-function PagedList({ page, showFeed = true }: Props) {
+function PagedList({
+  page,
+  showFeed = true,
+  readOnScroll = false,
+  listKey,
+}: Props & { listKey: string }) {
   const format = useFormatter();
   const translate = useTranslations();
-  const { articles, hasMore, end } = usePagedArticles(page);
+  const { articles, hasMore, end } = usePagedArticles(page, listKey);
+  const { isRead } = useReadMarks();
+  const list = useReadOnScroll(readOnScroll, articles.length);
   return (
     <>
-      <ul className={classes.list}>
+      <ul className={classes.list} ref={list}>
         {articles.map((article) => (
-          <li key={article.id}>
+          <li
+            key={article.id}
+            data-article-id={article.id}
+            data-read={isRead(article) || undefined}
+          >
             <Link
               to={routes.articles.detail(article.id)}
               className={classes.item}

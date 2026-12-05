@@ -1,12 +1,14 @@
 import "@mantine/core/styles.css";
 import "@mantine/code-highlight/styles.css";
 import "@mantine/nprogress/styles.css";
+import "@mantine/notifications/styles.css";
 import {
   ColorSchemeScript,
   EmptyState,
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
 import type { ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -50,6 +52,7 @@ export function Layout({ children }: { children: ReactNode }) {
             defaultColorScheme="auto"
           >
             <PageLoadingBar />
+            <Notifications position="bottom-center" />
             {children}
           </MantineProvider>
         </IntlProvider>

@@ -49,6 +49,7 @@ model Article {
   updatedAt   DateTime            @updatedAt @map("updated_at")
   entries     FeedEntry[]
   read        ArticleRead?
+  views       ArticleView[]
   favorite    ArticleFavorite?
   readLater   ArticleReadLater?
   translation ArticleTranslation?
@@ -58,6 +59,8 @@ model Article {
   @@map("articles")
 }
 
+// The article counts as read: it was opened, scrolled past, or marked so. An
+// article without one is unread, and marking it unread removes this.
 model ArticleRead {
   id        String   @id @default(uuid(7))
   articleId String   @unique @map("article_id")
@@ -106,4 +109,17 @@ model ArticleSummary {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("article_summaries")
+}
+
+// One opening of the article's page. Kept whatever becomes of the article's
+// read mark, as the record of what was actually opened and when.
+model ArticleView {
+  id        String   @id @default(uuid(7))
+  articleId String   @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([articleId])
+  @@index([createdAt])
+  @@map("article_views")
 }

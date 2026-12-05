@@ -1,10 +1,14 @@
 import { Anchor, EmptyState, Group, Loader } from "@mantine/core";
-import { IconExternalLink, IconInbox } from "@tabler/icons-react";
-import { data } from "react-router";
+import { IconChecks, IconExternalLink, IconInbox } from "@tabler/icons-react";
+import { data, type ShouldRevalidateFunctionArgs } from "react-router";
 import { useTranslations } from "use-intl";
-import { ArticleList } from "@/app/_components/article-list";
+import {
+  ArticleList,
+  ArticleListControls,
+} from "@/app/_components/article-list";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
 import { pageTitle } from "@/app/_helpers/page-title";
+import { readPreferences } from "@/app/_helpers/preferences";
 import { cursorOf } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { PageContainer } from "@/components/page-container";
@@ -29,27 +33,43 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (feed == null) {
     throw data(null, { status: 404 });
   }
+  const preferences = await readPreferences(request);
   const page = await listArticles(db, {
     filter: { kind: "feed", feedId: feed.id },
+    unreadOnly: preferences.unreadOnly,
     cursor: cursorOf(request),
   });
   return {
     feed: {
+      id: feed.id,
       title: feed.title,
       siteUrl: feed.siteUrl,
       iconUrl: feed.iconUrl,
       articleCount: feed._count.entries,
     },
     page,
+    preferences,
     awaitingFirstFetch:
-      page.articles.length === 0 &&
+      feed._count.entries === 0 &&
       Date.now() - feed.createdAt.getTime() < firstFetchWindowMs,
   };
 }
 
+// A list is not loaded again for the articles scrolled past in it: they are
+// shown as read where they are, and loading would take them from under the
+// reader.
+export function shouldRevalidate({
+  formData,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  return formData?.get("intent") === "scrolled"
+    ? false
+    : defaultShouldRevalidate;
+}
+
 export default function FeedPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
-  const { feed, page, awaitingFirstFetch } = loaderData;
+  const { feed, page, preferences, awaitingFirstFetch } = loaderData;
   useRefreshWhile(awaitingFirstFetch);
   return (
     <PageContainer>
@@ -79,9 +99,20 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
             )}
           </Group>
         }
+        actions={
+          <ArticleListControls
+            unreadOnly={preferences.unreadOnly}
+            feedId={feed.id}
+          />
+        }
       />
       {page.articles.length > 0 ? (
-        <ArticleList page={page} showFeed={false} />
+        <ArticleList
+          page={page}
+          showFeed={false}
+          listing={preferences.unreadOnly ? "unread" : "all"}
+          readOnScroll={preferences.readOnScroll}
+        />
       ) : awaitingFirstFetch ? (
         <EmptyState
           mt="xl"
@@ -92,8 +123,18 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
       ) : (
         <EmptyState
           mt="xl"
-          icon={<IconInbox size={28} />}
-          title={translate("pages.feeds.detail.empty")}
+          icon={
+            feed.articleCount > 0 ? (
+              <IconChecks size={28} />
+            ) : (
+              <IconInbox size={28} />
+            )
+          }
+          title={translate(
+            feed.articleCount > 0
+              ? "components.articleList.allRead"
+              : "pages.feeds.detail.empty",
+          )}
         />
       )}
     </PageContainer>

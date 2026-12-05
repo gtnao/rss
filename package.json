@@ -29,6 +29,7 @@
     "@mantine/colors-generator": "9.8.2",
     "@mantine/core": "9.8.2",
     "@mantine/hooks": "9.8.2",
+    "@mantine/notifications": "9.8.2",
     "@mantine/nprogress": "9.8.2",
     "@mozilla/readability": "0.6.0",
     "@prisma/adapter-d1": "7.9.1",

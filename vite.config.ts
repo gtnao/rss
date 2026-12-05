@@ -17,6 +17,7 @@ export default defineConfig({
       "@mantine/colors-generator",
       "@mantine/core",
       "@mantine/hooks",
+      "@mantine/notifications",
       "@mantine/nprogress",
       "@tabler/icons-react",
       "chroma-js",

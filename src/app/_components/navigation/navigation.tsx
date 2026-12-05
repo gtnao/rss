@@ -16,7 +16,7 @@ import {
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
-import { useTranslations } from "use-intl";
+import { useFormatter, useTranslations } from "use-intl";
 import { ColorSchemeToggle } from "@/app/_components/color-scheme-toggle";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
 import { routes } from "@/app/_helpers/routes";
@@ -24,9 +24,10 @@ import classes from "./navigation.module.css";
 
 type Props = {
   feeds: { id: string; title: string; iconUrl: string | null }[];
+  unread: { total: number; byFeed: Record<string, number> };
 };
 
-export function Navigation({ feeds }: Props) {
+export function Navigation({ feeds, unread }: Props) {
   const translate = useTranslations();
   return (
     <div className={classes.root}>
@@ -43,6 +44,7 @@ export function Navigation({ feeds }: Props) {
         to={routes.articles.list}
         icon={<IconInbox size={18} />}
         label={translate("navigation.allArticles")}
+        count={unread.total}
       />
       <Item
         to={routes.articles.favorites}
@@ -84,6 +86,7 @@ export function Navigation({ feeds }: Props) {
               to={routes.feeds.detail(feed.id)}
               icon={<FeedAvatar feed={feed} size="xs" />}
               label={feed.title}
+              count={unread.byFeed[feed.id] ?? 0}
             />
           ))
         )}
@@ -103,8 +106,15 @@ export function Navigation({ feeds }: Props) {
   );
 }
 
-function Item(props: { to: string; icon: ReactNode; label: string }) {
+function Item(props: {
+  to: string;
+  icon: ReactNode;
+  label: string;
+  // How many unread articles it leads to. Not shown when none.
+  count?: number;
+}) {
   const { pathname } = useLocation();
+  const format = useFormatter();
   return (
     <Link
       to={props.to}
@@ -114,6 +124,9 @@ function Item(props: { to: string; icon: ReactNode; label: string }) {
     >
       <span className={classes.icon}>{props.icon}</span>
       <span className={classes.label}>{props.label}</span>
+      {props.count != null && props.count > 0 && (
+        <span className={classes.count}>{format.number(props.count)}</span>
+      )}
     </Link>
   );
 }

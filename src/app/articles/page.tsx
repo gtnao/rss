@@ -1,9 +1,13 @@
 import { Button, EmptyState } from "@mantine/core";
-import { IconInbox, IconPlus } from "@tabler/icons-react";
-import { Link } from "react-router";
+import { IconChecks, IconInbox, IconPlus } from "@tabler/icons-react";
+import { Link, type ShouldRevalidateFunctionArgs } from "react-router";
 import { useTranslations } from "use-intl";
-import { ArticleList } from "@/app/_components/article-list";
+import {
+  ArticleList,
+  ArticleListControls,
+} from "@/app/_components/article-list";
 import { pageTitle } from "@/app/_helpers/page-title";
+import { readPreferences } from "@/app/_helpers/preferences";
 import { cursorOf, routes } from "@/app/_helpers/routes";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -17,20 +21,45 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const preferences = await readPreferences(request);
   return {
     page: await listArticles(getPrisma(), {
       filter: { kind: "all" },
+      unreadOnly: preferences.unreadOnly,
       cursor: cursorOf(request),
     }),
+    preferences,
   };
+}
+
+// A list is not loaded again for the articles scrolled past in it: they are
+// shown as read where they are, and loading would take them from under the
+// reader.
+export function shouldRevalidate({
+  formData,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  return formData?.get("intent") === "scrolled"
+    ? false
+    : defaultShouldRevalidate;
 }
 
 export default function ArticlesPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
+  const { page, preferences } = loaderData;
   return (
     <PageContainer>
-      <PageHeader title={translate("pages.articles.title")} />
-      {loaderData.page.articles.length === 0 ? (
+      <PageHeader
+        title={translate("pages.articles.title")}
+        actions={<ArticleListControls unreadOnly={preferences.unreadOnly} />}
+      />
+      {page.articles.length === 0 && preferences.unreadOnly ? (
+        <EmptyState
+          mt="xl"
+          icon={<IconChecks size={28} />}
+          title={translate("components.articleList.allRead")}
+        />
+      ) : page.articles.length === 0 ? (
         <EmptyState
           mt="xl"
           icon={<IconInbox size={28} />}
@@ -48,7 +77,11 @@ export default function ArticlesPage({ loaderData }: Route.ComponentProps) {
           </EmptyState.Actions>
         </EmptyState>
       ) : (
-        <ArticleList page={loaderData.page} />
+        <ArticleList
+          page={page}
+          listing={preferences.unreadOnly ? "unread" : "all"}
+          readOnScroll={preferences.readOnScroll}
+        />
       )}
     </PageContainer>
   );

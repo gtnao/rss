@@ -107,3 +107,20 @@
   justify-content: center;
   padding: var(--mantine-spacing-xl);
 }
+
+/* Read: still there, and out of the way of what is not. */
+.list > li[data-read] {
+  & .title,
+  & .feed {
+    color: var(--mantine-color-dimmed);
+  }
+
+  & .title {
+    font-weight: 500;
+  }
+
+  & .excerpt,
+  & .image {
+    opacity: 0.55;
+  }
+}
