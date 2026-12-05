@@ -91,13 +91,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     awaitingFirstFetch:
       feed._count.entries === 0 &&
       Date.now() - feed.createdAt.getTime() < firstFetchWindowMs,
-    // An article listed by a page has only its title until its own page is
-    // read: the picture and the excerpt come then.
+    // An article has its picture only once its own page is read. One whose
+    // page offers none keeps the page loading until the time is up.
     awaitingArticlePages:
       Date.now() - feed.createdAt.getTime() < articlePagesWindowMs &&
-      page.articles.some(
-        (article) => article.imageUrl == null && article.excerpt == null,
-      ),
+      page.articles.some((article) => article.imageUrl == null),
   };
 }
 
