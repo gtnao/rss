@@ -13,6 +13,7 @@ import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
 import { noteAllRead } from "@/app/_helpers/article-marks";
 import { routes } from "@/app/_helpers/routes";
+import { ListLayoutSwitch } from "./list-layout";
 
 type Props = {
   unreadOnly: boolean;
@@ -59,6 +60,7 @@ export function ArticleListControls({ unreadOnly, scope }: Props) {
 
   return (
     <Group gap="xs" wrap="nowrap">
+      <ListLayoutSwitch />
       <SegmentedControl
         size="xs"
         value={shown ? "unread" : "all"}

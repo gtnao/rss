@@ -1,12 +1,13 @@
-import { Stack, Switch } from "@mantine/core";
+import { Select, Stack, Switch } from "@mantine/core";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
-import { listLinesRange, type Settings } from "@/domain/settings";
+import { listLayouts, listLinesRange, type Settings } from "@/domain/settings";
 import { NumberSetting } from "./number-setting";
 
 type Props = {
   settings: Pick<
     Settings,
+    | "listLayout"
     | "listTranslatedTitles"
     | "listSummaries"
     | "listExcerptLines"
@@ -17,6 +18,7 @@ type Props = {
 // What lists show of an article that was translated or summarized.
 export function ListSettings({ settings }: Props) {
   const translate = useTranslations("pages.settings.list");
+  const translateLayout = useTranslations("components.articleList.layouts");
   const fetcher = useFetcher();
   const save = (changed: Partial<Settings>) =>
     void fetcher.submit(
@@ -25,6 +27,23 @@ export function ListSettings({ settings }: Props) {
     );
   return (
     <Stack gap="md">
+      <Select
+        label={translate("layout")}
+        description={translate("layoutDescription")}
+        allowDeselect={false}
+        w={220}
+        defaultValue={settings.listLayout}
+        data={listLayouts.map((each) => ({
+          value: each,
+          label: translateLayout(each),
+        }))}
+        onChange={(value) => {
+          const layout = listLayouts.find((each) => each === value);
+          if (layout != null) {
+            save({ listLayout: layout });
+          }
+        }}
+      />
       <Switch
         label={translate("translatedTitles")}
         description={translate("translatedTitlesDescription")}

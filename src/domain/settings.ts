@@ -9,6 +9,10 @@ export const recommendationBatchRange = { min: 5, max: 100 };
 export const recommendationMinScoreRange = { min: 2, max: 3 };
 export const feedFetchIntervalRange = { min: 30, max: 1_440, step: 30 };
 export const listLinesRange = { min: 1, max: 8 };
+// How a list lays its articles out: a row each with its excerpt and picture,
+// a line each, or cards led by their pictures.
+export const listLayouts = ["standard", "compact", "cards"] as const;
+export type ListLayout = (typeof listLayouts)[number];
 export const settingModelLength = { max: 100 };
 export const dailyAutomationLimit = { max: 1_000 };
 // As many as one query to D1 can ask about.
@@ -87,6 +91,9 @@ export const settingsSchema = z.object({
   feedFetchIntervalMinutes: ranged(feedFetchIntervalRange, 30),
   // How many lines of an article's excerpt, and of its summary, a list
   // shows.
+  // How a list lays its articles out until the reader, looking at one,
+  // chooses otherwise for the while.
+  listLayout: z.enum(listLayouts).catch("standard"),
   listExcerptLines: ranged(listLinesRange, 2),
   listSummaryLines: ranged(listLinesRange, 5),
 });

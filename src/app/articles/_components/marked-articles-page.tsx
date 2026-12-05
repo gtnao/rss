@@ -1,6 +1,6 @@
-import { EmptyState } from "@mantine/core";
+import { EmptyState, Group } from "@mantine/core";
 import type { ReactNode } from "react";
-import { ArticleList } from "@/app/_components/article-list";
+import { ArticleList, ListLayoutSwitch } from "@/app/_components/article-list";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import type { ArticlePage } from "@/queries/article";
@@ -25,7 +25,15 @@ export function MarkedArticlesPage({
 }: Props) {
   return (
     <PageContainer>
-      <PageHeader title={title} actions={actions} />
+      <PageHeader
+        title={title}
+        actions={
+          <Group gap="xs" wrap="nowrap">
+            {page.articles.length > 0 && <ListLayoutSwitch />}
+            {actions}
+          </Group>
+        }
+      />
       {page.articles.length === 0 ? (
         <EmptyState
           mt="xl"

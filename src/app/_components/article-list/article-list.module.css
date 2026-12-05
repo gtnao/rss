@@ -212,6 +212,94 @@
   padding: var(--mantine-spacing-xl);
 }
 
+/* A line for each article: where it is from, its title, when. */
+.list[data-layout="compact"] {
+  & .item {
+    padding-block: 0.5rem;
+  }
+
+  & .body {
+    display: flex;
+    gap: var(--mantine-spacing-sm);
+    align-items: baseline;
+  }
+
+  & .meta {
+    display: contents;
+  }
+
+  & .feed {
+    flex: 0 1 9rem;
+    order: 0;
+  }
+
+  & .title {
+    flex: 1;
+    order: 1;
+    min-width: 0;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    -webkit-line-clamp: 1;
+  }
+
+  & .meta time {
+    order: 3;
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  & .mark {
+    order: 2;
+    align-self: center;
+  }
+
+  & .excerpt,
+  & .reason,
+  & .image {
+    display: none;
+  }
+
+  /* On a narrow screen the title has the line to itself. */
+  @media (max-width: 36em) {
+    & .feed {
+      display: none;
+    }
+  }
+}
+
+/* Cards led by their pictures, side by side where there is room. */
+.list[data-layout="cards"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--mantine-spacing-lg);
+
+  & > li {
+    overflow: hidden;
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--mantine-radius-md);
+  }
+
+  & > li > .item {
+    flex-direction: column-reverse;
+    gap: 0;
+    height: 100%;
+    margin-inline: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  & .body {
+    flex: 1;
+    width: 100%;
+    padding: var(--mantine-spacing-md);
+  }
+
+  & .image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+  }
+}
+
 /* Read: still there, and out of the way of what is not. */
 .list > li[data-read] {
   & .title,

@@ -15,6 +15,7 @@ import { RemoteImage } from "@/components/remote-image";
 import type { ArticlePage } from "@/queries/article";
 import classes from "./article-list.module.css";
 import { ArticleRowActions } from "./article-row-actions";
+import { useListLayout } from "./list-layout";
 import { useListKeys } from "./use-list-keys";
 import { usePagedArticles } from "./use-paged-articles";
 import { useReadOnScroll } from "./use-read-on-scroll";
@@ -53,6 +54,7 @@ function PagedList({
   listKey,
 }: Props & { listKey: string }) {
   const format = useFormatter();
+  const layout = useListLayout();
   const listLines =
     useRouteLoaderData<typeof layoutLoader>("layout")?.listLines;
   const translate = useTranslations();
@@ -64,6 +66,7 @@ function PagedList({
     <>
       <ul
         className={classes.list}
+        data-layout={layout}
         ref={list}
         style={
           {

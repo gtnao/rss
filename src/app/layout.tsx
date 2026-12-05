@@ -43,6 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     recommendedCount: unread.recommended,
     keyboardShortcuts: preferences.keyboardShortcuts,
     // How much of each article a list shows.
+    listLayout: settings.listLayout,
     listLines: {
       excerpt: settings.listExcerptLines,
       summary: settings.listSummaryLines,

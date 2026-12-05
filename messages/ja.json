@@ -239,7 +239,9 @@
         "excerptLines": "抜粋の行数",
         "summaryLines": "要約の行数",
         "summaryLinesDescription": "要約は最初の一文を出します。途中で切れると内容がつかめないので、多めにしています",
-        "lines": " 行"
+        "lines": " 行",
+        "layout": "並べ方",
+        "layoutDescription": "最初の並べ方です。一覧の右上で、その場だけ切り替えられます"
       },
       "interests": {
         "title": "興味とおすすめ",
@@ -372,7 +374,13 @@
       "markedAllRead": "{count, number} 件を既読にしました",
       "allRead": "未読の記事はありません",
       "summarized": "要約",
-      "recommended": "おすすめ"
+      "recommended": "おすすめ",
+      "layouts": {
+        "label": "一覧の表示",
+        "standard": "標準",
+        "compact": "コンパクト",
+        "cards": "カード"
+      }
     }
   },
   "keyboardShortcuts": {
