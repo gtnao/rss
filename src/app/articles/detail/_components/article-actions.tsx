@@ -1,4 +1,14 @@
-import { ActionIcon, Menu, Text, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Menu,
+  Modal,
+  Stack,
+  Text,
+  Tooltip,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import {
   IconBookmark,
   IconBookmarkFilled,
@@ -7,6 +17,7 @@ import {
   IconExternalLink,
   IconLanguage,
   IconMessage,
+  IconPaperclip,
   IconPlus,
   IconSparkles,
   IconStar,
@@ -24,6 +35,9 @@ type Props = {
   read: Toggle;
   favorite: Toggle;
   readLater: Toggle;
+  clip: Toggle;
+  // The article is there only as a clip: taking the clip off removes it.
+  onlyClip: boolean;
   translation: {
     // Null until the article has been translated.
     shown: boolean | null;
@@ -47,119 +61,159 @@ type Props = {
 // What can be done with the article being read, in the bar above it.
 export function ArticleActions(props: Props) {
   const translate = useTranslations("pages.articles.detail");
-  const { read, favorite, readLater, translation, summary } = props;
+  const common = useTranslations("actions");
+  const { read, favorite, readLater, clip, translation, summary } = props;
+  const [removing, confirmRemove] = useDisclosure();
   return (
-    <ActionIcon.Group>
-      <Action
-        label={translate(read.on ? "markUnread" : "markRead")}
-        active={false}
-        onClick={() => read.set(!read.on)}
-      >
-        {read.on ? <IconCircleCheck size={17} /> : <IconCircle size={17} />}
-      </Action>
-      <Action
-        label={translate(favorite.on ? "removeFavorite" : "addFavorite")}
-        active={favorite.on}
-        onClick={() => favorite.set(!favorite.on)}
-      >
-        {favorite.on ? <IconStarFilled size={17} /> : <IconStar size={17} />}
-      </Action>
-      <Action
-        label={translate(readLater.on ? "removeReadLater" : "addReadLater")}
-        active={readLater.on}
-        onClick={() => readLater.set(!readLater.on)}
-      >
-        {readLater.on ? (
-          <IconBookmarkFilled size={17} />
-        ) : (
-          <IconBookmark size={17} />
-        )}
-      </Action>
-      {props.hasContent && (
-        <>
-          <Action
-            label={translate(
-              translation.shown == null
-                ? "translate"
-                : translation.shown
-                  ? "showOriginal"
-                  : "showTranslation",
-            )}
-            active={translation.shown === true}
-            loading={translation.pending}
-            onClick={() =>
-              translation.shown == null
-                ? translation.request()
-                : translation.show(!translation.shown)
-            }
-          >
-            <IconLanguage size={17} />
-          </Action>
-          <Action
-            label={translate(
-              summary.shown == null
-                ? "summarize"
-                : summary.shown
-                  ? "hideSummary"
-                  : "showSummary",
-            )}
-            active={summary.shown === true}
-            loading={summary.pending}
-            onClick={() =>
-              summary.shown == null
-                ? summary.request()
-                : summary.show(!summary.shown)
-            }
-          >
-            <IconSparkles size={17} />
-          </Action>
-        </>
-      )}
-      <Menu position="bottom-end" width={260}>
-        <Menu.Target>
-          <ActionIcon
-            variant={props.chats.length > 0 ? "light" : "default"}
-            size="lg"
-            aria-label={translate("chat")}
-          >
-            <IconMessage size={17} />
-          </ActionIcon>
-        </Menu.Target>
-        <Menu.Dropdown>
-          <Menu.Item
-            leftSection={<IconPlus size={16} />}
-            onClick={props.onNewChat}
-          >
-            {translate("newChat")}
-          </Menu.Item>
-          {props.chats.length > 0 && <Menu.Divider />}
-          {props.chats.map((chat) => (
-            <Menu.Item
-              key={chat.id}
-              component={Link}
-              to={routes.chats.detail(chat.id)}
-            >
-              <Text span inherit truncate display="block">
-                {chat.title ?? translate("untitledChat")}
-              </Text>
-            </Menu.Item>
-          ))}
-        </Menu.Dropdown>
-      </Menu>
-      <Tooltip label={translate("openOriginal")}>
-        <ActionIcon
-          component="a"
-          href={props.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="default"
-          size="lg"
-          aria-label={translate("openOriginal")}
+    <>
+      <ActionIcon.Group>
+        <Action
+          label={translate(read.on ? "markUnread" : "markRead")}
+          active={false}
+          onClick={() => read.set(!read.on)}
         >
-          <IconExternalLink size={17} />
-        </ActionIcon>
-      </Tooltip>
-    </ActionIcon.Group>
+          {read.on ? <IconCircleCheck size={17} /> : <IconCircle size={17} />}
+        </Action>
+        <Action
+          label={translate(favorite.on ? "removeFavorite" : "addFavorite")}
+          active={favorite.on}
+          onClick={() => favorite.set(!favorite.on)}
+        >
+          {favorite.on ? <IconStarFilled size={17} /> : <IconStar size={17} />}
+        </Action>
+        <Action
+          label={translate(readLater.on ? "removeReadLater" : "addReadLater")}
+          active={readLater.on}
+          onClick={() => readLater.set(!readLater.on)}
+        >
+          {readLater.on ? (
+            <IconBookmarkFilled size={17} />
+          ) : (
+            <IconBookmark size={17} />
+          )}
+        </Action>
+        <Action
+          label={translate(
+            !clip.on ? "addClip" : props.onlyClip ? "deleteClip" : "removeClip",
+          )}
+          active={clip.on}
+          onClick={() =>
+            clip.on && props.onlyClip
+              ? confirmRemove.open()
+              : clip.set(!clip.on)
+          }
+        >
+          <IconPaperclip size={17} />
+        </Action>
+        {props.hasContent && (
+          <>
+            <Action
+              label={translate(
+                translation.shown == null
+                  ? "translate"
+                  : translation.shown
+                    ? "showOriginal"
+                    : "showTranslation",
+              )}
+              active={translation.shown === true}
+              loading={translation.pending}
+              onClick={() =>
+                translation.shown == null
+                  ? translation.request()
+                  : translation.show(!translation.shown)
+              }
+            >
+              <IconLanguage size={17} />
+            </Action>
+            <Action
+              label={translate(
+                summary.shown == null
+                  ? "summarize"
+                  : summary.shown
+                    ? "hideSummary"
+                    : "showSummary",
+              )}
+              active={summary.shown === true}
+              loading={summary.pending}
+              onClick={() =>
+                summary.shown == null
+                  ? summary.request()
+                  : summary.show(!summary.shown)
+              }
+            >
+              <IconSparkles size={17} />
+            </Action>
+          </>
+        )}
+        <Menu position="bottom-end" width={260}>
+          <Menu.Target>
+            <ActionIcon
+              variant={props.chats.length > 0 ? "light" : "default"}
+              size="lg"
+              aria-label={translate("chat")}
+            >
+              <IconMessage size={17} />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item
+              leftSection={<IconPlus size={16} />}
+              onClick={props.onNewChat}
+            >
+              {translate("newChat")}
+            </Menu.Item>
+            {props.chats.length > 0 && <Menu.Divider />}
+            {props.chats.map((chat) => (
+              <Menu.Item
+                key={chat.id}
+                component={Link}
+                to={routes.chats.detail(chat.id)}
+              >
+                <Text span inherit truncate display="block">
+                  {chat.title ?? translate("untitledChat")}
+                </Text>
+              </Menu.Item>
+            ))}
+          </Menu.Dropdown>
+        </Menu>
+        <Tooltip label={translate("openOriginal")}>
+          <ActionIcon
+            component="a"
+            href={props.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="default"
+            size="lg"
+            aria-label={translate("openOriginal")}
+          >
+            <IconExternalLink size={17} />
+          </ActionIcon>
+        </Tooltip>
+      </ActionIcon.Group>
+      <Modal
+        opened={removing}
+        onClose={confirmRemove.close}
+        title={translate("deleteClip")}
+      >
+        <Stack gap="md">
+          <Text size="sm">{translate("deleteClipDescription")}</Text>
+          <Group justify="flex-end" gap="sm">
+            <Button variant="default" onClick={confirmRemove.close}>
+              {common("cancel")}
+            </Button>
+            <Button
+              color="red"
+              onClick={() => {
+                confirmRemove.close();
+                clip.set(false);
+              }}
+            >
+              {common("delete")}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </>
   );
 }
 

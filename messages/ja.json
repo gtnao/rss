@@ -19,7 +19,8 @@
     "addFolder": "フォルダを作成",
     "expandFolder": "フォルダを開く",
     "collapseFolder": "フォルダを閉じる",
-    "chats": "チャット"
+    "chats": "チャット",
+    "clips": "クリップ"
   },
   "actions": {
     "add": "追加",
@@ -50,6 +51,9 @@
       "marks": {
         "favorite": "お気に入り",
         "readLater": "あとで読む"
+      },
+      "fields": {
+        "url": "URL"
       }
     },
     "folder": {
@@ -86,7 +90,11 @@
         "markUnread": "未読に戻す",
         "chat": "チャット",
         "newChat": "この記事について新しく話す",
-        "untitledChat": "無題のチャット"
+        "untitledChat": "無題のチャット",
+        "addClip": "クリップする",
+        "removeClip": "クリップから外す",
+        "deleteClip": "クリップを削除",
+        "deleteClipDescription": "この記事はクリップとしてだけ保存されています。削除すると、本文、翻訳、要約も消えます。"
       },
       "addFeed": "フィードを追加",
       "favorite": {
@@ -136,7 +144,10 @@
       "themeDescription": "各テーマの左がライト、右がダークです。どちらで表示するかは、サイドバーの切り替えか OS の設定に従います",
       "reading": "読み方",
       "readOnScroll": "スクロールで既読にする",
-      "readOnScrollDescription": "一覧で画面の上へ通り過ぎた記事を、開かなくても既読にします"
+      "readOnScrollDescription": "一覧で画面の上へ通り過ぎた記事を、開かなくても既読にします",
+      "clipping": "クリップ",
+      "bookmarkletDescription": "下のボタンをブラウザのブックマークバーにドラッグしてください。読んでいるページでそれを押すと、そのページをクリップする画面が開きます",
+      "bookmarkletLabel": "RSS にクリップ"
     },
     "folders": {
       "detail": {
@@ -184,6 +195,17 @@
             "third": "この記事の主張で注意して読むべき点は？"
           }
         }
+      }
+    },
+    "clips": {
+      "title": "クリップ",
+      "add": "クリップを追加",
+      "empty": "クリップはまだありません",
+      "emptyDescription": "気になったページの URL を追加すると、本文を取得してここに並べます。Speaker Deck と Docswell のスライドはそのまま読めます",
+      "new": {
+        "title": "クリップを追加",
+        "description": "ページの URL を追加すると、本文を取得して保存します。フィードに関係なく、あとから読み返せます",
+        "submit": "クリップする"
       }
     }
   },

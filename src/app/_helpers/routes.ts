@@ -7,6 +7,10 @@ export const routes = {
     // Where articles are marked read apart from their own pages.
     reads: "/articles/reads",
   },
+  clips: {
+    list: "/clips",
+    new: () => "/clips/new",
+  },
   chats: {
     list: "/chats",
     detail: (id: string) => `/chats/${encodeURIComponent(id)}`,

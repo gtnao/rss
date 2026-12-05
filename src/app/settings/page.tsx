@@ -9,6 +9,7 @@ import { findTheme, themes } from "@/app/_helpers/themes/definitions";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "@/i18n/translate";
+import { ClipBookmarklet } from "./_components/clip-bookmarklet";
 import { ReadingPreferences } from "./_components/reading-preferences";
 import { ThemePicker } from "./_components/theme-picker";
 import type { Route } from "./+types/page";
@@ -67,6 +68,12 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           {translate("pages.settings.reading")}
         </Title>
         <ReadingPreferences preferences={loaderData.preferences} />
+      </Stack>
+      <Stack gap="md" mt="xl">
+        <Title order={2} size="h4">
+          {translate("pages.settings.clipping")}
+        </Title>
+        <ClipBookmarklet />
       </Stack>
     </PageContainer>
   );

@@ -17,7 +17,7 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import { data, Link, useFetcher, useNavigate } from "react-router";
+import { data, Link, redirect, useFetcher, useNavigate } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
 import {
@@ -34,6 +34,7 @@ import { PageContainer } from "@/components/page-container";
 import { RemoteImage } from "@/components/remote-image";
 import { StickyBar } from "@/components/sticky-bar";
 import { getArticleContentStore } from "@/di/article-content-store";
+import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator } from "@/di/translator";
 import { locale } from "@/i18n/config";
@@ -41,11 +42,13 @@ import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle } from "@/queries/article";
 import { listChats } from "@/queries/chat";
+import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
 import { openArticle } from "@/usecases/article/open";
 import { markArticlesRead } from "@/usecases/article/read";
 import { summarizeArticle } from "@/usecases/article/summarize";
 import { translateArticle } from "@/usecases/article/translate";
+import { unclipArticle } from "@/usecases/article/unclip";
 import { ArticleActions } from "./_components/article-actions";
 import { actionSchema } from "./_helpers/action-schema";
 import type { Route } from "./+types/page";
@@ -87,6 +90,8 @@ export async function loader({ params }: Route.LoaderArgs) {
       favorite: article.favorite != null,
       readLater: article.readLater != null,
       read: article.read != null,
+      clipped: article.clip != null,
+      embed: article.embed,
     },
     content,
     translation:
@@ -134,6 +139,25 @@ export async function action({ params, request }: Route.ActionArgs) {
     return { ok: true as const };
   }
   const articleContentStore = getArticleContentStore();
+  if (input.intent === "clip") {
+    if (input.clipped) {
+      const article = await findArticle(getPrisma(), { id: articleId });
+      if (article == null) {
+        throw data(null, { status: 404 });
+      }
+      await clipArticle({
+        deps: { articleFetchQueue: getArticleFetchQueue() },
+        input: { url: article.url },
+      });
+      return { ok: true as const };
+    }
+    const { kept } = await unclipArticle({
+      deps: { articleContentStore },
+      input: { articleId },
+    });
+    // An article that was only a clip is gone with it.
+    return kept ? { ok: true as const } : redirect(routes.clips.list);
+  }
   const result =
     input.intent === "translate"
       ? await translateArticle({
@@ -175,6 +199,16 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   const read = useRead(article);
   const favorite = useMark("favorite", article.favorite);
   const readLater = useMark("readLater", article.readLater);
+  const clipping = useFetcher();
+  const pendingClip = clipping.formData?.get("clipped");
+  const clip = {
+    on: pendingClip == null ? article.clipped : pendingClip === "true",
+    set: (on: boolean) =>
+      void clipping.submit(
+        { intent: "clip", clipped: String(on) },
+        { method: "post" },
+      ),
+  };
   const chatting = useFetcher();
   const translating = useFetcher<ActionData>();
   const summarizing = useFetcher<ActionData>();
@@ -228,6 +262,9 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           read={read}
           favorite={favorite}
           readLater={readLater}
+          clip={clip}
+          // Unclipped, an article no feed lists is removed.
+          onlyClip={article.feed == null}
           hasContent={content != null}
           chats={loaderData.chats}
           onNewChat={() =>
@@ -259,7 +296,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
         />
       </StickyBar>
 
-      {article.imageUrl != null && (
+      {article.imageUrl != null && article.embed == null && (
         <div className={classes.hero}>
           <div className={classes.backdrop} aria-hidden>
             <RemoteImage src={article.imageUrl} />
@@ -316,6 +353,24 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           >
             {failure.failure.message}
           </Alert>
+        )}
+
+        {article.embed != null && (
+          <div
+            className={classes.embed}
+            style={{ aspectRatio: article.embed.aspectRatio ?? 16 / 9 }}
+          >
+            <iframe
+              src={article.embed.url}
+              title={article.title}
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer"
+              // Someone else's page: it runs its own script, and can open
+              // links beside this page, but cannot lead this page away.
+              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            />
+          </div>
         )}
 
         {summary != null && !summaryHidden && (

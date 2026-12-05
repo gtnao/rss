@@ -36,6 +36,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     })),
     feeds: feedsIn(null),
     unreadCount: unread.total,
+    clipUnreadCount: unread.clipped,
   };
 }
 
@@ -54,6 +55,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           folders={loaderData.folders}
           feeds={loaderData.feeds}
           unreadCount={loaderData.unreadCount}
+          clipUnreadCount={loaderData.clipUnreadCount}
         />
       }
       locationKey={location.key}

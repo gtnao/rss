@@ -2,7 +2,17 @@ import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 import { htmlToMarkdown } from "./html-markdown";
 
-export type ReadablePage = { markdown: string; imageUrl: string | null };
+export type ReadablePage = {
+  markdown: string;
+  imageUrl: string | null;
+  // What shows the page's content in place, where a service offers a player
+  // for it. Null for a page that is only read.
+  embed: { url: string; aspectRatio: number | null } | null;
+  // What the page says of itself.
+  title: string | null;
+  excerpt: string | null;
+  publishedAt: Date | null;
+};
 
 // The part of a web page that is its article, as Markdown, with the picture
 // the page offers for links to it. Returns null for a page with nothing to
@@ -38,7 +48,25 @@ export function readablePage(input: {
     }
   }
   const markdown = htmlToMarkdown(document.body);
-  return markdown === "" ? null : { markdown, imageUrl };
+  if (markdown === "") {
+    return null;
+  }
+  const published =
+    article.publishedTime == null ? null : new Date(article.publishedTime);
+  return {
+    markdown,
+    imageUrl,
+    embed: null,
+    title: text(article.title),
+    excerpt: text(article.excerpt),
+    publishedAt:
+      published == null || Number.isNaN(published.getTime()) ? null : published,
+  };
+}
+
+function text(value: string | null | undefined): string | null {
+  const trimmed = value?.replace(/\s+/g, " ").trim() ?? "";
+  return trimmed === "" ? null : trimmed;
 }
 
 function linkImage(page: Document, url: string): string | null {

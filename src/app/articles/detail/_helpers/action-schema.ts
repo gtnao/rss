@@ -13,6 +13,10 @@ export const actionSchema = z.discriminatedUnion("intent", [
     intent: z.literal("read"),
     read: z.enum(["true", "false"]).transform((value) => value === "true"),
   }),
+  z.object({
+    intent: z.literal("clip"),
+    clipped: z.enum(["true", "false"]).transform((value) => value === "true"),
+  }),
   z.object({ intent: z.literal("translate") }),
   z.object({ intent: z.literal("summarize") }),
 ]);

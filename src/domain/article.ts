@@ -26,6 +26,14 @@ export function normalizeArticleUrl(value: string): string | null {
   });
 }
 
+// What an article is called until its page has been read: its address, as
+// it is said aloud.
+export function articleTitleFromUrl(url: string): string {
+  return articleTitle(url.replace(/^https?:\/\//, "").replace(/\/$/, ""));
+}
+
+export const articleUrlLength = { max: 2000 };
+
 export function articleTitle(value: string): string {
   return value.trim().slice(0, articleTitleLength.max);
 }

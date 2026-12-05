@@ -85,6 +85,8 @@ model Article {
   translation ArticleTranslation?
   summary     ArticleSummary?
   chats       Chat[]
+  clip        ArticleClip?
+  embed       ArticleEmbed?
 
   @@index([publishedAt])
   @@map("articles")
@@ -187,4 +189,30 @@ model ChatMessage {
 
   @@index([chatId])
   @@map("chat_messages")
+}
+
+// The reader asked for the article by its address: it was clipped, not only
+// collected from a feed.
+model ArticleClip {
+  id        String   @id @default(uuid(7))
+  articleId String   @unique @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("article_clips")
+}
+
+// A player that shows the article's content in place: that of the service a
+// slide deck is kept on.
+model ArticleEmbed {
+  id          String   @id @default(uuid(7))
+  articleId   String   @unique @map("article_id")
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  url         String
+  // Width over height. Null where the page did not tell.
+  aspectRatio Float?   @map("aspect_ratio")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("article_embeds")
 }

@@ -30,7 +30,9 @@ export type ArticleFilter =
   // Those of any feed in the folder.
   | { kind: "folder"; folderId: string }
   | { kind: "favorite" }
-  | { kind: "readLater" };
+  | { kind: "readLater" }
+  // Those the reader clipped, the latest clipped first.
+  | { kind: "clip" };
 
 // A page of articles, newest first. The cursor is the id of the last article
 // of the page before; null asks for the first page.
@@ -54,7 +56,9 @@ export async function listArticles(
             ? { favorite: { isNot: null } }
             : filter.kind === "readLater"
               ? { readLater: { isNot: null } }
-              : {}),
+              : filter.kind === "clip"
+                ? { clip: { isNot: null } }
+                : {}),
       ...(input.unreadOnly === true ? { read: { is: null } } : {}),
     },
     select: {
@@ -69,7 +73,10 @@ export async function listArticles(
       readLater: { select: { id: true } },
       read: { select: { id: true } },
     },
-    orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+    orderBy:
+      filter.kind === "clip"
+        ? [{ clip: { createdAt: "desc" } }, { id: "desc" }]
+        : [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
     ...(input.cursor == null ? {} : { cursor: { id: input.cursor }, skip: 1 }),
     // One more than is shown, to learn whether there is a page after.
     take: pageSize + 1,
@@ -108,18 +115,22 @@ export async function findArticle(db: Database, input: { id: string }) {
       favorite: { select: { id: true } },
       readLater: { select: { id: true } },
       read: { select: { id: true } },
+      clip: { select: { id: true } },
+      embed: { select: { url: true, aspectRatio: true } },
       translation: { select: { title: true } },
       summary: { select: { text: true } },
     },
   });
 }
 
-// How many articles are unread: in all, and by the feeds that list them. An
+// How many articles are unread: in all, of those clipped, and by the feeds
+// that list them. An
 // article two feeds list counts for each, and once in all.
 export async function countUnreadArticles(db: Database) {
   const unread = { read: { is: null } };
-  const [total, byFeed] = await Promise.all([
+  const [total, clipped, byFeed] = await Promise.all([
     db.article.count({ where: unread }),
+    db.article.count({ where: { ...unread, clip: { isNot: null } } }),
     db.feedEntry.groupBy({
       by: ["feedId"],
       where: { article: unread },
@@ -128,6 +139,7 @@ export async function countUnreadArticles(db: Database) {
   ]);
   return {
     total,
+    clipped,
     byFeed: Object.fromEntries(
       byFeed.map((group) => [group.feedId, group._count._all]),
     ),

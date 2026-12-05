@@ -13,8 +13,8 @@ type Result = UsecaseResult<
 >;
 
 // Removes the feed and the articles only it listed. An article another feed
-// lists too stays, and so does one the reader marked (a favorite, or one to
-// read later): those were chosen, not just collected.
+// lists too stays, and so does one the reader marked (a favorite, one to
+// read later, or one clipped): those were chosen, not just collected.
 //
 // D1 has no transactions, so the feed goes last: a failure part way through
 // leaves the feed, and running this again removes the rest.
@@ -32,6 +32,7 @@ export async function deleteFeed({ deps, input }: Args): Promise<Result> {
       entries: { some: { feedId: feed.id }, every: { feedId: feed.id } },
       favorite: { is: null },
       readLater: { is: null },
+      clip: { is: null },
     },
     select: { id: true },
   });

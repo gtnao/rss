@@ -10,6 +10,7 @@ import {
   IconBookmark,
   IconInbox,
   IconMessages,
+  IconPaperclip,
   IconPlus,
   IconRss,
   IconSettings,
@@ -34,9 +35,16 @@ type Props = {
   // The feeds in no folder.
   feeds: NavigationFeed[];
   unreadCount: number;
+  // Of the articles the reader clipped.
+  clipUnreadCount: number;
 };
 
-export function Navigation({ folders, feeds, unreadCount }: Props) {
+export function Navigation({
+  folders,
+  feeds,
+  unreadCount,
+  clipUnreadCount,
+}: Props) {
   const translate = useTranslations();
   return (
     <div className={classes.root}>
@@ -64,6 +72,12 @@ export function Navigation({ folders, feeds, unreadCount }: Props) {
         to={routes.articles.readLater}
         icon={<IconBookmark size={18} />}
         label={translate("navigation.readLater")}
+      />
+      <Item
+        to={routes.clips.list}
+        icon={<IconPaperclip size={18} />}
+        label={translate("navigation.clips")}
+        count={clipUnreadCount}
       />
       <Item
         to={routes.chats.list}
