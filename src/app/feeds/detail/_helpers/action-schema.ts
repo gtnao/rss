@@ -13,5 +13,10 @@ export const actionSchema = z.discriminatedUnion("intent", [
     intent: z.literal("pause"),
     paused: z.enum(["true", "false"]).transform((value) => value === "true"),
   }),
+  z.object({
+    intent: z.literal("move"),
+    // Empty takes the feed out of its folder.
+    folderId: z.union([z.uuid(), z.literal("")]),
+  }),
   z.object({ intent: z.literal("delete") }),
 ]);

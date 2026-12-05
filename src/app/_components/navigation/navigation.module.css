@@ -64,3 +64,45 @@
     opacity: 0.5;
   }
 }
+
+/* What a row is dragged by: the whole of it. */
+.handle {
+  border-radius: var(--mantine-radius-md);
+  /* A finger held on it drags it; one moved along it scrolls the list. */
+  touch-action: pan-y;
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: -2px;
+  }
+}
+
+/* The feeds of a folder, set in under it. */
+.nested {
+  padding-left: var(--mantine-spacing-md);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  /* The chevron stands out to the left, in the row's own padding. */
+  margin-left: -0.875rem;
+}
+
+.chevron {
+  flex: none;
+  transition: transform 120ms ease;
+
+  .toggle[data-expanded] & {
+    transform: rotate(90deg);
+  }
+}
+
+.folder {
+  flex: none;
+}

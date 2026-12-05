@@ -1,8 +1,8 @@
 import { getPrisma } from "@/prisma/client";
 
 type MarkArgs = {
-  // Every article, or those of one feed.
-  input: { feedId: string | null };
+  // Every article, or those of one feed, or of the feeds of one folder.
+  input: { feedId: string | null; folderId: string | null };
 };
 
 // Marks every unread article in the scope read. All are marked as of the same
@@ -14,9 +14,11 @@ export async function markAllArticlesRead({
   const unread = await db.article.findMany({
     where: {
       read: { is: null },
-      ...(input.feedId == null
-        ? {}
-        : { entries: { some: { feedId: input.feedId } } }),
+      ...(input.feedId != null
+        ? { entries: { some: { feedId: input.feedId } } }
+        : input.folderId != null
+          ? { entries: { some: { feed: { folderId: input.folderId } } } }
+          : {}),
     },
     select: { id: true },
   });

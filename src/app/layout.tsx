@@ -1,27 +1,41 @@
 import { Outlet, useLocation, useMatches } from "react-router";
 import { useTranslations } from "use-intl";
 import { Navigation } from "@/app/_components/navigation";
+import { readPreferences } from "@/app/_helpers/preferences";
 import { SidebarLayout } from "@/components/sidebar-layout";
 import { feedLabel } from "@/domain/feed";
 import { getPrisma } from "@/prisma/client";
 import { countUnreadArticles } from "@/queries/article";
-import { listFeeds } from "@/queries/feed";
+import { listFeeds, listFolders } from "@/queries/feed";
 import type { Route } from "./+types/layout";
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
   const db = getPrisma();
-  const [feeds, unread] = await Promise.all([
+  const [feeds, folders, unread, preferences] = await Promise.all([
     listFeeds(db),
+    listFolders(db),
     countUnreadArticles(db),
+    readPreferences(request),
   ]);
+  const feedsIn = (folderId: string | null) =>
+    feeds
+      .filter((feed) => feed.folderId === folderId)
+      .map((feed) => ({
+        id: feed.id,
+        title: feedLabel(feed),
+        iconUrl: feed.iconUrl,
+        paused: feed.pausedAt != null,
+        unreadCount: unread.byFeed[feed.id] ?? 0,
+      }));
   return {
-    feeds: feeds.map((feed) => ({
-      id: feed.id,
-      title: feedLabel(feed),
-      iconUrl: feed.iconUrl,
-      paused: feed.pausedAt != null,
+    folders: folders.map((folder) => ({
+      id: folder.id,
+      name: folder.name,
+      collapsed: preferences.collapsedFolderIds.includes(folder.id),
+      feeds: feedsIn(folder.id),
     })),
-    unread,
+    feeds: feedsIn(null),
+    unreadCount: unread.total,
   };
 }
 
@@ -36,7 +50,11 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       title={translate("app.name")}
       openLabel={translate("navigation.open")}
       navbar={
-        <Navigation feeds={loaderData.feeds} unread={loaderData.unread} />
+        <Navigation
+          folders={loaderData.folders}
+          feeds={loaderData.feeds}
+          unreadCount={loaderData.unreadCount}
+        />
       }
       locationKey={location.key}
       withHeader={!immersive}

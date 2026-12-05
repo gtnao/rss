@@ -50,8 +50,19 @@ export async function registerFeed({ deps, input }: Args): Promise<Result> {
   // A feed without an icon is still a feed.
   const iconUrl =
     siteUrl == null ? null : await deps.siteIconSource.find({ siteUrl });
+  const last = await db.feed.aggregate({
+    where: { folderId: null },
+    _max: { position: true },
+  });
   const feed = await db.feed.create({
-    data: { url, title: feedTitle(fetched.feed.title), siteUrl, iconUrl },
+    data: {
+      url,
+      title: feedTitle(fetched.feed.title),
+      siteUrl,
+      iconUrl,
+      // After the feeds in no folder, where it starts.
+      position: (last._max.position ?? 0) + 1,
+    },
     select: { id: true },
   });
   // If this fails the feed stays without articles until the next scheduled

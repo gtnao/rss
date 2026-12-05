@@ -14,6 +14,8 @@ export default [
     route("preferences", "preferences/route.ts"),
     route("articles/:articleId", "articles/detail/page.tsx"),
     route("settings", "settings/page.tsx"),
+    route("folders", "folders/route.ts"),
+    route("folders/:folderId", "folders/detail/page.tsx"),
     route("feeds/refresh", "feeds/refresh/route.ts"),
     route("feeds/new", "feeds/new/page.tsx"),
     route("feeds/:feedId", "feeds/detail/page.tsx"),

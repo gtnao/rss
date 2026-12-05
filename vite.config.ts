@@ -12,6 +12,9 @@ export default defineConfig({
   // prepared apart from React and the page breaks until the next reload.
   optimizeDeps: {
     include: [
+      "@dnd-kit/core",
+      "@dnd-kit/sortable",
+      "@dnd-kit/utilities",
       "@hookform/resolvers/zod",
       "@mantine/code-highlight",
       "@mantine/colors-generator",

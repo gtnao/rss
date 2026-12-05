@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Button,
+  Divider,
   Group,
   Menu,
   Modal,
@@ -10,7 +11,9 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
+  IconCheck,
   IconDots,
+  IconFolder,
   IconPencil,
   IconPlayerPause,
   IconPlayerPlay,
@@ -20,6 +23,7 @@ import {
 import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
+import { NewFolderForm } from "@/app/_components/navigation/new-folder-button";
 import { Form } from "@/components/form";
 import { feedNameLength } from "@/domain/feed";
 
@@ -29,18 +33,22 @@ type Props = {
     title: string;
     name: string | null;
     paused: boolean;
+    id: string;
+    folderId: string | null;
   };
+  folders: { id: string; name: string }[];
   refreshing: boolean;
   onRefresh: () => void;
 };
 
 // What can be done with a feed: fetching it now, naming it, pausing it and
 // removing it.
-export function FeedMenu({ feed, refreshing, onRefresh }: Props) {
+export function FeedMenu({ feed, folders, refreshing, onRefresh }: Props) {
   const translate = useTranslations("pages.feeds.detail.menu");
   const pausing = useFetcher();
   const [renaming, rename] = useDisclosure();
   const [deleting, confirmDelete] = useDisclosure();
+  const [moving, move] = useDisclosure();
   return (
     <>
       <Menu position="bottom-end" width={220}>
@@ -66,6 +74,9 @@ export function FeedMenu({ feed, refreshing, onRefresh }: Props) {
             onClick={rename.open}
           >
             {translate("rename")}
+          </Menu.Item>
+          <Menu.Item leftSection={<IconFolder size={16} />} onClick={move.open}>
+            {translate("move")}
           </Menu.Item>
           <Menu.Item
             leftSection={
@@ -101,6 +112,9 @@ export function FeedMenu({ feed, refreshing, onRefresh }: Props) {
         title={translate("rename")}
       >
         <RenameForm feed={feed} onDone={rename.close} />
+      </Modal>
+      <Modal opened={moving} onClose={move.close} title={translate("move")}>
+        <MoveForm feed={feed} folders={folders} onDone={move.close} />
       </Modal>
       <Modal
         opened={deleting}
@@ -177,6 +191,56 @@ function DeleteConfirmation(props: { onCancel: () => void }) {
           {translate("actions.delete")}
         </Button>
       </Group>
+    </Stack>
+  );
+}
+
+// Puts the feed in one of the folders, in none, or in a new one.
+function MoveForm(props: {
+  feed: Props["feed"];
+  folders: Props["folders"];
+  onDone: () => void;
+}) {
+  const translate = useTranslations("pages.feeds.detail.menu");
+  const fetcher = useFetcher<{ ok: boolean }>();
+  const { onDone } = props;
+  const done = fetcher.state === "idle" && fetcher.data?.ok === true;
+  useEffect(() => {
+    if (done) {
+      onDone();
+    }
+  }, [done, onDone]);
+  const options = [{ id: "", name: translate("noFolder") }, ...props.folders];
+  return (
+    <Stack gap="md">
+      <Stack gap={4}>
+        {options.map((option) => {
+          const current = (props.feed.folderId ?? "") === option.id;
+          return (
+            <Button
+              key={option.id}
+              variant={current ? "light" : "subtle"}
+              color={current ? undefined : "gray"}
+              justify="space-between"
+              fullWidth
+              rightSection={current ? <IconCheck size={16} /> : <span />}
+              disabled={fetcher.state !== "idle"}
+              onClick={() =>
+                current
+                  ? onDone()
+                  : void fetcher.submit(
+                      { intent: "move", folderId: option.id },
+                      { method: "post" },
+                    )
+              }
+            >
+              {option.name}
+            </Button>
+          );
+        })}
+      </Stack>
+      <Divider label={translate("newFolder")} labelPosition="left" />
+      <NewFolderForm feedId={props.feed.id} onDone={onDone} />
     </Stack>
   );
 }

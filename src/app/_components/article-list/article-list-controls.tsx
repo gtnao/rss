@@ -16,15 +16,16 @@ import { routes } from "@/app/_helpers/routes";
 
 type Props = {
   unreadOnly: boolean;
-  // The feed whose articles the list shows. Left out for a list of all.
-  feedId?: string;
+  // The feed or the folder whose articles the list shows. Left out for a
+  // list of all.
+  scope?: { feedId: string } | { folderId: string };
 };
 
 type Marked = { ok: true; marked?: { at: string; count: number } };
 
 // What a list of articles offers above it: showing the unread only, and
 // marking all of it read.
-export function ArticleListControls({ unreadOnly, feedId }: Props) {
+export function ArticleListControls({ unreadOnly, scope }: Props) {
   const translate = useTranslations("components.articleList");
   const preference = useFetcher();
   const marking = useFetcher<Marked>();
@@ -80,7 +81,7 @@ export function ArticleListControls({ unreadOnly, feedId }: Props) {
           loading={marking.state !== "idle"}
           onClick={() =>
             void marking.submit(
-              { intent: "all", ...(feedId == null ? {} : { feedId }) },
+              { intent: "all", ...scope },
               { method: "post", action: routes.articles.reads },
             )
           }

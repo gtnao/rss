@@ -26,8 +26,9 @@ import { feedLabel } from "@/domain/feed";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { listArticles } from "@/queries/article";
-import { findFeed } from "@/queries/feed";
+import { findFeed, listFolders } from "@/queries/feed";
 import { deleteFeed } from "@/usecases/feed/delete";
+import { moveFeed } from "@/usecases/feed/move";
 import { pauseFeed } from "@/usecases/feed/pause";
 import { refreshFeed } from "@/usecases/feed/refresh";
 import { renameFeed } from "@/usecases/feed/rename";
@@ -62,6 +63,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       label: feedLabel(feed),
       title: feed.title,
       name: feed.name,
+      folderId: feed.folderId,
       paused: feed.pausedAt != null,
       fetchedAt: feed.fetchedAt,
       fetchFailure: feed.fetchFailure,
@@ -71,6 +73,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     },
     page,
     preferences,
+    folders: await listFolders(db),
     // What times are told relative to, the same on the server and in the
     // browser.
     now: new Date(),
@@ -99,10 +102,14 @@ export async function action({ params, request }: Route.ActionArgs) {
         ? await renameFeed({ input: { feedId, name: input.name } })
         : input.intent === "pause"
           ? await pauseFeed({ input: { feedId, paused: input.paused } })
-          : await deleteFeed({
-              deps: { articleContentStore: getArticleContentStore() },
-              input: { feedId },
-            });
+          : input.intent === "move"
+            ? await moveFeed({
+                input: { feedId, folderId: input.folderId || null },
+              })
+            : await deleteFeed({
+                deps: { articleContentStore: getArticleContentStore() },
+                input: { feedId },
+              });
   if (!result.ok) {
     throw data(null, { status: 404 });
   }
@@ -183,10 +190,11 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
           <Group gap="xs" wrap="nowrap">
             <ArticleListControls
               unreadOnly={preferences.unreadOnly}
-              feedId={feed.id}
+              scope={{ feedId: feed.id }}
             />
             <FeedMenu
               feed={feed}
+              folders={loaderData.folders}
               refreshing={refresh.awaiting}
               onRefresh={refresh.start}
             />

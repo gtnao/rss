@@ -20,7 +20,11 @@ const formSchema = z.discriminatedUnion("intent", [
       .transform((value) => value.split(",").filter((id) => id !== ""))
       .pipe(z.array(z.uuid()).min(1).max(maxArticles)),
   }),
-  z.object({ intent: z.literal("all"), feedId: z.uuid().optional() }),
+  z.object({
+    intent: z.literal("all"),
+    feedId: z.uuid().optional(),
+    folderId: z.uuid().optional(),
+  }),
   z.object({ intent: z.literal("undoAll"), markedAt: z.coerce.date() }),
 ]);
 
@@ -40,7 +44,10 @@ export async function action({ request }: Route.ActionArgs) {
       return { ok: true as const };
     case "all": {
       const result = await markAllArticlesRead({
-        input: { feedId: input.feedId ?? null },
+        input: {
+          feedId: input.feedId ?? null,
+          folderId: input.folderId ?? null,
+        },
       });
       return {
         ok: true as const,

@@ -15,7 +15,10 @@
     "favorites": "お気に入り",
     "readLater": "あとで読む",
     "refreshFeeds": "すべてのフィードを更新",
-    "refreshingFeeds": "{count, number} 件のフィードの更新を始めました"
+    "refreshingFeeds": "{count, number} 件のフィードの更新を始めました",
+    "addFolder": "フォルダを作成",
+    "expandFolder": "フォルダを開く",
+    "collapseFolder": "フォルダを閉じる"
   },
   "actions": {
     "add": "追加",
@@ -24,7 +27,8 @@
     "copied": "コピーしました",
     "undo": "取り消す",
     "save": "保存",
-    "delete": "削除"
+    "delete": "削除",
+    "create": "作成"
   },
   "validation": {
     "required": "入力してください",
@@ -45,6 +49,12 @@
       "marks": {
         "favorite": "お気に入り",
         "readLater": "あとで読む"
+      }
+    },
+    "folder": {
+      "name": "フォルダ",
+      "fields": {
+        "name": "名前"
       }
     }
   },
@@ -109,7 +119,10 @@
           "resume": "更新を再開",
           "delete": "削除",
           "deleteTitle": "フィードを削除しますか",
-          "deleteDescription": "このフィードと、このフィードだけに載っている記事を削除します。お気に入りとあとで読むに入れた記事は残ります。記事を残したまま止めるには「更新を停止」を使ってください。"
+          "deleteDescription": "このフィードと、このフィードだけに載っている記事を削除します。お気に入りとあとで読むに入れた記事は残ります。記事を残したまま止めるには「更新を停止」を使ってください。",
+          "move": "フォルダに移動",
+          "noFolder": "フォルダなし",
+          "newFolder": "新しいフォルダ"
         }
       }
     },
@@ -120,6 +133,20 @@
       "reading": "読み方",
       "readOnScroll": "スクロールで既読にする",
       "readOnScrollDescription": "一覧で画面の上へ通り過ぎた記事を、開かなくても既読にします"
+    },
+    "folders": {
+      "detail": {
+        "feedCount": "{count, number} 件のフィード",
+        "empty": "記事はまだありません",
+        "emptyDescription": "フィードのメニューの「フォルダに移動」で、このフォルダにフィードを入れられます",
+        "menu": {
+          "open": "フォルダの操作",
+          "rename": "名前を変更",
+          "delete": "削除",
+          "deleteTitle": "フォルダを削除しますか",
+          "deleteDescription": "フォルダだけを削除します。中のフィードと記事は残り、フィードはフォルダなしになります。"
+        }
+      }
     }
   },
   "errors": {

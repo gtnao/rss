@@ -8,8 +8,9 @@ export async function listFeeds(db: Database) {
       name: true,
       iconUrl: true,
       pausedAt: true,
+      folderId: true,
     },
-    orderBy: { id: "asc" },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
   });
 }
 
@@ -21,6 +22,7 @@ export async function findFeed(db: Database, input: { id: string }) {
       title: true,
       url: true,
       name: true,
+      folderId: true,
       siteUrl: true,
       pausedAt: true,
       fetchedAt: true,
@@ -29,5 +31,19 @@ export async function findFeed(db: Database, input: { id: string }) {
       createdAt: true,
       _count: { select: { entries: true } },
     },
+  });
+}
+
+export async function listFolders(db: Database) {
+  return db.folder.findMany({
+    select: { id: true, name: true },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  });
+}
+
+export async function findFolder(db: Database, input: { id: string }) {
+  return db.folder.findUnique({
+    where: { id: input.id },
+    select: { id: true, name: true, _count: { select: { feeds: true } } },
   });
 }

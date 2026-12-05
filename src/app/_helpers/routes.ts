@@ -9,6 +9,11 @@ export const routes = {
   },
   preferences: "/preferences",
   settings: "/settings",
+  folders: {
+    // Where folders are made and put in order.
+    manage: "/folders",
+    detail: (id: string) => `/folders/${encodeURIComponent(id)}`,
+  },
   feeds: {
     new: "/feeds/new",
     // Where every feed is asked to be fetched now.

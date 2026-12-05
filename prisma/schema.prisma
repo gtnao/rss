@@ -24,11 +24,31 @@ model Feed {
   // Why the latest attempt to read it failed (unreachable, notFeed). Null
   // when it succeeded or none was made.
   fetchFailure String?     @map("fetch_failure")
+  // The folder it is kept in. A feed need not be in one, and is in one at most.
+  folderId     String?     @map("folder_id")
+  folder       Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  // Where it stands among the feeds of its folder, or of those in none:
+  // lowest first.
+  position     Int         @default(0)
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
   entries      FeedEntry[]
 
+  @@index([folderId])
   @@map("feeds")
+}
+
+// A group of feeds the reader made, read as one.
+model Folder {
+  id        String   @id @default(uuid(7))
+  name      String
+  // Where it stands among the folders: lowest first.
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  feeds     Feed[]
+
+  @@map("folders")
 }
 
 model FeedEntry {

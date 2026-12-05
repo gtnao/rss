@@ -8,6 +8,8 @@ const preferencesSchema = z.object({
   unreadOnly: z.boolean().catch(false),
   // An article scrolled past in a list counts as read.
   readOnScroll: z.boolean().catch(false),
+  // The folders shown without their feeds in the sidebar.
+  collapsedFolderIds: z.array(z.string()).catch([]),
 });
 
 export type Preferences = z.infer<typeof preferencesSchema>;

@@ -18,22 +18,24 @@ import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import { ColorSchemeToggle } from "@/app/_components/color-scheme-toggle";
-import { FeedAvatar } from "@/app/_components/feed-avatar";
 import { routes } from "@/app/_helpers/routes";
+import {
+  FeedTree,
+  type NavigationFeed,
+  type NavigationFolder,
+} from "./feed-tree";
 import classes from "./navigation.module.css";
+import { NewFolderButton } from "./new-folder-button";
 import { RefreshFeedsButton } from "./refresh-feeds-button";
 
 type Props = {
-  feeds: {
-    id: string;
-    title: string;
-    iconUrl: string | null;
-    paused: boolean;
-  }[];
-  unread: { total: number; byFeed: Record<string, number> };
+  folders: NavigationFolder[];
+  // The feeds in no folder.
+  feeds: NavigationFeed[];
+  unreadCount: number;
 };
 
-export function Navigation({ feeds, unread }: Props) {
+export function Navigation({ folders, feeds, unreadCount }: Props) {
   const translate = useTranslations();
   return (
     <div className={classes.root}>
@@ -50,7 +52,7 @@ export function Navigation({ feeds, unread }: Props) {
         to={routes.articles.list}
         icon={<IconInbox size={18} />}
         label={translate("navigation.allArticles")}
-        count={unread.total}
+        count={unreadCount}
       />
       <Item
         to={routes.articles.favorites}
@@ -75,6 +77,7 @@ export function Navigation({ feeds, unread }: Props) {
           {translate("navigation.feeds")}
         </Text>
         <RefreshFeedsButton />
+        <NewFolderButton />
         <Tooltip label={translate("navigation.addFeed")}>
           <ActionIcon
             component={Link}
@@ -89,21 +92,12 @@ export function Navigation({ feeds, unread }: Props) {
         </Tooltip>
       </Group>
       <ScrollArea flex={1} mx={-4} px={4} type="hover">
-        {feeds.length === 0 ? (
+        {feeds.length === 0 && folders.length === 0 ? (
           <Text fz="sm" c="dimmed" px="sm" py="xs">
             {translate("navigation.noFeeds")}
           </Text>
         ) : (
-          feeds.map((feed) => (
-            <Item
-              key={feed.id}
-              to={routes.feeds.detail(feed.id)}
-              icon={<FeedAvatar feed={feed} size="xs" />}
-              label={feed.title}
-              count={unread.byFeed[feed.id] ?? 0}
-              muted={feed.paused}
-            />
-          ))
+          <FeedTree folders={folders} feeds={feeds} />
         )}
       </ScrollArea>
 

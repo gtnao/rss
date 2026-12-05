@@ -27,6 +27,8 @@ function shownFeed(feed: SelectedFeed | undefined) {
 export type ArticleFilter =
   | { kind: "all" }
   | { kind: "feed"; feedId: string }
+  // Those of any feed in the folder.
+  | { kind: "folder"; folderId: string }
   | { kind: "favorite" }
   | { kind: "readLater" };
 
@@ -46,11 +48,13 @@ export async function listArticles(
     where: {
       ...(filter.kind === "feed"
         ? { entries: { some: { feedId: filter.feedId } } }
-        : filter.kind === "favorite"
-          ? { favorite: { isNot: null } }
-          : filter.kind === "readLater"
-            ? { readLater: { isNot: null } }
-            : {}),
+        : filter.kind === "folder"
+          ? { entries: { some: { feed: { folderId: filter.folderId } } } }
+          : filter.kind === "favorite"
+            ? { favorite: { isNot: null } }
+            : filter.kind === "readLater"
+              ? { readLater: { isNot: null } }
+              : {}),
       ...(input.unreadOnly === true ? { read: { is: null } } : {}),
     },
     select: {
