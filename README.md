@@ -51,7 +51,7 @@ API キーを登録した機能だけが有効になります。キーがなく�
 ### 必要なもの
 
 - [Cloudflare](https://dash.cloudflare.com/sign-up) のアカウント
-  - Workers / D1 / R2 / Queues / Cron Triggers を使います。R2 は、ダッシュボードで一度有効化（支払い方法の登録）が必要です
+  - Workers / D1 / R2 / Queues / Cron Triggers / Durable Objects を使います。R2 は、ダッシュボードで一度有効化（支払い方法の登録）が必要です
   - 料金と無料枠は Cloudflare の料金ページで確認してください
 - [Node.js](https://nodejs.org/) 26 以上と [pnpm](https://pnpm.io/) 12 以上
 - （任意）AI 機能を使う場合は、次のいずれかの API キー
@@ -213,7 +213,7 @@ curl http://localhost:5173/cdn-cgi/handler/scheduled
 
 ### 構成
 
-React Router（フレームワークモード）を Cloudflare Workers で動かしています。データは D1（Prisma）、記事の本文は R2、フィードと記事の取得は Queues、定期処理は Cron Triggers です。UI は Mantine、文言は use-intl（`messages/ja.json` と `messages/en.json`）です。
+React Router（フレームワークモード）を Cloudflare Workers で動かしています。データは D1（Prisma）、記事の本文は R2、フィードと記事の取得は Queues、定期処理は Cron Triggers です。チャットの返信は、会話ごとの Durable Object の中で作ります（返信 1 回の CPU 時間が、Worker の 1 リクエストに許される量を大きく超えるためです。データは置きません）。UI は Mantine、文言は use-intl（`messages/ja.json` と `messages/en.json`）です。
 
 ```
 src/
@@ -227,7 +227,7 @@ src/
   di/         実行環境から adapters を組み立てる
   i18n/       言語の判定と文言の読み込み
   lib/        汎用の小さな関数
-  worker/     Worker のエントリ（fetch / queue / scheduled）
+  worker/     Worker のエントリ（fetch / queue / scheduled）と Durable Object
   prisma/     Prisma クライアント
 migrations/   D1 のマイグレーション（手書きの SQL）
 messages/     文言

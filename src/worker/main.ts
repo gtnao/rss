@@ -11,6 +11,8 @@ import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { accessGuard } from "./access";
 
+export { ChatReplier } from "./chat-replier";
+
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
   import.meta.env.MODE,

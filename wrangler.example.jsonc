@@ -41,6 +41,11 @@
       { "queue": "rss-article-fetch", "max_batch_size": 1 }
     ]
   },
+  "durable_objects": {
+    // Where conversations are answered: see src/worker/chat-replier.ts.
+    "bindings": [{ "name": "CHAT_REPLIER", "class_name": "ChatReplier" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatReplier"] }],
   "triggers": {
     "crons": ["*/30 * * * *"]
   }
