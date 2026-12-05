@@ -4,7 +4,9 @@ import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
   deps: { feedFetchQueue: FeedFetchQueue };
-  input: { feedId: string };
+  // older: to take the next entries the feed lists that were not taken yet,
+  // which a fetch otherwise leaves, taking only the newest.
+  input: { feedId: string; older: boolean };
 };
 
 type Result = UsecaseResult<{ kind: "notFound" }>;
@@ -19,6 +21,8 @@ export async function refreshFeed({ deps, input }: Args): Promise<Result> {
   if (feed == null) {
     return { ok: false, failure: { kind: "notFound" } };
   }
-  await deps.feedFetchQueue.enqueue({ jobs: [{ feedId: feed.id }] });
+  await deps.feedFetchQueue.enqueue({
+    jobs: [{ feedId: feed.id, older: input.older }],
+  });
   return { ok: true };
 }

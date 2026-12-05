@@ -12,7 +12,9 @@ import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
   deps: { feedSource: FeedSource; articleFetchQueue: ArticleFetchQueue };
-  input: { feedId: string };
+  // older: instead of the feed's newest entries, the next ones down its list
+  // that it has not been taken from yet.
+  input: { feedId: string; older?: boolean };
 };
 
 type Result = UsecaseResult<
@@ -42,7 +44,10 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
     });
     return { ok: false, failure: { kind: fetched.reason } };
   }
-  const items = distinctItems(fetched.feed.items);
+  const listedItems = distinctItems(fetched.feed.items);
+  const items = input.older
+    ? await untakenItems(feed.id, listedItems)
+    : listedItems.slice(0, feedItemLimit);
   const foundAt = Date.now();
 
   const known = await db.article.findMany({
@@ -105,9 +110,41 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
   return { ok: true, addedArticleCount: added.length };
 }
 
+// How far down a feed's list older entries are looked for.
+const scannedItemLimit = 500;
+
+// The first entries down the list that the feed has no article for yet, as
+// many as one fetch takes. Asked a fetch's worth at a time: D1 takes a
+// hundred values in one query.
+async function untakenItems(
+  feedId: string,
+  items: FetchedFeedItem[],
+): Promise<FetchedFeedItem[]> {
+  const db = getPrisma();
+  const untaken: FetchedFeedItem[] = [];
+  for (
+    let start = 0;
+    start < Math.min(items.length, scannedItemLimit) &&
+    untaken.length < feedItemLimit;
+    start += feedItemLimit
+  ) {
+    const batch = items.slice(start, start + feedItemLimit);
+    const taken = await db.feedEntry.findMany({
+      where: {
+        feedId,
+        article: { url: { in: batch.map((item) => item.url) } },
+      },
+      select: { article: { select: { url: true } } },
+    });
+    const takenUrls = new Set(taken.map((entry) => entry.article.url));
+    untaken.push(...batch.filter((item) => !takenUrls.has(item.url)));
+  }
+  return untaken.slice(0, feedItemLimit);
+}
+
 function distinctItems(items: FetchedFeedItem[]): FetchedFeedItem[] {
   const byUrl = new Map<string, FetchedFeedItem>();
-  for (const item of items.slice(0, feedItemLimit)) {
+  for (const item of items) {
     const url = normalizeArticleUrl(item.url);
     if (url != null && !byUrl.has(url)) {
       byUrl.set(url, { ...item, url });

@@ -96,7 +96,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     input.intent === "refresh"
       ? await refreshFeed({
           deps: { feedFetchQueue: getFeedFetchQueue() },
-          input: { feedId },
+          input: { feedId, older: input.older === "true" },
         })
       : input.intent === "rename"
         ? await renameFeed({ input: { feedId, name: input.name } })
@@ -196,7 +196,8 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
               feed={feed}
               folders={loaderData.folders}
               refreshing={refresh.awaiting}
-              onRefresh={refresh.start}
+              onRefresh={() => refresh.start(false)}
+              onFetchOlder={() => refresh.start(true)}
             />
           </Group>
         }
@@ -254,9 +255,13 @@ function useRefresh(fetchedAt: Date | null, fetchFailure: string | null) {
   }, [asked]);
   return {
     awaiting: asked != null && asked === seen,
-    start: () => {
+    // older: for the next entries down the feed's list instead of its newest.
+    start: (older: boolean) => {
       setAsked(seen);
-      void submit({ intent: "refresh" }, { method: "post" });
+      void submit(
+        { intent: "refresh", ...(older ? { older: "true" } : {}) },
+        { method: "post" },
+      );
     },
   };
 }

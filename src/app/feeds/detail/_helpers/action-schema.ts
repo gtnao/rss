@@ -3,7 +3,11 @@ import { feedNameLength } from "@/domain/feed";
 
 // What the feed page asks of its action.
 export const actionSchema = z.discriminatedUnion("intent", [
-  z.object({ intent: z.literal("refresh") }),
+  z.object({
+    intent: z.literal("refresh"),
+    // Present to take older entries instead of the newest.
+    older: z.literal("true").optional(),
+  }),
   z.object({
     intent: z.literal("rename"),
     // Empty gives the feed back its own title.

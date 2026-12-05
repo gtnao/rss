@@ -8,7 +8,10 @@ import { fetchFeed } from "@/usecases/feed/fetch";
 
 const retryDelaySeconds = 60;
 
-const feedFetchJobSchema = z.object({ feedId: z.string() });
+const feedFetchJobSchema = z.object({
+  feedId: z.string(),
+  older: z.boolean().optional(),
+});
 const articleFetchJobSchema = z.object({ articleId: z.string() });
 
 // By the name of the queue in wrangler.jsonc.

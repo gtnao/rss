@@ -14,6 +14,7 @@ import {
   IconCheck,
   IconDots,
   IconFolder,
+  IconHistory,
   IconPencil,
   IconPlayerPause,
   IconPlayerPlay,
@@ -39,11 +40,19 @@ type Props = {
   folders: { id: string; name: string }[];
   refreshing: boolean;
   onRefresh: () => void;
+  // Takes the next entries the feed lists past those taken already.
+  onFetchOlder: () => void;
 };
 
 // What can be done with a feed: fetching it now, naming it, pausing it and
 // removing it.
-export function FeedMenu({ feed, folders, refreshing, onRefresh }: Props) {
+export function FeedMenu({
+  feed,
+  folders,
+  refreshing,
+  onRefresh,
+  onFetchOlder,
+}: Props) {
   const translate = useTranslations("pages.feeds.detail.menu");
   const pausing = useFetcher();
   const [renaming, rename] = useDisclosure();
@@ -68,6 +77,12 @@ export function FeedMenu({ feed, folders, refreshing, onRefresh }: Props) {
             onClick={onRefresh}
           >
             {translate("refresh")}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<IconHistory size={16} />}
+            onClick={onFetchOlder}
+          >
+            {translate("fetchOlder")}
           </Menu.Item>
           <Menu.Item
             leftSection={<IconPencil size={16} />}
