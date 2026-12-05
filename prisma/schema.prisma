@@ -7,3 +7,55 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
+model Feed {
+  id        String      @id @default(uuid(7))
+  url       String      @unique
+  title     String
+  siteUrl   String?     @map("site_url")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  entries   FeedEntry[]
+
+  @@map("feeds")
+}
+
+model FeedEntry {
+  id        String   @id @default(uuid(7))
+  feedId    String   @map("feed_id")
+  feed      Feed     @relation(fields: [feedId], references: [id], onDelete: Cascade)
+  articleId String   @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([feedId, articleId])
+  @@index([articleId])
+  @@map("feed_entries")
+}
+
+// Holds only what was collected from the web. What the reader did with an
+// article (read it, later clip it) lives in its own table, so that fetching
+// never touches it.
+model Article {
+  id          String       @id @default(uuid(7))
+  url         String       @unique
+  title       String
+  excerpt     String?
+  publishedAt DateTime?    @map("published_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  entries     FeedEntry[]
+  read        ArticleRead?
+
+  @@index([publishedAt])
+  @@map("articles")
+}
+
+model ArticleRead {
+  id        String   @id @default(uuid(7))
+  articleId String   @unique @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("article_reads")
+}
