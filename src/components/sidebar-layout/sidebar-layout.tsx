@@ -49,7 +49,7 @@ export function SidebarLayout({
         </Group>
       </AppShell.Header>
       <AppShell.Navbar className={classes.navbar}>{navbar}</AppShell.Navbar>
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main className={classes.main}>{children}</AppShell.Main>
     </AppShell>
   );
 }

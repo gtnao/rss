@@ -2,6 +2,16 @@
   border-bottom-color: var(--app-color-border);
 }
 
+/* A page is never wider than the screen. What would make it so (a word
+   without a place to break, a wide element with no scrolling of its own) is
+   broken or cut off here, where otherwise the whole page would slide
+   sideways on a phone. */
+.main {
+  min-width: 0;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
 .navbar {
   background: var(--app-color-sidebar);
   border-right-color: var(--app-color-border);

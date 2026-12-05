@@ -1,4 +1,9 @@
 .container {
+  /* As wide as there is room, never as wide as what it holds: with its
+     margins set to auto, a container in a column of flex items would
+     otherwise grow to its longest unbroken line. */
+  width: 100%;
+  min-width: 0;
   margin-inline: auto;
   padding: var(--mantine-spacing-xl) var(--mantine-spacing-md)
     calc(var(--mantine-spacing-xl) * 3);
