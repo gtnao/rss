@@ -12,6 +12,7 @@ import { readSettings } from "@/queries/setting";
 import { accessGuard } from "./access";
 
 export { ChatReplier } from "./chat-replier";
+export { JobRunner } from "./job-runner";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -46,23 +47,30 @@ app.all("*", async (c) => {
   );
 });
 
+// How long before a job that could not be done is tried again.
+const retryDelaySeconds = 60;
+
 export default {
   fetch: app.fetch,
 
-  // The scheduled work and the queues bring libraries no page needs: they
-  // load when they run, not as an instance of the Worker starts.
-  async scheduled() {
-    await (await import("./scheduled")).runScheduled();
+  // What the schedule and the queues set off is done in Durable Objects, one
+  // for each job: see JobRunner.
+  async scheduled(_controller, env) {
+    await env.JOB_RUNNER.get(
+      env.JOB_RUNNER.idFromName("scheduled"),
+    ).runSchedule();
   },
 
-  async queue(batch) {
-    const { queueHandlers } = await import("./queues");
-    const handle = queueHandlers[batch.queue];
-    if (handle == null) {
-      throw new Error(`No handler for the queue ${batch.queue}`);
-    }
+  async queue(batch, env) {
     for (const message of batch.messages) {
-      await handle(message);
+      const outcome = await env.JOB_RUNNER.get(
+        env.JOB_RUNNER.idFromName(`${batch.queue}:${message.id}`),
+      ).runJob(batch.queue, message.body);
+      if (outcome === "ack") {
+        message.ack();
+      } else {
+        message.retry({ delaySeconds: retryDelaySeconds });
+      }
     }
   },
 } satisfies ExportedHandler<Env>;

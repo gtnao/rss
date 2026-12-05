@@ -213,7 +213,7 @@ curl http://localhost:5173/cdn-cgi/handler/scheduled
 
 ### 構成
 
-React Router（フレームワークモード）を Cloudflare Workers で動かしています。データは D1（Prisma）、記事の本文は R2、フィードと記事の取得は Queues、定期処理は Cron Triggers です。チャットの返信は、会話ごとの Durable Object の中で作ります（返信 1 回の CPU 時間が、Worker の 1 リクエストに許される量を大きく超えるためです。データは置きません）。UI は Mantine、文言は use-intl（`messages/ja.json` と `messages/en.json`）です。
+React Router（フレームワークモード）を Cloudflare Workers で動かしています。データは D1（Prisma）、記事の本文は R2、フィードと記事の取得は Queues、定期処理は Cron Triggers です。チャットの返信、フィードと記事の取得、定期処理の中身は Durable Object の中で動かします（どれも CPU 時間が、Worker の 1 回の呼び出しに許される量を大きく超えるためです。Durable Object にデータは置きません）。UI は Mantine、文言は use-intl（`messages/ja.json` と `messages/en.json`）です。
 
 ```
 src/

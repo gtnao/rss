@@ -15,7 +15,8 @@ import { automateArticle } from "@/usecases/article/automate";
 import { fetchArticle } from "@/usecases/article/fetch";
 import { fetchFeed } from "@/usecases/feed/fetch";
 
-const retryDelaySeconds = 60;
+// What becomes of a job: done with, or to be tried again later.
+export type JobOutcome = "ack" | "retry";
 
 const feedFetchJobSchema = z.object({
   feedId: z.string(),
@@ -26,17 +27,17 @@ const articleFetchJobSchema = z.object({
   task: z.enum(["translate", "summarize"]).optional(),
 });
 
-// By the name of the queue in wrangler.jsonc.
+// By the name of the queue in wrangler.jsonc. Each is given the body of a
+// message and says what becomes of it.
 export const queueHandlers: Record<
   string,
-  (message: Message<unknown>) => Promise<void>
+  (body: unknown) => Promise<JobOutcome>
 > = {
-  "rss-feed-fetch": async (message) => {
-    const job = feedFetchJobSchema.safeParse(message.body);
+  "rss-feed-fetch": async (body) => {
+    const job = feedFetchJobSchema.safeParse(body);
     if (!job.success) {
       console.error("Dropped a feed fetch job that could not be read");
-      message.ack();
-      return;
+      return "ack";
     }
     const settings = await readSettings(getPrisma());
     const result = await fetchFeed({
@@ -53,27 +54,23 @@ export const queueHandlers: Record<
       },
     });
     if (result.ok) {
-      message.ack();
-      return;
+      return "ack";
     }
     switch (result.failure.kind) {
       // The feed was removed after the job was enqueued.
       case "notFound":
-        message.ack();
-        break;
+        return "ack";
       case "unreachable":
       case "notFeed":
-        message.retry({ delaySeconds: retryDelaySeconds });
-        break;
+        return "retry";
     }
   },
 
-  "rss-article-fetch": async (message) => {
-    const job = articleFetchJobSchema.safeParse(message.body);
+  "rss-article-fetch": async (body) => {
+    const job = articleFetchJobSchema.safeParse(body);
     if (!job.success) {
       console.error("Dropped an article fetch job that could not be read");
-      message.ack();
-      return;
+      return "ack";
     }
     if (job.data.task != null) {
       const settings = await readSettings(getPrisma());
@@ -101,8 +98,7 @@ export const queueHandlers: Record<
       if (!automated.ok) {
         console.error("Could not", job.data.task, "an article unasked");
       }
-      message.ack();
-      return;
+      return "ack";
     }
     const result = await fetchArticle({
       deps: {
@@ -113,20 +109,17 @@ export const queueHandlers: Record<
       input: job.data,
     });
     if (result.ok) {
-      message.ack();
-      return;
+      return "ack";
     }
     switch (result.failure.kind) {
       // The job is enqueued before its article is stored, so the article may
       // not be there yet.
       case "notFound":
       case "unreachable":
-        message.retry({ delaySeconds: retryDelaySeconds });
-        break;
+        return "retry";
       // The same page would read the same way again.
       case "unreadable":
-        message.ack();
-        break;
+        return "ack";
     }
   },
 };

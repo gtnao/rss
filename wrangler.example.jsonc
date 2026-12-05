@@ -43,9 +43,16 @@
   },
   "durable_objects": {
     // Where conversations are answered: see src/worker/chat-replier.ts.
-    "bindings": [{ "name": "CHAT_REPLIER", "class_name": "ChatReplier" }]
+    // and what the queues and the schedule set off: src/worker/job-runner.ts.
+    "bindings": [
+      { "name": "CHAT_REPLIER", "class_name": "ChatReplier" },
+      { "name": "JOB_RUNNER", "class_name": "JobRunner" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatReplier"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ChatReplier"] },
+    { "tag": "v2", "new_sqlite_classes": ["JobRunner"] }
+  ],
   "triggers": {
     "crons": ["*/30 * * * *"]
   }
