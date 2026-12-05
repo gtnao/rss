@@ -10,6 +10,14 @@
     "enabled": true
   },
   "upload_source_maps": true,
+  "vars": {
+    // This copy's Cloudflare Access application, which every request has to
+    // have come through. Until both are set the app answers nothing.
+    // The team's address, as https://<team>.cloudflareaccess.com
+    "ACCESS_TEAM_DOMAIN": "",
+    // The application's Audience (AUD) tag.
+    "ACCESS_AUD": ""
+  },
   "d1_databases": [
     {
       "binding": "DB",

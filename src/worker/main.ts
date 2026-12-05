@@ -17,6 +17,7 @@ import { purgeArticles } from "@/usecases/article/purge";
 import { writeDigest } from "@/usecases/digest/write";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
 import { groupStories } from "@/usecases/story/group";
+import { accessGuard } from "./access";
 import { followInterests } from "./interests";
 import { queueHandlers } from "./queues";
 
@@ -26,6 +27,10 @@ const requestHandler = createRequestHandler(
 );
 
 const app = new Hono<{ Bindings: Env }>();
+
+// Before anything else: nothing is answered that did not come through
+// Cloudflare Access.
+app.use("*", accessGuard());
 
 app.get("/api/health", async (c) => {
   await getPrisma().$queryRaw`SELECT 1`;

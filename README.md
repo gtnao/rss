@@ -112,15 +112,33 @@ pnpm run deploy
 
 表示される `https://rss.<あなたのサブドメイン>.workers.dev` がアプリの URL です。
 
-### 6. 自分だけが開けるようにする（必須）
+この時点では、URL を開いても `403` が返るだけで、誰も中を見られません。このアプリ自体にはログイン機能がなく、代わりに [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) を通ってきたリクエストだけに応えます。どの Access を通すかを次の手順で教えるまで、アプリは閉じたままです（デプロイから保護までのあいだに開いてしまう瞬間がありません）。
 
-**このアプリ自体にはログイン機能がありません。** そのままでは URL を知っている人が誰でも開けてしまうので、デプロイしたらすぐに [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) で保護してください。
+### 6. Cloudflare Access で自分だけが開けるようにする
 
 1. Cloudflare ダッシュボードで **Workers & Pages** → `rss` → **Settings** → **Domains & Routes** を開く
 2. `workers.dev` の行で **Enable Cloudflare Access** を選ぶ
-3. **Manage Cloudflare Access** から、許可する相手を自分のメールアドレスだけにする
+   - これで、あなたの Cloudflare アカウントのメンバーだけが開けるようになります。URL を開くと Cloudflare のログインを求められます
+   - ほかの人にも開かせたい場合だけ、**Manage Cloudflare Access** から許可する相手を足します
+3. 有効にしたときに表示される **Audience (AUD)** と **JWKs URL** を控える
+4. `wrangler.jsonc` の `vars` に書き込む
 
-以後、URL を開くとメールアドレスの確認を求められ、許可した相手だけが通れます。独自ドメインを割り当てる場合は、そのドメインにも同じように Access のアプリケーションを作ってください。
+   ```jsonc
+   "vars": {
+     // JWKs URL の https://<チーム名>.cloudflareaccess.com の部分
+     "ACCESS_TEAM_DOMAIN": "https://<チーム名>.cloudflareaccess.com",
+     // Audience (AUD)
+     "ACCESS_AUD": "<AUD の値>"
+   }
+   ```
+
+5. もう一度デプロイする
+
+   ```sh
+   pnpm run deploy
+   ```
+
+これで、URL を開いてログインするとアプリが表示されます。アプリは、リクエストに付いている Access の署名を、ここで書いたチームとアプリケーションのものかどうか毎回確かめます。`403` のままの場合は、2 つの値が合っているかを確認してください。独自ドメインを割り当てる場合は、そのドメインに作った Access アプリケーションの AUD を使います。
 
 ### 7. API キーを登録する（任意）
 
@@ -173,7 +191,7 @@ pnpm exec wrangler d1 migrations apply rss --local
 pnpm run dev
 ```
 
-http://localhost:5173 で開きます。データベース・ストレージ・キューはすべて手元で再現され、Cloudflare のアカウントは要りません。AI 機能を試す場合は `.dev.vars` にキーを書きます。
+http://localhost:5173 で開きます。データベース・ストレージ・キューはすべて手元で再現され、Cloudflare のアカウントは要りません。手元では Access の確認は行いません。AI 機能を試す場合は `.dev.vars` にキーを書きます。
 
 定期処理は、開発サーバーが動いている状態で次のようにして動かします。
 
