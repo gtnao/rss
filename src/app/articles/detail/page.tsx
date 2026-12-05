@@ -384,9 +384,13 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
         {article.imageUrl != null && article.embed == null && (
           <div className={classes.hero}>
             <div className={classes.backdrop} aria-hidden>
-              <RemoteImage src={article.imageUrl} />
+              <RemoteImage src={article.imageUrl} eager />
             </div>
-            <RemoteImage src={article.imageUrl} className={classes.cover} />
+            <RemoteImage
+              src={article.imageUrl}
+              className={classes.cover}
+              eager
+            />
           </div>
         )}
 

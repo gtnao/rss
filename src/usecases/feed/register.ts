@@ -24,6 +24,10 @@ type Args = {
     url: string;
     // Given to follow a page that is not a feed, by its links of this shape.
     linkPattern: string | null;
+    // What is done to its articles without being asked for, from the first
+    // ones on.
+    autoTranslate: boolean;
+    autoSummarize: boolean;
   };
 };
 
@@ -99,6 +103,8 @@ export async function registerFeed({ deps, input }: Args): Promise<Result> {
       title: feedTitle(found.feed.title),
       siteUrl,
       iconUrl,
+      autoTranslate: input.autoTranslate,
+      autoSummarize: input.autoSummarize,
       // After the feeds in no folder, where it starts.
       position: (last._max.position ?? 0) + 1,
     },

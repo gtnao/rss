@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Group, Stack, TextInput } from "@mantine/core";
+import { Group, Stack, Switch, Text, TextInput } from "@mantine/core";
 import { IconRss } from "@tabler/icons-react";
 import { Controller, useForm } from "react-hook-form";
 import { useSubmit } from "react-router";
@@ -13,9 +13,13 @@ import {
   type FeedFormValues,
 } from "../_helpers/form-schema";
 
-type Props = { error: string | undefined };
+type Props = {
+  error: string | undefined;
+  // What the switches start as: the reader's settings for new feeds.
+  automation: { autoTranslate: boolean; autoSummarize: boolean };
+};
 
-export function NewFeedForm({ error }: Props) {
+export function NewFeedForm({ error, automation }: Props) {
   const translate = useTranslations();
   const submit = useSubmit();
   const form = useForm<FeedFormValues>({
@@ -26,7 +30,7 @@ export function NewFeedForm({ error }: Props) {
         maxLength: translate("validation.maxLength", feedUrlLength),
       }),
     ),
-    defaultValues: { url: "" },
+    defaultValues: { url: "", ...automation },
   });
   return (
     <Form
@@ -54,6 +58,22 @@ export function NewFeedForm({ error }: Props) {
             />
           )}
         />
+        <Stack gap="xs">
+          <Text size="sm" fw={500}>
+            {translate("pages.feeds.new.automation.title")}
+          </Text>
+          <Switch
+            {...form.register("autoTranslate")}
+            label={translate("pages.feeds.new.automation.translate")}
+          />
+          <Switch
+            {...form.register("autoSummarize")}
+            label={translate("pages.feeds.new.automation.summarize")}
+          />
+          <Text size="xs" c="dimmed">
+            {translate("pages.feeds.new.automation.description")}
+          </Text>
+        </Stack>
         <FormError message={error} />
         <Group justify="flex-end">
           <SubmitButton>{translate("actions.add")}</SubmitButton>

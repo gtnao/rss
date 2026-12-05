@@ -189,7 +189,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
 
         <Tabs.Panel value="feeds">
           <Section title={translate("pages.settings.feeds.title")}>
-            <FeedSettings feedItemLimit={settings.feedItemLimit} />
+            <FeedSettings settings={settings} />
           </Section>
         </Tabs.Panel>
 

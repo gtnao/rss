@@ -46,6 +46,10 @@ export const settingsSchema = z.object({
     .min(feedItemLimitRange.min)
     .max(feedItemLimitRange.max)
     .catch(50),
+  // What a feed is set to have done to its articles when it is added,
+  // unless the reader says otherwise there.
+  newFeedAutoTranslate: z.boolean().catch(false),
+  newFeedAutoSummarize: z.boolean().catch(false),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

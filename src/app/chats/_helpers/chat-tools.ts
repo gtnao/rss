@@ -10,6 +10,7 @@ import type { ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
 import { findArticle, searchArticles } from "@/queries/article";
 import { listFeedSources } from "@/queries/feed";
+import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
 import { markArticlesRead } from "@/usecases/article/read";
@@ -85,13 +86,19 @@ export function chatTools(): ChatTool[] {
           ),
       }),
       async run({ url, linkPattern }) {
+        const settings = await readSettings(db);
         const result = await registerFeed({
           deps: {
             feedSource: getFeedSource(),
             siteIconSource: getSiteIconSource(),
             feedFetchQueue: getFeedFetchQueue(),
           },
-          input: { url, linkPattern },
+          input: {
+            url,
+            linkPattern,
+            autoTranslate: settings.newFeedAutoTranslate,
+            autoSummarize: settings.newFeedAutoSummarize,
+          },
         });
         if (result.ok) {
           const feed = await db.feed.findUnique({

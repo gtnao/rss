@@ -24,6 +24,9 @@ type Props = {
   readOnScroll?: boolean;
 };
 
+// As many rows as a tall screen shows when a list opens.
+const eagerImages = 10;
+
 export function ArticleList(props: Props) {
   // A list starts over wherever it is navigated to, the same page included.
   const { key } = useLocation();
@@ -47,7 +50,7 @@ function PagedList({
   return (
     <>
       <ul className={classes.list} ref={list}>
-        {articles.map((article) => (
+        {articles.map((article, index) => (
           <li
             key={article.id}
             data-article-id={article.id}
@@ -95,7 +98,11 @@ function PagedList({
                 )}
               </div>
               {article.imageUrl != null && (
-                <RemoteImage src={article.imageUrl} className={classes.image} />
+                <RemoteImage
+                  src={article.imageUrl}
+                  className={classes.image}
+                  eager={index < eagerImages}
+                />
               )}
             </Link>
             <ArticleRowActions

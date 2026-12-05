@@ -9,13 +9,15 @@ type Props = {
   url: string;
   // The lists of links it could be followed by, the likeliest first.
   groups: { pattern: string; links: { url: string; title: string }[] }[];
+  // As chosen when the page was asked for.
+  automation: { autoTranslate: boolean; autoSummarize: boolean };
 };
 
 const shownGroups = 4;
 const shownLinks = 4;
 
 // For a page without a feed: which of its lists of links are its articles.
-export function PageLinkChoice({ url, groups }: Props) {
+export function PageLinkChoice({ url, groups, automation }: Props) {
   const translate = useTranslations("pages.feeds.new.page");
   const submit = useSubmit();
   const submitting = useNavigation().state !== "idle";
@@ -60,7 +62,10 @@ export function PageLinkChoice({ url, groups }: Props) {
         <Button
           loading={submitting}
           onClick={() =>
-            void submit({ url, linkPattern: pattern }, { method: "post" })
+            void submit(
+              { url, linkPattern: pattern, ...automation },
+              { method: "post" },
+            )
           }
         >
           {translate("submit")}
