@@ -1,0 +1,41 @@
+/* On a touch screen an icon button is at least as large as a fingertip
+   (44 px, the size Apple's and the WCAG's guidelines ask for), whatever size
+   it was given for a pointer. The icon in it stays as it is. Doubled to win
+   over the size the component sets on itself. */
+@media (pointer: coarse) {
+  .actionIcon.actionIcon {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* Side by side in a group they share the room there is: narrower than a
+     fingertip on a narrow screen, where they touch each other and so leave
+     no gap to miss into, and still as tall as one. */
+  :global(.mantine-ActionIconGroup-group) .actionIcon.actionIcon {
+    flex: 1 1 2.75rem;
+    min-width: 2rem;
+    max-width: 2.75rem;
+  }
+
+  .button.button {
+    min-height: 2.75rem;
+  }
+}
+
+/* For what has to keep its size where it stands: the area that takes a touch
+   reaches out around it to the same size, without moving anything. */
+@media (pointer: coarse) {
+  .touchArea {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+      content: "";
+    }
+  }
+}

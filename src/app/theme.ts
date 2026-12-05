@@ -1,4 +1,5 @@
 import { createTheme, DEFAULT_THEME } from "@mantine/core";
+import classes from "./theme.module.css";
 
 // What every color theme shares. The colors themselves come from the chosen
 // theme (see _helpers/themes): Mantine's palette, and the --app-* variables
@@ -22,8 +23,10 @@ export const baseTheme = createTheme({
   },
   lineHeights: { sm: "1.6", md: "1.7" },
   components: {
+    ActionIcon: { classNames: { root: classes.actionIcon } },
+    Burger: { classNames: { root: classes.touchArea } },
     Anchor: { defaultProps: { underline: "hover" } },
-    Button: { defaultProps: { fw: 600 } },
+    Button: { defaultProps: { fw: 600 }, classNames: { root: classes.button } },
     Tooltip: { defaultProps: { withArrow: true, openDelay: 300 } },
   },
 });

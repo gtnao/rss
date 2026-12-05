@@ -68,3 +68,23 @@
     }
   }
 }
+
+/* On a touch screen the two links of a row, one above the other, are each as
+   tall as a fingertip. */
+@media (pointer: coarse) {
+  .row {
+    padding-block: 0.25rem;
+  }
+
+  .title {
+    padding-block: 0.625rem;
+  }
+
+  .meta {
+    margin-top: 0;
+  }
+
+  .article {
+    padding-block: 0.75rem;
+  }
+}

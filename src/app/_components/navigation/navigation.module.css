@@ -106,3 +106,25 @@
 .folder {
   flex: none;
 }
+
+/* On a touch screen a row is as tall as a fingertip. */
+@media (pointer: coarse) {
+  .item {
+    min-height: 2.75rem;
+  }
+
+  /* The chevron keeps its place, and takes a touch anywhere around it. */
+  .toggle {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      transform: translate(-50%, -50%);
+      content: "";
+    }
+  }
+}
