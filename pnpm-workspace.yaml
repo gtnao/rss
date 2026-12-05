@@ -14,3 +14,5 @@ allowBuilds:
   "esbuild@0.28.2": false
   "workerd@1.20261123.1": false
   "workerd@1.20261127.1": false
+  "prisma@7.9.1": true
+  "@prisma/engines@7.9.1": true

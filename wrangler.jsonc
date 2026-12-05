@@ -6,5 +6,12 @@
   "observability": {
     "enabled": true
   },
-  "upload_source_maps": true
+  "upload_source_maps": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rss",
+      "database_id": "9ef760bc-13ed-4382-89be-f94665c0f011"
+    }
+  ]
 }
