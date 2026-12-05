@@ -1,6 +1,8 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText, Output } from "ai";
 import {
+  profileInstructions,
+  profilePrompt,
   ratingInstructions,
   ratingPrompt,
   ratingsSchema,
@@ -18,13 +20,8 @@ export function createOpenAIInterestAdvisor(config: Config): InterestAdvisor {
       try {
         const { text, usage } = await generateText({
           model: openai(model.name),
-          system: [
-            "You keep a short profile of what a reader of a feed reader is interested in.",
-            "You are given the profile made out before (possibly empty) and what the reader did with articles since: favorite and readLater are articles they chose to keep, which say most; opened are articles they read.",
-            `Answer with the updated profile only: a Markdown list of at most twelve items in ${languageName}, each a topic or kind of article with the specifics that tell it apart (technologies, fields, companies, depth), the strongest interests first.`,
-            "Keep what still holds, sharpen it with what is new, and drop what the newer reading no longer bears out. Do not list single articles, and do not guess beyond what the titles show.",
-          ].join("\n"),
-          prompt: `# Profile so far\n\n${learned === "" ? "(none)" : learned}\n\n# Since then\n\n${signalLines(signals)}`,
+          system: profileInstructions({ languageName }),
+          prompt: profilePrompt({ learned, signals }),
           providerOptions: { openai: { reasoningEffort: "low" } },
           abortSignal: AbortSignal.timeout(config.timeoutMs),
           maxRetries: 1,
@@ -72,17 +69,6 @@ function tokens(usage: {
     inputTokens: usage.inputTokens ?? 0,
     outputTokens: usage.outputTokens ?? 0,
   };
-}
-
-function signalLines(
-  signals: Parameters<InterestAdvisor["profile"]>[0]["signals"],
-): string {
-  return signals
-    .map(
-      (signal) =>
-        `- [${signal.kind}] ${signal.title}${signal.feed == null ? "" : ` (${signal.feed})`}`,
-    )
-    .join("\n");
 }
 
 function articleLines(

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { modelPriceOf, tokenCost } from "@/domain/ai-price";
 import { readSettings } from "@/queries/setting";
 import "@mantine/charts/styles.css";
@@ -10,7 +11,6 @@ import { PageHeader } from "@/components/page-header";
 import { currentPlace, getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readUsage } from "@/queries/usage";
-import { UsageDashboard } from "./_components/usage-dashboard";
 import type { Route } from "./+types/page";
 
 // How many days back the page can look.
@@ -18,6 +18,14 @@ const periods = [7, 30, 90] as const;
 const defaultPeriod = 30;
 // Names, in the address, how many days are shown.
 const periodParam = "days";
+
+// Loaded when this page is shown: the charts are large, and every page
+// would otherwise pay for them as an instance of the Worker starts.
+const UsageDashboard = lazy(() =>
+  import("./_components/usage-dashboard").then((module) => ({
+    default: module.UsageDashboard,
+  })),
+);
 
 export function meta() {
   return [{ title: pageTitle(getTranslations()("pages.usage.title")) }];
@@ -81,7 +89,9 @@ export default function UsagePage({ loaderData }: Route.ComponentProps) {
         }
       />
       <Stack gap="xl">
-        <UsageDashboard usage={loaderData.usage} />
+        <Suspense fallback={null}>
+          <UsageDashboard usage={loaderData.usage} />
+        </Suspense>
       </Stack>
     </PageContainer>
   );

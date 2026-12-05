@@ -98,6 +98,13 @@ export async function listArticles(
           ? 0
           : (stories.find((story) => story.storyId === article.storyId)?._count
               ._all ?? 1) - 1,
+      // How many passages the reader marked, and how many comments they
+      // wrote on them.
+      highlightCount: article.highlights.length,
+      commentCount: article.highlights.reduce(
+        (sum, highlight) => sum + highlight._count.comments,
+        0,
+      ),
       feed: shownFeed(article.entries[0]?.feed),
       favorite: article.favorite != null,
       readLater: article.readLater != null,
@@ -142,6 +149,7 @@ export async function listArticles(
         imageUrl: true,
         publishedAt: true,
         storyId: true,
+        highlights: { select: { _count: { select: { comments: true } } } },
         entries: { select: { feed: { select: feedSelect } }, take: 1 },
         favorite: { select: { id: true } },
         readLater: { select: { id: true } },
@@ -184,6 +192,7 @@ export async function findArticle(db: Database, input: { id: string }) {
       imageUrl: true,
       publishedAt: true,
       storyId: true,
+      highlights: { select: { _count: { select: { comments: true } } } },
       createdAt: true,
       entries: { select: { feed: { select: feedSelect } }, take: 1 },
       favorite: { select: { id: true } },

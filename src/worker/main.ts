@@ -1,6 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Hono } from "hono";
 import { createRequestHandler } from "react-router";
+import {
+  type Appearance,
+  setRequestAppearance,
+} from "@/app/_helpers/appearance";
 import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
@@ -38,12 +42,18 @@ app.get("/api/health", async (c) => {
   return c.json({ ok: true });
 });
 // Every page is answered in the language and zone the reader set.
-const place = new AsyncLocalStorage<Place>();
+const place = new AsyncLocalStorage<Place & Appearance>();
 setRequestPlace(() => place.getStore());
+setRequestAppearance(() => place.getStore());
 app.all("*", async (c) => {
   const settings = await readSettings(getPrisma());
   return place.run(
-    { locale: settings.language, timeZone: settings.timeZone },
+    {
+      locale: settings.language,
+      timeZone: settings.timeZone,
+      theme: settings.theme,
+      font: settings.font,
+    },
     () => requestHandler(c.req.raw),
   );
 });

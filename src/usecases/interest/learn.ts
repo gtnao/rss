@@ -1,4 +1,5 @@
 import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
+import type { InterestSignal } from "@/domain/interest";
 import type { Settings } from "@/domain/settings";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 import { getPrisma } from "@/prisma/client";
@@ -15,7 +16,10 @@ type Args = {
     language: string;
     settings: Pick<
       Settings,
-      "summaryModel" | "learnedInterests" | "interestLearnIntervalDays"
+      | "summaryModel"
+      | "learnedInterests"
+      | "interestLearnIntervalDays"
+      | "recommendationMinScore"
     >;
     now: Date;
     // Learns again even though it did not long ago.
@@ -42,9 +46,18 @@ const firstWindowMs = 30 * dayMs;
 const slackMs = 10 * 60 * 1_000;
 // How many of each kind of thing done are looked at, the latest first.
 const maxSignals = 60;
+// Fewer of what was passed over: it corrects the profile, and is not to
+// outweigh what the reader did.
+const maxPassedOver = 20;
+// How long a recommendation is given to be opened.
+const passOverMs = 3 * dayMs;
+// How much of what the reader wrote is told.
+const notesPerHighlight = 3;
+const noteLength = 300;
 
 // Makes out anew what the reader is interested in, from what was made out
-// before and what they kept and opened since, and keeps it as a setting the
+// before and what they marked, kept, asked about, opened and passed over
+// since, and keeps it as a setting the
 // reader can write over.
 export async function learnInterests({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
@@ -83,27 +96,82 @@ export async function learnInterests({ deps, input }: Args): Promise<Result> {
     orderBy: { createdAt: "desc" as const },
     take: maxSignals,
   };
-  const [favorites, readLaters, views] = await Promise.all([
-    db.articleFavorite.findMany(recent),
-    db.articleReadLater.findMany(recent),
-    db.articleView.findMany({ ...recent, distinct: ["articleId"] }),
-  ]);
+  const [highlights, favorites, readLaters, clips, chats, views, passedOver] =
+    await Promise.all([
+      db.articleHighlight.findMany({
+        ...recent,
+        select: {
+          ...recent.select,
+          comments: { select: { text: true }, take: notesPerHighlight },
+        },
+      }),
+      db.articleFavorite.findMany(recent),
+      db.articleReadLater.findMany(recent),
+      db.articleClip.findMany(recent),
+      // The articles asked about: conversations in which something was said.
+      db.chat.findMany({
+        where: {
+          createdAt: { gt: since },
+          articleId: { not: null },
+          messages: { some: {} },
+        },
+        select: { articleId: true, article },
+        orderBy: { createdAt: "desc" },
+        take: maxSignals,
+      }),
+      db.articleView.findMany({ ...recent, distinct: ["articleId"] }),
+      // Recommended, given days to be opened, and not opened. The days are
+      // taken off both ends, so that each recommendation is looked at once.
+      db.articleRecommendation.findMany({
+        where: {
+          score: { gte: input.settings.recommendationMinScore },
+          createdAt: {
+            gt: new Date(since.getTime() - passOverMs),
+            lte: new Date(now.getTime() - passOverMs),
+          },
+          article: { views: { none: {} } },
+        },
+        select: { articleId: true, article },
+        orderBy: { createdAt: "desc" },
+        take: maxPassedOver,
+      }),
+    ]);
   // Each article once, by the most telling thing done with it.
   const seen = new Set<string>();
-  const signals = (
+  const signals: InterestSignal[] = (
     [
+      ["highlighted", highlights],
       ["favorite", favorites],
       ["readLater", readLaters],
+      ["clipped", clips],
+      ["discussed", chats],
       ["opened", views],
+      ["passedOver", passedOver],
     ] as const
   ).flatMap(([kind, rows]) =>
-    rows
-      .filter((each) => !seen.has(each.articleId) && seen.add(each.articleId))
-      .map((each) => ({
-        kind,
-        title: each.article.title,
-        feed: each.article.entries[0]?.feed.title ?? null,
-      })),
+    rows.flatMap((each) => {
+      const { articleId, article } = each;
+      if (articleId == null || article == null || seen.has(articleId)) {
+        return [];
+      }
+      seen.add(articleId);
+      return [
+        {
+          kind,
+          title: article.title,
+          feed: article.entries[0]?.feed.title ?? null,
+          // Everything the reader wrote of the article's passages.
+          ...(kind === "highlighted"
+            ? {
+                notes: highlights
+                  .filter((highlight) => highlight.articleId === articleId)
+                  .flatMap((highlight) => highlight.comments)
+                  .map((comment) => comment.text.slice(0, noteLength)),
+              }
+            : {}),
+        },
+      ];
+    }),
   );
   if (signals.length === 0) {
     return { ok: false, failure: { kind: "nothingNew" } };

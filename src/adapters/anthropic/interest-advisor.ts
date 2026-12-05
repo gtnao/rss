@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
+  profileInstructions,
+  profilePrompt,
   ratingInstructions,
   ratingPrompt,
   ratingsSchema,
@@ -29,16 +31,11 @@ export function createAnthropicInterestAdvisor(
         const message = await client.messages.create({
           model: model.name,
           max_tokens: maxTokens,
-          system: [
-            "You keep a short profile of what a reader of a feed reader is interested in.",
-            "You are given the profile made out before (possibly empty) and what the reader did with articles since: favorite and readLater are articles they chose to keep, which say most; opened are articles they read.",
-            `Answer with the updated profile only: a Markdown list of at most twelve items in ${languageName}, each a topic or kind of article with the specifics that tell it apart (technologies, fields, companies, depth), the strongest interests first.`,
-            "Keep what still holds, sharpen it with what is new, and drop what the newer reading no longer bears out. Do not list single articles, and do not guess beyond what the titles show.",
-          ].join("\n"),
+          system: profileInstructions({ languageName }),
           messages: [
             {
               role: "user",
-              content: `# Profile so far\n\n${learned === "" ? "(none)" : learned}\n\n# Since then\n\n${signalLines(signals)}`,
+              content: profilePrompt({ learned, signals }),
             },
           ],
         });
@@ -99,17 +96,6 @@ export function createAnthropicInterestAdvisor(
       }
     },
   };
-}
-
-function signalLines(
-  signals: Parameters<InterestAdvisor["profile"]>[0]["signals"],
-): string {
-  return signals
-    .map(
-      (signal) =>
-        `- [${signal.kind}] ${signal.title}${signal.feed == null ? "" : ` (${signal.feed})`}`,
-    )
-    .join("\n");
 }
 
 function articleLines(

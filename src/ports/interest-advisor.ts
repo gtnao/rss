@@ -1,4 +1,5 @@
 import type { AiModel } from "@/domain/ai-model";
+import type { InterestSignal } from "@/domain/interest";
 import type { TokenUsage } from "@/domain/usage";
 
 // Something that makes out what a reader is interested in, and judges
@@ -13,12 +14,7 @@ export interface InterestAdvisor {
     // What was made out before. May be empty.
     learned: string;
     // What the reader did with articles lately.
-    signals: {
-      title: string;
-      feed: string | null;
-      // favorite and readLater are kept on purpose. opened was only read.
-      kind: "favorite" | "readLater" | "opened";
-    }[];
+    signals: InterestSignal[];
   }): Promise<{ profile: string; usage: TokenUsage } | null>;
 
   // How well each article suits the interests, with why in one sentence in

@@ -26,8 +26,7 @@
     "usage": "AI usage",
     "manageFeeds": "Manage feeds",
     "search": "Search",
-    "digests": "Digest",
-    "highlights": "Highlights"
+    "digests": "Digest"
   },
   "actions": {
     "add": "Add",
@@ -303,7 +302,7 @@
         "learnedDescription": "Rewritten by the app from time to time, from the articles you open, favorite and keep for later. You may edit it yourself",
         "learnedPlaceholder": "Nothing made out yet",
         "learn": "Make out my interests from what I read",
-        "learnDescription": "When off, the text above is no longer rewritten",
+        "learnDescription": "Makes out your interests from your highlights and comments, favorites, articles kept for later, clips, articles you asked about and articles you opened. Recommendations you left unopened narrow it",
         "recommend": "List new articles under Recommended",
         "recommendDescription": "Each time feeds are fetched, unread articles not yet judged are judged",
         "followNow": "Run now",
@@ -390,6 +389,22 @@
           "deleteFolder": {
             "label": "Delete a folder",
             "description": "Delete only the folder. Its feeds stay"
+          },
+          "listHighlights": {
+            "label": "Highlights",
+            "description": "Reads the passages you highlighted and your comments on them"
+          },
+          "getDigest": {
+            "label": "Read a digest",
+            "description": "Reads a day's digest"
+          },
+          "getPreferences": {
+            "label": "Read interests and mutes",
+            "description": "Reads your written and learned interests and what is muted"
+          },
+          "updatePreferences": {
+            "label": "Change interests and mutes",
+            "description": "Records “more of this” and “no more of that” in your interests and mutes"
           }
         }
       },
@@ -548,14 +563,30 @@
           "deleteFolder": {
             "plain": "Delete a folder",
             "detailed": "Delete folder: {detail}"
+          },
+          "listHighlights": {
+            "plain": "Reading your highlights",
+            "detailed": "Reading your highlights: {detail}"
+          },
+          "getDigest": {
+            "plain": "Reading the digest",
+            "detailed": "Reading the digest: {detail}"
+          },
+          "getPreferences": {
+            "plain": "Reading your interests and mutes",
+            "detailed": "Reading your interests and mutes: {detail}"
+          },
+          "updatePreferences": {
+            "plain": "Changing your interests and mutes",
+            "detailed": "Changing your interests and mutes: {detail}"
           }
         },
         "general": {
           "lead": "Answers from your collected articles and the web. You can also ask it to add feeds and clip pages",
           "suggestions": {
-            "first": "Pick three recent articles worth my attention",
-            "second": "Find the articles about AI and sum up their points",
-            "third": "Sort today's articles by topic"
+            "first": "Pick three recent articles that suit my interests, and say why",
+            "second": "Look back over my recent highlights and comments, and revise my interests",
+            "third": "Find the feeds I hardly read and suggest how to tidy them"
           }
         },
         "article": {
@@ -670,12 +701,6 @@
         "noArticles": "No articles arrived over the last day",
         "unavailable": "The AI could not write it. Check the keys and the model in the settings"
       }
-    },
-    "highlights": {
-      "title": "Highlights",
-      "export": "Export as Markdown",
-      "empty": "No highlights yet",
-      "emptyDescription": "Select a passage in an article to highlight it and comment on it"
     }
   },
   "errors": {
@@ -704,7 +729,8 @@
         "compact": "Compact",
         "cards": "Cards"
       },
-      "sameStory": "Same story +{count, number}"
+      "sameStory": "Same story +{count, number}",
+      "notes": "{highlights, number} highlights, {comments, number} comments"
     },
     "feedInterval": {
       "label": "Fetched every",

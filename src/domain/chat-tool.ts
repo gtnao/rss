@@ -6,6 +6,9 @@ export const chatToolNames = [
   "searchArticles",
   "getArticle",
   "listFeeds",
+  "listHighlights",
+  "getDigest",
+  "getPreferences",
   "webSearch",
   "summarizeArticle",
   "addFeed",
@@ -18,6 +21,7 @@ export const chatToolNames = [
   "clipArticle",
   "markArticle",
   "markAllRead",
+  "updatePreferences",
 ] as const;
 export type ChatToolName = (typeof chatToolNames)[number];
 
@@ -39,6 +43,9 @@ const defaults: Record<ChatToolName, ChatToolPermission> = {
   searchArticles: "allow",
   getArticle: "allow",
   listFeeds: "allow",
+  listHighlights: "allow",
+  getDigest: "allow",
+  getPreferences: "allow",
   webSearch: "allow",
   summarizeArticle: "allow",
   addFeed: "ask",
@@ -51,6 +58,7 @@ const defaults: Record<ChatToolName, ChatToolPermission> = {
   clipArticle: "ask",
   markArticle: "ask",
   markAllRead: "ask",
+  updatePreferences: "ask",
 };
 
 const permission = (name: ChatToolName) =>
@@ -61,6 +69,9 @@ export const chatToolSettingsSchema = z
     searchArticles: permission("searchArticles"),
     getArticle: permission("getArticle"),
     listFeeds: permission("listFeeds"),
+    listHighlights: permission("listHighlights"),
+    getDigest: permission("getDigest"),
+    getPreferences: permission("getPreferences"),
     webSearch: z.enum(["allow", "off"]).catch("allow"),
     summarizeArticle: permission("summarizeArticle"),
     addFeed: permission("addFeed"),
@@ -73,6 +84,7 @@ export const chatToolSettingsSchema = z
     clipArticle: permission("clipArticle"),
     markArticle: permission("markArticle"),
     markAllRead: permission("markAllRead"),
+    updatePreferences: permission("updatePreferences"),
   })
   .catch(defaults as never);
 

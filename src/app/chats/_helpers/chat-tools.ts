@@ -9,7 +9,8 @@ import { getSummarizer } from "@/di/summarizer";
 import { chatLookupLength } from "@/domain/chat";
 import { feedLabel } from "@/domain/feed";
 import { feedIntervals } from "@/domain/feed-schedule";
-import { summaryLanguageOf } from "@/domain/settings";
+import { mutedKeywordLimit, mutedTopicsLength } from "@/domain/mute";
+import { settingInterestsLength, summaryLanguageOf } from "@/domain/settings";
 import type { ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
 import {
@@ -17,7 +18,9 @@ import {
   findArticle,
   searchArticles,
 } from "@/queries/article";
+import { findDigest } from "@/queries/digest";
 import { listFeedHealth } from "@/queries/feed";
+import { listHighlightedArticles } from "@/queries/highlight";
 import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
@@ -34,8 +37,11 @@ import { scheduleFeed } from "@/usecases/feed/schedule";
 import { createFolder } from "@/usecases/folder/create";
 import { deleteFolder } from "@/usecases/folder/delete";
 import { renameFolder } from "@/usecases/folder/rename";
+import { updateSettings } from "@/usecases/setting/update";
 
 const searchLimit = 12;
+// As many articles with highlights as the assistant is shown at once.
+const highlightedLimit = 30;
 // How many of a page's lists of links, and of the links of each, the
 // assistant is shown to choose from.
 const shownLinkGroups = 4;
@@ -128,6 +134,129 @@ export function chatTools(): ChatTool[] {
             latestArticleAt: feed.latestArticleAt,
           })),
         };
+      },
+    }),
+    chatTool({
+      name: "listHighlights",
+      description:
+        "List the passages the reader highlighted in their articles, with the comments they wrote on each, the article marked latest first. Their own notes: use them when asked what they marked, thought or meant to come back to. Can be narrowed to one article.",
+      input: z.object({
+        articleId: z.string().nullable().describe("Only this article's."),
+      }),
+      async run({ articleId }) {
+        const articles = await listHighlightedArticles(db);
+        return {
+          articles: articles
+            .filter((article) => articleId == null || article.id === articleId)
+            .slice(0, highlightedLimit)
+            .map((article) => ({
+              id: article.id,
+              title: article.title,
+              highlights: article.highlights.map((highlight) => ({
+                passage: highlight.text,
+                comments: highlight.comments.map((comment) => comment.text),
+              })),
+            })),
+        };
+      },
+    }),
+    chatTool({
+      name: "getDigest",
+      description:
+        "Read the digest the app wrote of what the feeds brought on a day: the latest one when the day is null. Its links are to the reader's articles.",
+      input: z.object({
+        day: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .nullable()
+          .describe("The day, as YYYY-MM-DD."),
+      }),
+      async run({ day }) {
+        return (
+          (await findDigest(db, { day })) ?? {
+            error: "No digest for that day.",
+          }
+        );
+      },
+    }),
+    chatTool({
+      name: "getPreferences",
+      description:
+        "Read what the app goes by to choose and hide articles: the interests the reader wrote, the interests the app made out from their reading, the words muted (articles with one in their title are not taken in) and the topics muted (described in words; articles about them are marked read).",
+      input: z.object({}),
+      async run() {
+        const settings = await readSettings(db);
+        return {
+          interests: settings.interests,
+          learnedInterests: settings.learnedInterests,
+          mutedKeywords: settings.mutedKeywords,
+          mutedTopics: settings.mutedTopics,
+        };
+      },
+    }),
+    chatTool({
+      name: "updatePreferences",
+      description:
+        "Change what the app goes by to choose and hide articles. Give only what changes: null leaves a field as it is. interests and mutedTopics replace the whole text, so read them with getPreferences first and give the full new text. Only when the reader asked for it or agreed to it.",
+      input: z.object({
+        interests: z
+          .string()
+          .max(settingInterestsLength.max)
+          .nullable()
+          .describe("The reader's interests in their words, in full."),
+        mutedTopics: z
+          .string()
+          .max(mutedTopicsLength.max)
+          .nullable()
+          .describe("The topics not to show, described in words, in full."),
+        muteKeywords: z
+          .array(z.string().min(1).max(mutedKeywordLimit.length))
+          .nullable()
+          .describe("Words to mute."),
+        unmuteKeywords: z
+          .array(z.string())
+          .nullable()
+          .describe("Muted words to stop muting."),
+      }),
+      subject: async (input) =>
+        [
+          ...(input.muteKeywords ?? []).map((word) => `+${word}`),
+          ...(input.unmuteKeywords ?? []).map((word) => `-${word}`),
+          input.mutedTopics,
+          input.interests,
+        ]
+          .filter((part) => part != null && part !== "")
+          .join(" / ")
+          .slice(0, 160) || null,
+      async run(input) {
+        const settings = await readSettings(db);
+        const dropped = new Set(
+          (input.unmuteKeywords ?? []).map((word) => word.toLowerCase()),
+        );
+        const mutedKeywords = [
+          ...new Set([
+            ...settings.mutedKeywords.filter(
+              (word) => !dropped.has(word.toLowerCase()),
+            ),
+            ...(input.muteKeywords ?? []).map((word) => word.trim()),
+          ]),
+        ].filter((word) => word !== "");
+        if (mutedKeywords.length > mutedKeywordLimit.count) {
+          return { error: "Too many muted words." };
+        }
+        const changed = {
+          ...(input.interests == null
+            ? {}
+            : { interests: input.interests.trim() }),
+          ...(input.mutedTopics == null
+            ? {}
+            : { mutedTopics: input.mutedTopics.trim() }),
+          ...(input.muteKeywords == null && input.unmuteKeywords == null
+            ? {}
+            : { mutedKeywords }),
+        };
+        await updateSettings({ input: { settings: changed } });
+        return { updated: changed };
       },
     }),
     chatTool({

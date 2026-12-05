@@ -1,6 +1,8 @@
-import { Loader } from "@mantine/core";
+import { Loader, VisuallyHidden } from "@mantine/core";
 import {
   IconBookmarkFilled,
+  IconHighlight,
+  IconMessage,
   IconSparkles,
   IconStarFilled,
   IconThumbUpFilled,
@@ -107,6 +109,30 @@ function PagedList({
                       {translate("components.articleList.sameStory", {
                         count: article.sameStoryCount,
                       })}
+                    </span>
+                  )}
+                  {article.highlightCount > 0 && (
+                    <span
+                      className={classes.notes}
+                      title={translate("components.articleList.notes", {
+                        highlights: article.highlightCount,
+                        comments: article.commentCount,
+                      })}
+                    >
+                      <IconHighlight size={12} aria-hidden />
+                      {article.highlightCount}
+                      {article.commentCount > 0 && (
+                        <>
+                          <IconMessage size={12} aria-hidden />
+                          {article.commentCount}
+                        </>
+                      )}
+                      <VisuallyHidden>
+                        {translate("components.articleList.notes", {
+                          highlights: article.highlightCount,
+                          comments: article.commentCount,
+                        })}
+                      </VisuallyHidden>
                     </span>
                   )}
                   {isMarked(article, "favorite") && (

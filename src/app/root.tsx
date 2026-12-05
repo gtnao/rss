@@ -20,6 +20,7 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { IntlProvider, useTranslations } from "use-intl";
+import { currentAppearance } from "@/app/_helpers/appearance";
 import { appName, defaultPlace, messagesOf } from "@/i18n/config";
 import { currentPlace } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
@@ -32,9 +33,10 @@ import { mantineThemeFor } from "./_helpers/themes/mantine";
 import type { Route } from "./+types/root";
 
 export async function loader() {
-  // Read with the page, so that the server draws it in the chosen theme and
+  // Known with the page, so that the server draws it in the chosen theme and
   // font from its first byte: nothing is redrawn once it is shown.
-  const { theme, font } = await readSettings(getPrisma());
+  const { theme, font } =
+    currentAppearance() ?? (await readSettings(getPrisma()));
   return { theme, font, place: currentPlace() };
 }
 

@@ -215,6 +215,16 @@
   line-height: 1.5;
 }
 
+/* How much the reader marked and wrote of the article. */
+.notes {
+  display: inline-flex;
+  flex: none;
+  gap: 0.1875rem;
+  align-items: center;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Where the next page is loaded from as it comes into view. */
 .more {
   display: flex;

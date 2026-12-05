@@ -2,7 +2,6 @@ import { ActionIcon, Group, ScrollArea, Text, Tooltip } from "@mantine/core";
 import {
   IconBookmark,
   IconChartBar,
-  IconHighlight,
   IconInbox,
   IconListDetails,
   IconMessages,
@@ -106,11 +105,6 @@ export function Navigation({
           icon={<IconPaperclip size={18} />}
           label={translate("navigation.clips")}
           count={clipUnreadCount}
-        />
-        <Item
-          to={routes.highlights.list}
-          icon={<IconHighlight size={18} />}
-          label={translate("navigation.highlights")}
         />
         <Item
           to={routes.chats.list}

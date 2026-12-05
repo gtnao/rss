@@ -26,8 +26,7 @@
     "usage": "AI 利用状況",
     "manageFeeds": "フィードの管理",
     "search": "検索",
-    "digests": "ダイジェスト",
-    "highlights": "ハイライト"
+    "digests": "ダイジェスト"
   },
   "actions": {
     "add": "追加",
@@ -303,7 +302,7 @@
         "learnedDescription": "開いた記事、お気に入り、あとで読むから、アプリが定期的に書き直します。自分で直してもかまいません",
         "learnedPlaceholder": "まだ推定がありません",
         "learn": "読んだ記事から関心を推定する",
-        "learnDescription": "切ると、上の推定は書き換えられなくなります",
+        "learnDescription": "ハイライトとコメント、お気に入り、あとで読む、クリップ、チャットで尋ねた記事、開いた記事から関心を推定します。おすすめされたのに開かなかった記事は、推定を絞る材料にします",
         "recommend": "新着記事をおすすめに並べる",
         "recommendDescription": "フィードを取りに行くたびに、まだ判定していない未読記事を判定します",
         "followNow": "今すぐ実行",
@@ -390,6 +389,22 @@
           "deleteFolder": {
             "label": "フォルダの削除",
             "description": "フォルダだけを削除する。中のフィードは残ります"
+          },
+          "listHighlights": {
+            "label": "ハイライトの一覧",
+            "description": "ハイライトした箇所と、そこに書いたコメントを読む"
+          },
+          "getDigest": {
+            "label": "ダイジェストを読む",
+            "description": "日ごとのダイジェストを読む"
+          },
+          "getPreferences": {
+            "label": "関心とミュートの確認",
+            "description": "書いた関心、推定された関心、ミュートしている語と話題を読む"
+          },
+          "updatePreferences": {
+            "label": "関心とミュートの変更",
+            "description": "「こういう記事を増やして／もう出さないで」を、関心やミュートに反映する"
           }
         }
       },
@@ -548,14 +563,30 @@
           "deleteFolder": {
             "plain": "フォルダを削除",
             "detailed": "フォルダを削除: {detail}"
+          },
+          "listHighlights": {
+            "plain": "ハイライトを確認",
+            "detailed": "ハイライトを確認: {detail}"
+          },
+          "getDigest": {
+            "plain": "ダイジェストを確認",
+            "detailed": "ダイジェストを確認: {detail}"
+          },
+          "getPreferences": {
+            "plain": "関心とミュートを確認",
+            "detailed": "関心とミュートを確認: {detail}"
+          },
+          "updatePreferences": {
+            "plain": "関心とミュートを変更",
+            "detailed": "関心とミュートを変更: {detail}"
           }
         },
         "general": {
           "lead": "集めた記事とウェブを調べて答えます。フィードの追加やクリップも頼めます",
           "suggestions": {
-            "first": "最近の記事から、注目すべきものを 3 つ教えて",
-            "second": "AI に関する記事を探して要点をまとめて",
-            "third": "今日の記事を分野ごとに整理して"
+            "first": "最近の記事から、私の関心に合うものを 3 つ選んで理由も教えて",
+            "second": "最近のハイライトとコメントを振り返って、関心の設定を見直して",
+            "third": "ほとんど読んでいないフィードを見つけて、整理の案を出して"
           }
         },
         "article": {
@@ -670,12 +701,6 @@
         "noArticles": "直近 1 日に届いた記事がありません",
         "unavailable": "AI に書かせることができませんでした。キーとモデルの設定を確認してください"
       }
-    },
-    "highlights": {
-      "title": "ハイライト",
-      "export": "Markdown で書き出す",
-      "empty": "ハイライトはまだありません",
-      "emptyDescription": "記事の本文を選択すると、その箇所をハイライトしてコメントを付けられます"
     }
   },
   "errors": {
@@ -704,7 +729,8 @@
         "compact": "コンパクト",
         "cards": "カード"
       },
-      "sameStory": "同じ話題 +{count, number}"
+      "sameStory": "同じ話題 +{count, number}",
+      "notes": "ハイライト {highlights, number} 件・コメント {comments, number} 件"
     },
     "feedInterval": {
       "label": "更新の間隔",

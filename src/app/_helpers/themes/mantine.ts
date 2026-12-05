@@ -12,7 +12,6 @@ import {
   defaultTheme,
   type ThemeColors,
   type ThemeDefinition,
-  themes,
 } from "./definitions";
 
 type MantineTheme = {
@@ -121,10 +120,17 @@ function shade(index: number) {
   return index as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 }
 
-const mantineThemes = new Map(
-  themes.map((definition) => [definition.name, mantineTheme(definition)]),
-);
+// Worked out when first asked for and kept: working every theme out as the
+// app starts would spend, on the first request an instance answers, time
+// the Worker is not given.
+const mantineThemes = new Map<string, MantineTheme>();
 
 export function mantineThemeFor(definition: ThemeDefinition): MantineTheme {
-  return mantineThemes.get(definition.name) ?? mantineTheme(defaultTheme);
+  const made = mantineThemes.get(definition.name);
+  if (made != null) {
+    return made;
+  }
+  const theme = mantineTheme(definition);
+  mantineThemes.set(definition.name, theme);
+  return theme;
 }

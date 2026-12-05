@@ -8,3 +8,13 @@ export async function listDigests(db: Database, input: { limit: number }) {
     take: input.limit,
   });
 }
+
+// The digest of a day, or the latest when no day is named. Null when there
+// is none.
+export async function findDigest(db: Database, input: { day: string | null }) {
+  return db.digest.findFirst({
+    where: input.day == null ? {} : { day: input.day },
+    select: { day: true, text: true },
+    orderBy: { day: "desc" },
+  });
+}

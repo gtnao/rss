@@ -31,11 +31,6 @@ export const routes = {
   settings: "/settings",
   usage: "/usage",
   search: "/search",
-  highlights: {
-    list: "/highlights",
-    // The highlights as a Markdown file.
-    export: "/highlights/export",
-  },
   digests: "/digests",
   folders: {
     // Where folders are made and put in order.

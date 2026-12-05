@@ -15,8 +15,6 @@ export default [
     route("preferences", "preferences/route.ts"),
     route("articles/:articleId", "articles/detail/page.tsx"),
     route("articles/:articleId/highlights", "articles/highlights/route.ts"),
-    route("highlights", "highlights/page.tsx"),
-    route("highlights/export", "highlights/export/route.ts"),
     route("settings", "settings/page.tsx"),
     route("usage", "usage/page.tsx"),
     route("search", "search/page.tsx"),
