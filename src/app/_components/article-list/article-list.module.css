@@ -157,6 +157,13 @@
   -webkit-line-clamp: 2;
 }
 
+/* Marks an excerpt as the summary's words. */
+.summarized {
+  margin-right: 0.25rem;
+  color: var(--app-color-accent-text);
+  vertical-align: -0.125em;
+}
+
 .image {
   flex: none;
   width: 6rem;

@@ -1,5 +1,7 @@
 import { feedLabel } from "@/domain/feed";
+import { summaryLead } from "@/domain/summary";
 import type { Database } from "@/prisma/client";
+import { readSettings } from "./setting";
 
 const pageSize = 30;
 
@@ -46,57 +48,75 @@ export async function listArticles(
   },
 ) {
   const { filter } = input;
-  const found = await db.article.findMany({
-    where: {
-      ...(filter.kind === "feed"
-        ? { entries: { some: { feedId: filter.feedId } } }
-        : filter.kind === "folder"
-          ? { entries: { some: { feed: { folderId: filter.folderId } } } }
-          : filter.kind === "favorite"
-            ? { favorite: { isNot: null } }
-            : filter.kind === "readLater"
-              ? { readLater: { isNot: null } }
-              : filter.kind === "clip"
-                ? { clip: { isNot: null } }
-                : {}),
-      ...(input.unreadOnly === true ? { read: { is: null } } : {}),
-    },
-    select: {
-      id: true,
-      url: true,
-      title: true,
-      excerpt: true,
-      imageUrl: true,
-      publishedAt: true,
-      entries: { select: { feed: { select: feedSelect } }, take: 1 },
-      favorite: { select: { id: true } },
-      readLater: { select: { id: true } },
-      read: { select: { id: true } },
-    },
-    orderBy:
-      filter.kind === "clip"
-        ? [{ clip: { createdAt: "desc" } }, { id: "desc" }]
-        : [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
-    ...(input.cursor == null ? {} : { cursor: { id: input.cursor }, skip: 1 }),
-    // One more than is shown, to learn whether there is a page after.
-    take: pageSize + 1,
+  const [settings, found] = await Promise.all([readSettings(db), find()]);
+  const articles = found.slice(0, pageSize).map((article) => {
+    const lead =
+      settings.listSummaries && article.summary != null
+        ? summaryLead(article.summary.text)
+        : null;
+    return {
+      id: article.id,
+      url: article.url,
+      title:
+        (settings.listTranslatedTitles ? article.translation?.title : null) ??
+        article.title,
+      excerpt: lead ?? article.excerpt,
+      // The excerpt is how the article's summary opens, not its own words.
+      summarized: lead != null,
+      imageUrl: article.imageUrl,
+      publishedAt: article.publishedAt,
+      feed: shownFeed(article.entries[0]?.feed),
+      favorite: article.favorite != null,
+      readLater: article.readLater != null,
+      read: article.read != null,
+    };
   });
-  const articles = found.slice(0, pageSize).map((article) => ({
-    id: article.id,
-    url: article.url,
-    title: article.title,
-    excerpt: article.excerpt,
-    imageUrl: article.imageUrl,
-    publishedAt: article.publishedAt,
-    feed: shownFeed(article.entries[0]?.feed),
-    favorite: article.favorite != null,
-    readLater: article.readLater != null,
-    read: article.read != null,
-  }));
   return {
     articles,
     nextCursor: found.length > pageSize ? (articles.at(-1)?.id ?? null) : null,
   };
+
+  function find() {
+    return db.article.findMany({
+      where: {
+        ...(filter.kind === "feed"
+          ? { entries: { some: { feedId: filter.feedId } } }
+          : filter.kind === "folder"
+            ? { entries: { some: { feed: { folderId: filter.folderId } } } }
+            : filter.kind === "favorite"
+              ? { favorite: { isNot: null } }
+              : filter.kind === "readLater"
+                ? { readLater: { isNot: null } }
+                : filter.kind === "clip"
+                  ? { clip: { isNot: null } }
+                  : {}),
+        ...(input.unreadOnly === true ? { read: { is: null } } : {}),
+      },
+      select: {
+        id: true,
+        url: true,
+        title: true,
+        excerpt: true,
+        imageUrl: true,
+        publishedAt: true,
+        entries: { select: { feed: { select: feedSelect } }, take: 1 },
+        favorite: { select: { id: true } },
+        readLater: { select: { id: true } },
+        read: { select: { id: true } },
+        translation: { select: { title: true } },
+        summary: { select: { text: true } },
+      },
+      orderBy:
+        filter.kind === "clip"
+          ? [{ clip: { createdAt: "desc" } }, { id: "desc" }]
+          : [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+      ...(input.cursor == null
+        ? {}
+        : { cursor: { id: input.cursor }, skip: 1 }),
+      // One more than is shown, to learn whether there is a page after.
+      take: pageSize + 1,
+    });
+  }
 }
 
 export type ArticlePage = Awaited<ReturnType<typeof listArticles>>;

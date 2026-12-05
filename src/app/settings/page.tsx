@@ -35,6 +35,7 @@ import { AiSettingsForm } from "./_components/ai-settings";
 import { ClipBookmarklet } from "./_components/clip-bookmarklet";
 import { FeedSettings } from "./_components/feed-settings";
 import { FontPicker } from "./_components/font-picker";
+import { ListSettings } from "./_components/list-settings";
 import { ReadingPreferences } from "./_components/reading-preferences";
 import { ThemePicker } from "./_components/theme-picker";
 import type { Route } from "./+types/page";
@@ -208,6 +209,12 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           <Stack gap="xl">
             <Section title={translate("pages.settings.reading")}>
               <ReadingPreferences preferences={loaderData.preferences} />
+            </Section>
+            <Section
+              title={translate("pages.settings.list.title")}
+              description={translate("pages.settings.list.description")}
+            >
+              <ListSettings settings={settings} />
             </Section>
             <Section title={translate("keyboardShortcuts.title")}>
               <Stack gap="md" maw={420}>

@@ -1,5 +1,9 @@
 import { Loader } from "@mantine/core";
-import { IconBookmarkFilled, IconStarFilled } from "@tabler/icons-react";
+import {
+  IconBookmarkFilled,
+  IconSparkles,
+  IconStarFilled,
+} from "@tabler/icons-react";
 import { Link, useLocation } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import { useArticleMarks } from "@/app/_helpers/article-marks";
@@ -94,7 +98,18 @@ function PagedList({
                 </div>
                 <h2 className={classes.title}>{article.title}</h2>
                 {article.excerpt != null && (
-                  <p className={classes.excerpt}>{article.excerpt}</p>
+                  <p className={classes.excerpt}>
+                    {article.summarized && (
+                      <IconSparkles
+                        size={14}
+                        className={classes.summarized}
+                        aria-label={translate(
+                          "components.articleList.summarized",
+                        )}
+                      />
+                    )}
+                    {article.excerpt}
+                  </p>
                 )}
               </div>
               {article.imageUrl != null && (

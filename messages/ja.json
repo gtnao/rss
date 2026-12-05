@@ -218,6 +218,14 @@
         "system": "端末のフォント",
         "sampleTitle": "読みやすさを選ぶ",
         "sampleBody": "あのイーハトーヴォのすきとおった風、Stream processing 2026"
+      },
+      "list": {
+        "title": "一覧の表示",
+        "description": "翻訳や要約のある記事を、一覧でどう見せるかを決めます",
+        "translatedTitles": "翻訳したタイトルを表示",
+        "translatedTitlesDescription": "翻訳済みの記事は、元のタイトルの代わりに日本語のタイトルを出します",
+        "summaries": "要約を表示",
+        "summariesDescription": "要約済みの記事は、抜粋の代わりに要約の最初の一文を出します"
       }
     },
     "folders": {
@@ -323,7 +331,8 @@
       "unreadOnly": "未読のみ",
       "markAllRead": "すべて既読にする",
       "markedAllRead": "{count, number} 件を既読にしました",
-      "allRead": "未読の記事はありません"
+      "allRead": "未読の記事はありません",
+      "summarized": "要約"
     }
   },
   "keyboardShortcuts": {

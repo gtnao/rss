@@ -50,6 +50,10 @@ export const settingsSchema = z.object({
   // unless the reader says otherwise there.
   newFeedAutoTranslate: z.boolean().catch(false),
   newFeedAutoSummarize: z.boolean().catch(false),
+  // Lists show an article by what was made of it, where there is any: its
+  // title as translated, and how its summary opens in place of its excerpt.
+  listTranslatedTitles: z.boolean().catch(true),
+  listSummaries: z.boolean().catch(true),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

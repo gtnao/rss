@@ -32,6 +32,8 @@ export function createAnthropicSummarizer(config: Config): Summarizer {
             `Write in ${languageName}, whatever language the article is in.`,
             "Answer with one sentence that says what the article is about, then a Markdown list of three to five points, each one sentence: what it claims, shows or concludes, with the specifics (names, numbers, versions) it gives.",
             "Say only what the article says. No heading, no preamble, no closing remark.",
+            // The sentence is shown alone in lists.
+            'Begin the sentence with its subject matter, not with words like "This article".',
             ...(instructions === ""
               ? []
               : [
