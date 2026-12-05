@@ -82,7 +82,12 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
       article:
         chat.article == null
           ? null
-          : { title: chat.article.title, url: chat.article.url, content },
+          : {
+              id: chat.article.id,
+              title: chat.article.title,
+              url: chat.article.url,
+              content,
+            },
     }),
     messages: history.map(storedMessage),
     tools: deps.chatTools,

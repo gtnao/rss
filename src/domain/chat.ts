@@ -17,7 +17,12 @@ type PromptInput = {
   language: string;
   now: Date;
   // The article the conversation is about, if it is about one.
-  article: { title: string; url: string; content: string | null } | null;
+  article: {
+    id: string;
+    title: string;
+    url: string;
+    content: string | null;
+  } | null;
 };
 
 // What the assistant is told before the conversation.
@@ -37,10 +42,16 @@ export function chatSystemPrompt(input: PromptInput): string {
     "Say only what the articles and your own knowledge support, and say which of the two a claim rests on when it matters.",
   ];
   if (input.article != null) {
-    const { title, url, content } = input.article;
+    const { id, title, url, content } = input.article;
     lines.push(
       "",
       "This conversation is about the article below, which the reader has open. Questions are about it unless they say otherwise.",
+      ...(content == null
+        ? []
+        : [
+            "It is given here in full: answer from it directly. Do not search for it or read it with the tools, which would only give the same text again. Use the tools for other articles.",
+          ]),
+      `Link it as [its title](/articles/${id}).`,
       "",
       "<article>",
       `Title: ${title}`,
