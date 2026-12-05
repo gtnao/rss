@@ -32,6 +32,9 @@ export interface ChatResponder {
     tools: ChatTool[];
     // Whether the model may search the web, which its provider runs.
     webSearch: boolean;
+    // How many times the model may be asked for the one reply: once, and
+    // again after each round of tools.
+    maxSteps: number;
     // The id the reply is to carry.
     replyId: string;
     onFinish(reply: UIMessage): Promise<void>;

@@ -20,14 +20,18 @@ import { cursorOf, routes } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
+import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
+import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
+import { hasTranslationService } from "@/di/translator";
 import { feedLabel } from "@/domain/feed";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { listArticles } from "@/queries/article";
-import { findFeed, listFolders } from "@/queries/feed";
+import { countFeedBacklog, findFeed, listFolders } from "@/queries/feed";
 import { automateFeed } from "@/usecases/feed/automate";
+import { catchUpFeed } from "@/usecases/feed/catch-up";
 import { deleteFeed } from "@/usecases/feed/delete";
 import { moveFeed } from "@/usecases/feed/move";
 import { pauseFeed } from "@/usecases/feed/pause";
@@ -85,6 +89,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     page,
     preferences,
     folders: await listFolders(db),
+    // The articles the feed holds that could still be translated, and
+    // summarized, at the reader's asking: none where nothing could do it.
+    backlog: await backlogOf(db, feed.id),
     // What times are told relative to, the same on the server and in the
     // browser.
     now: new Date(),
@@ -108,6 +115,16 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
   const feedId = params.feedId;
   const input = parsed.data;
+  if (input.intent === "catchUp") {
+    const caughtUp = await catchUpFeed({
+      deps: { articleFetchQueue: getArticleFetchQueue() },
+      input: { feedId, kind: input.kind },
+    });
+    if (!caughtUp.ok) {
+      throw data(null, { status: 404 });
+    }
+    return { ok: true as const, caughtUp: caughtUp.count };
+  }
   const result =
     input.intent === "refresh"
       ? await refreshFeed({
@@ -140,6 +157,19 @@ export async function action({ params, request }: Route.ActionArgs) {
   return input.intent === "delete"
     ? redirect(routes.articles.list)
     : { ok: true as const };
+}
+
+async function backlogOf(db: ReturnType<typeof getPrisma>, feedId: string) {
+  const ai = getAiProviders().length > 0;
+  const translation = ai || hasTranslationService();
+  if (!ai && !translation) {
+    return { untranslated: 0, unsummarized: 0 };
+  }
+  const counted = await countFeedBacklog(db, { id: feedId });
+  return {
+    untranslated: translation ? counted.untranslated : 0,
+    unsummarized: ai ? counted.unsummarized : 0,
+  };
 }
 
 // A list is not loaded again for the articles scrolled past in it: they are
@@ -222,6 +252,7 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
             <FeedMenu
               feed={feed}
               folders={loaderData.folders}
+              backlog={loaderData.backlog}
               refreshing={refresh.awaiting}
               onRefresh={() => refresh.start(false)}
               onFetchOlder={() => refresh.start(true)}

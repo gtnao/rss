@@ -12,6 +12,7 @@ import {
 import { digestHourRange } from "@/domain/digest";
 import { contentLanguages } from "@/domain/language";
 import {
+  chatMaxStepsRange,
   dailyAutomationLimit,
   type Settings,
   settingInstructionsLength,
@@ -194,6 +195,17 @@ export function AiPanel({ settings, available, providers, usedToday }: Props) {
         <>
           <SettingGroup title={translate("ai.chat")}>
             {modelRow("chatModel")}
+            <SettingRow
+              label={translate("ai.chatMaxSteps")}
+              description={translate("ai.chatMaxStepsDescription")}
+            >
+              <SettingNumber
+                name="chatMaxSteps"
+                label={translate("ai.chatMaxSteps")}
+                value={settings.chatMaxSteps}
+                range={chatMaxStepsRange}
+              />
+            </SettingRow>
             <SettingRow
               stacked
               label={translate("ai.chatInstructions")}

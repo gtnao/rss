@@ -7,7 +7,6 @@ import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 type Config = {
   apiKey: string;
   // How many times the model may turn to its tools for one reply.
-  maxSteps: number;
   // Keeps the work going after the response has been handed over.
   keepAlive: (work: Promise<unknown>) => void;
 };
@@ -26,6 +25,7 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
       messages,
       tools,
       webSearch,
+      maxSteps,
       replyId,
       onFinish,
       onUsage,
@@ -66,6 +66,7 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
             messages,
             tools,
             webSearch,
+            maxSteps,
             write,
             usage,
           });
@@ -215,6 +216,7 @@ async function reply(args: {
   messages: UIMessage[];
   tools: ChatTool[];
   webSearch: boolean;
+  maxSteps: number;
   write: (chunks: Chunk[]) => void;
   usage: TokenUsage;
 }): Promise<void> {
@@ -256,7 +258,7 @@ async function reply(args: {
   );
   // What OpenAI keeps of the steps so far, which the next one continues.
   let previous: string | null = null;
-  for (let step = 0; step < config.maxSteps; step++) {
+  for (let step = 0; step < args.maxSteps; step++) {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {

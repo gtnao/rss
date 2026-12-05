@@ -147,3 +147,13 @@ export async function listFeedHealth(db: Database, input: { now: Date }) {
     };
   });
 }
+
+// How many of a feed's articles have no translation, and no summary, yet.
+export async function countFeedBacklog(db: Database, input: { id: string }) {
+  const of = { entries: { some: { feedId: input.id } } };
+  const [untranslated, unsummarized] = await Promise.all([
+    db.article.count({ where: { ...of, translation: null } }),
+    db.article.count({ where: { ...of, summary: null } }),
+  ]);
+  return { untranslated, unsummarized };
+}

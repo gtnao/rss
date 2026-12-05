@@ -30,6 +30,11 @@ export const actionSchema = z.discriminatedUnion("intent", [
     on: z.enum(["true", "false"]).transform((value) => value === "true"),
   }),
   z.object({
+    // Has the thing done to the articles the feed already holds.
+    intent: z.literal("catchUp"),
+    kind: z.enum(["translate", "summarize"]),
+  }),
+  z.object({
     // How often the feed is fetched. Empty follows the setting for all.
     intent: z.literal("schedule"),
     intervalMinutes: z

@@ -182,6 +182,12 @@
             "translate": "Translate into {language}",
             "summarize": "Summarize"
           },
+          "existing": {
+            "label": "Do to the articles already here",
+            "translate": "Translate {count, number} untranslated",
+            "summarize": "Summarize {count, number} without a summary",
+            "queued": "Working through {count, number}. This takes a little while"
+          },
           "info": "Feed details"
         },
         "info": {
@@ -247,6 +253,8 @@
         "chatModelDescription": "Smarter models answer better, and are slower and cost more",
         "summaryModel": "Summary model",
         "summaryModelDescription": "After changing it, redo a summary with \"Summarize again\" beside it",
+        "chatMaxSteps": "Limit on tool rounds",
+        "chatMaxStepsDescription": "How many times one reply may go back to its tools. Raise it if a request such as adding many feeds at once stops partway",
         "chatInstructions": "Instructions for chat",
         "chatInstructionsDescription": "Added to every conversation (for example: conclusion first, keep it casual)",
         "summaryInstructions": "Instructions for summaries",

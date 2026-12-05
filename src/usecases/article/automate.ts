@@ -25,6 +25,9 @@ type Args = {
   input: {
     articleId: string;
     kind: AutomationKind;
+    // The reader asked for it, for the articles a feed already has: it is
+    // done whatever the feed is set to and outside the day's allowance.
+    asked: boolean;
     // The reader's language, as in BCP 47: ja.
     language: string;
     // The zone the day's allowance is counted in.
@@ -68,7 +71,7 @@ export async function automateArticle({ deps, input }: Args): Promise<Result> {
   if (article == null) {
     return { ok: true, outcome: "gone" };
   }
-  if (article._count.entries === 0) {
+  if (!input.asked && article._count.entries === 0) {
     return { ok: true, outcome: "notAsked" };
   }
   if (
@@ -88,22 +91,24 @@ export async function automateArticle({ deps, input }: Args): Promise<Result> {
     }
   }
 
-  const key = {
-    day: automationDay(new Date(), input.timeZone),
-    kind: input.kind,
-  };
-  const used = await db.automationUsage.findUnique({
-    where: { day_kind: key },
-    select: { count: true },
-  });
-  if ((used?.count ?? 0) >= dailyLimitOf(input.settings, input.kind)) {
-    return { ok: true, outcome: "overLimit" };
+  if (!input.asked) {
+    const key = {
+      day: automationDay(new Date(), input.timeZone),
+      kind: input.kind,
+    };
+    const used = await db.automationUsage.findUnique({
+      where: { day_kind: key },
+      select: { count: true },
+    });
+    if ((used?.count ?? 0) >= dailyLimitOf(input.settings, input.kind)) {
+      return { ok: true, outcome: "overLimit" };
+    }
+    await db.automationUsage.upsert({
+      where: { day_kind: key },
+      create: { ...key, count: 1 },
+      update: { count: { increment: 1 } },
+    });
   }
-  await db.automationUsage.upsert({
-    where: { day_kind: key },
-    create: { ...key, count: 1 },
-    update: { count: { increment: 1 } },
-  });
 
   const done =
     input.kind === "translate"
@@ -112,7 +117,7 @@ export async function automateArticle({ deps, input }: Args): Promise<Result> {
           input: {
             articleId: article.id,
             language: input.language,
-            automatic: true,
+            automatic: !input.asked,
             settings: input.settings,
           },
         })
@@ -121,7 +126,7 @@ export async function automateArticle({ deps, input }: Args): Promise<Result> {
           input: {
             articleId: article.id,
             language: input.language,
-            automatic: true,
+            automatic: !input.asked,
             settings: input.settings,
           },
         });

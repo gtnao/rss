@@ -4,7 +4,6 @@ import type { ChatResponder } from "@/ports/chat-responder";
 import { aiProviderKey } from "./ai-providers";
 
 const config = {
-  maxSteps: 6,
   keepAlive: (work: Promise<unknown>) => waitUntil(work),
 };
 

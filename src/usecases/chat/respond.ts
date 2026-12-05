@@ -36,7 +36,10 @@ type Args = {
       | { decision: { messageId: string; toolCallId: string; allow: boolean } }
     );
     language: string;
-    settings: Pick<Settings, "chatModel" | "chatInstructions" | "chatTools">;
+    settings: Pick<
+      Settings,
+      "chatModel" | "chatInstructions" | "chatTools" | "chatMaxSteps"
+    >;
   };
 };
 
@@ -170,6 +173,7 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
     messages: history.map(storedMessage),
     tools: permittedTools(deps.chatTools, settings.chatTools, granted),
     webSearch: settings.chatTools.webSearch === "allow",
+    maxSteps: settings.chatMaxSteps,
     replyId: uuidv7(),
     async onUsage(tokens) {
       await recordUsage({

@@ -5,6 +5,9 @@ import type { AutomationKind } from "@/domain/settings";
 export type ArticleFetchJob = {
   articleId: string;
   task?: AutomationKind;
+  // The reader asked for the task themselves: it is done whatever the
+  // article's feeds are set to, and outside the day's allowance.
+  asked?: boolean;
 };
 
 export interface ArticleFetchQueue {

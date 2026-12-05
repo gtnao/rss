@@ -182,6 +182,12 @@
             "translate": "{language}に翻訳",
             "summarize": "要約"
           },
+          "existing": {
+            "label": "今ある記事に行う",
+            "translate": "未翻訳の {count, number} 件を翻訳",
+            "summarize": "未要約の {count, number} 件を要約",
+            "queued": "{count, number} 件を順に処理します。終わるまで少しかかります"
+          },
           "info": "フィードの情報"
         },
         "info": {
@@ -247,6 +253,8 @@
         "chatModelDescription": "賢いモデルほど返答は良くなり、遅く高くなります",
         "summaryModel": "要約のモデル",
         "summaryModelDescription": "変えたあとは、記事の要約の横の「作り直す」でやり直せます",
+        "chatMaxSteps": "ツールを続けて使う回数の上限",
+        "chatMaxStepsDescription": "1 回の返信の中で、ツールを使って考え直す回数の上限です。多くのフィードをまとめて登録するような依頼で途中で止まるときは増やしてください",
         "chatInstructions": "チャットへの指示",
         "chatInstructionsDescription": "すべての会話に添える指示です（例: 結論から先に、敬語は不要）",
         "summaryInstructions": "要約への指示",

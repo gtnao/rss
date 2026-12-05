@@ -25,6 +25,7 @@ const feedFetchJobSchema = z.object({
 const articleFetchJobSchema = z.object({
   articleId: z.string(),
   task: z.enum(["translate", "summarize"]).optional(),
+  asked: z.boolean().optional(),
 });
 
 // By the name of the queue in wrangler.jsonc. Each is given the body of a
@@ -85,6 +86,7 @@ export const queueHandlers: Record<
         input: {
           articleId: job.data.articleId,
           kind: job.data.task,
+          asked: job.data.asked === true,
           language:
             job.data.task === "translate"
               ? translationLanguageOf(settings)

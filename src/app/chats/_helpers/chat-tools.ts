@@ -28,6 +28,7 @@ import { markArticlesRead } from "@/usecases/article/read";
 import { markAllArticlesRead } from "@/usecases/article/read-all";
 import { summarizeArticle } from "@/usecases/article/summarize";
 import { automateFeed } from "@/usecases/feed/automate";
+import { catchUpFeed } from "@/usecases/feed/catch-up";
 import { deleteFeed } from "@/usecases/feed/delete";
 import { moveFeed } from "@/usecases/feed/move";
 import { pauseFeed } from "@/usecases/feed/pause";
@@ -283,7 +284,7 @@ export function chatTools(): ChatTool[] {
     chatTool({
       name: "addFeed",
       description:
-        "Follow a site for the reader. Give the address of the site, of a page of it, or of its feed: the feed is found from it. If the site has no feed, the result lists the page's groups of links instead (choosePage): call again with the same url and the linkPattern of the group that is its articles. Only when the reader asked for it or agreed to it.",
+        "Follow a site for the reader. Give the address of the site, of a page of it, or of its feed: the feed is found from it. If the site has no feed, the result lists the page's groups of links instead (choosePage): call again with the same url and the linkPattern of the group that is its articles. autoTranslate and autoSummarize set whether its articles are translated, and summarized, as they arrive: null follows the reader's setting for new feeds. Only when the reader asked for it or agreed to it.",
       input: z.object({
         url: z.string().describe("An http(s) address."),
         linkPattern: z
@@ -292,8 +293,10 @@ export function chatTools(): ChatTool[] {
           .describe(
             "Null at first. The pattern of a group from a choosePage result, to follow a page without a feed.",
           ),
+        autoTranslate: z.boolean().nullable(),
+        autoSummarize: z.boolean().nullable(),
       }),
-      async run({ url, linkPattern }) {
+      async run({ url, linkPattern, autoTranslate, autoSummarize }) {
         const settings = await readSettings(db);
         const result = await registerFeed({
           deps: {
@@ -304,8 +307,8 @@ export function chatTools(): ChatTool[] {
           input: {
             url,
             linkPattern,
-            autoTranslate: settings.newFeedAutoTranslate,
-            autoSummarize: settings.newFeedAutoSummarize,
+            autoTranslate: autoTranslate ?? settings.newFeedAutoTranslate,
+            autoSummarize: autoSummarize ?? settings.newFeedAutoSummarize,
           },
         });
         if (result.ok) {
@@ -430,7 +433,7 @@ export function chatTools(): ChatTool[] {
     chatTool({
       name: "updateFeed",
       description:
-        "Change how one of the reader's feeds is kept: its name, whether it is paused (not fetched on schedule), and whether its new articles are translated or summarized as they arrive. Null leaves a thing as it is. Only when the reader asked for it or agreed to it.",
+        "Change how one of the reader's feeds is kept: its name, whether it is paused (not fetched on schedule), and whether its new articles are translated or summarized as they arrive. Null leaves a thing as it is. translateExisting and summarizeExisting have the articles it already holds translated, or summarized, now, in the background: for when the reader wants what was gathered before done as well. Only when the reader asked for it or agreed to it.",
       input: z.object({
         feedId: z.string(),
         name: z
@@ -440,6 +443,8 @@ export function chatTools(): ChatTool[] {
         paused: z.boolean().nullable(),
         autoTranslate: z.boolean().nullable(),
         autoSummarize: z.boolean().nullable(),
+        translateExisting: z.boolean().nullable(),
+        summarizeExisting: z.boolean().nullable(),
         fetchIntervalMinutes: z
           .union([
             z.literal(0),
@@ -457,6 +462,8 @@ export function chatTools(): ChatTool[] {
         paused,
         autoTranslate,
         autoSummarize,
+        translateExisting,
+        summarizeExisting,
         fetchIntervalMinutes,
       }) {
         const subject = await feedName(feedId);
@@ -488,7 +495,18 @@ export function chatTools(): ChatTool[] {
             },
           });
         }
-        return { subject, updated: true };
+        // How many articles were put on the queue for each.
+        const queued: { translate?: number; summarize?: number } = {};
+        for (const kind of ["translate", "summarize"] as const) {
+          if (kind === "translate" ? translateExisting : summarizeExisting) {
+            const caughtUp = await catchUpFeed({
+              deps: { articleFetchQueue: getArticleFetchQueue() },
+              input: { feedId, kind },
+            });
+            queued[kind] = caughtUp.ok ? caughtUp.count : 0;
+          }
+        }
+        return { subject, updated: true, queued };
       },
     }),
     chatTool({

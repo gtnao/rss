@@ -7,7 +7,6 @@ import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 type Config = {
   apiKey: string;
   // How many times the model may turn to its tools for one reply.
-  maxSteps: number;
   // Keeps the work going after the reader has left.
   keepAlive: (work: Promise<unknown>) => void;
 };
@@ -78,6 +77,7 @@ export function createAnthropicChatResponder(config: Config): ChatResponder {
       messages,
       tools,
       webSearch,
+      maxSteps,
       replyId,
       onFinish,
       onUsage,
@@ -113,7 +113,7 @@ export function createAnthropicChatResponder(config: Config): ChatResponder {
         try {
           await reply({
             client,
-            maxSteps: config.maxSteps,
+            maxSteps,
             model: model.name,
             system,
             messages,

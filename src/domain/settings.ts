@@ -38,6 +38,7 @@ export const settingModelLength = { max: 100 };
 export const dailyAutomationLimit = { max: 1_000 };
 // As many as one query to D1 can ask about.
 export const feedItemLimitRange = { min: 10, max: 100 };
+export const chatMaxStepsRange = { min: 1, max: 100 };
 
 // A model as provider:name (see the AI models of the domain), or null to
 // leave the choice to the app.
@@ -95,6 +96,14 @@ export const settingsSchema = z.object({
   // Added to what the assistant, and the summarizer, are told: how the
   // reader wants to be answered.
   chatInstructions: instructions,
+  // How many times one reply may go back to its tools: each round is
+  // another asking of the model.
+  chatMaxSteps: z
+    .number()
+    .int()
+    .min(chatMaxStepsRange.min)
+    .max(chatMaxStepsRange.max)
+    .catch(30),
   // What the assistant may use in a conversation, tool by tool.
   // What the reader says each model charges, where it is not as listed, by
   // the model as named here (openai:gpt-5-mini), and what translating a

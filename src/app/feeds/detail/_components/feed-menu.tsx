@@ -10,6 +10,7 @@ import {
   TextInput,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
 import {
   IconCheck,
   IconDots,
@@ -52,6 +53,8 @@ type Props = {
     createdAt: Date;
   };
   folders: { id: string; name: string }[];
+  // How many of its articles have no translation, and no summary, yet.
+  backlog: { untranslated: number; unsummarized: number };
   refreshing: boolean;
   onRefresh: () => void;
   // Takes the next entries the feed lists past those taken already.
@@ -63,6 +66,7 @@ type Props = {
 export function FeedMenu({
   feed,
   folders,
+  backlog,
   refreshing,
   onRefresh,
   onFetchOlder,
@@ -71,6 +75,15 @@ export function FeedMenu({
   const language = useTranslationLanguageName();
   const pausing = useFetcher();
   const automating = useFetcher();
+  const catchingUp = useFetcher<{ ok: true; caughtUp?: number }>();
+  const caughtUp = catchingUp.data?.caughtUp;
+  useEffect(() => {
+    if (caughtUp != null) {
+      notifications.show({
+        message: translate("existing.queued", { count: caughtUp }),
+      });
+    }
+  }, [caughtUp, translate]);
   const [renaming, rename] = useDisclosure();
   const [deleting, confirmDelete] = useDisclosure();
   const [moving, move] = useDisclosure();
@@ -169,6 +182,44 @@ export function FeedMenu({
               </Menu.Item>
             );
           })}
+          {(backlog.untranslated > 0 || backlog.unsummarized > 0) && (
+            <>
+              <Menu.Divider />
+              <Menu.Label>{translate("existing.label")}</Menu.Label>
+              {backlog.untranslated > 0 && (
+                <Menu.Item
+                  leftSection={<IconLanguage size={16} />}
+                  disabled={catchingUp.state !== "idle"}
+                  onClick={() =>
+                    void catchingUp.submit(
+                      { intent: "catchUp", kind: "translate" },
+                      { method: "post" },
+                    )
+                  }
+                >
+                  {translate("existing.translate", {
+                    count: backlog.untranslated,
+                  })}
+                </Menu.Item>
+              )}
+              {backlog.unsummarized > 0 && (
+                <Menu.Item
+                  leftSection={<IconSparkles size={16} />}
+                  disabled={catchingUp.state !== "idle"}
+                  onClick={() =>
+                    void catchingUp.submit(
+                      { intent: "catchUp", kind: "summarize" },
+                      { method: "post" },
+                    )
+                  }
+                >
+                  {translate("existing.summarize", {
+                    count: backlog.unsummarized,
+                  })}
+                </Menu.Item>
+              )}
+            </>
+          )}
           <Menu.Divider />
           <Menu.Item
             color="red"
