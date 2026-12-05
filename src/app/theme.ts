@@ -1,4 +1,4 @@
-import { createTheme, DEFAULT_THEME } from "@mantine/core";
+import { createTheme } from "@mantine/core";
 import classes from "./theme.module.css";
 
 // What every color theme shares. The colors themselves come from the chosen
@@ -9,9 +9,6 @@ export const baseTheme = createTheme({
   primaryShade: { light: 6, dark: 4 },
   autoContrast: true,
   defaultRadius: "md",
-  // Japanese fonts after the system's own, which has no Japanese glyphs on
-  // some systems.
-  fontFamily: `-apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, ${DEFAULT_THEME.fontFamily}`,
   headings: {
     fontWeight: "700",
     sizes: {

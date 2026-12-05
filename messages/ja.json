@@ -211,6 +211,13 @@
         "dailyAutoSummaries": "自動要約",
         "usedToday": "今日は {used, number} 本",
         "saved": "保存しました"
+      },
+      "font": "フォント",
+      "fontDescription": "アプリ全体の文字に使います。端末にないフォントはこのアプリが配信し、表示に必要な文字の分だけ読み込みます",
+      "fonts": {
+        "system": "端末のフォント",
+        "sampleTitle": "読みやすさを選ぶ",
+        "sampleBody": "あのイーハトーヴォのすきとおった風、Stream processing 2026"
       }
     },
     "folders": {

@@ -23,6 +23,8 @@ import { IntlProvider, useTranslations } from "use-intl";
 import { locale, messages, timeZone } from "@/i18n/config";
 import { PageLoadingBar } from "./_components/navigation-progress";
 import { SessionGuard } from "./_components/session-guard";
+import { chosenFont } from "./_helpers/fonts/cookie";
+import { findFont } from "./_helpers/fonts/definitions";
 import { chosenTheme } from "./_helpers/themes/cookie";
 import { findTheme } from "./_helpers/themes/definitions";
 import { mantineThemeFor } from "./_helpers/themes/mantine";
@@ -31,13 +33,20 @@ import type { Route } from "./+types/root";
 const appName = messages.app.name;
 
 export async function loader({ request }: Route.LoaderArgs) {
-  return { theme: (await chosenTheme(request)).name };
+  const [theme, font] = await Promise.all([
+    chosenTheme(request),
+    chosenFont(request),
+  ]);
+  return { theme: theme.name, font: font.name };
 }
 
 export function Layout({ children }: { children: ReactNode }) {
   // Absent when the root's own loader failed: the default theme then.
-  const chosen = useRouteLoaderData<typeof loader>("root")?.theme;
-  const { theme, cssVariablesResolver } = mantineThemeFor(findTheme(chosen));
+  const chosen = useRouteLoaderData<typeof loader>("root");
+  const { theme, cssVariablesResolver } = mantineThemeFor(
+    findTheme(chosen?.theme),
+  );
+  const font = findFont(chosen?.font);
   return (
     <html lang={locale} {...mantineHtmlProps}>
       <head>
@@ -63,11 +72,14 @@ export function Layout({ children }: { children: ReactNode }) {
         <ColorSchemeScript defaultColorScheme="auto" />
         <Meta />
         <Links />
+        {font.stylesheets.map((href) => (
+          <link key={href} rel="stylesheet" href={href} />
+        ))}
       </head>
       <body>
         <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
           <MantineProvider
-            theme={theme}
+            theme={{ ...theme, fontFamily: font.family }}
             cssVariablesResolver={cssVariablesResolver}
             defaultColorScheme="auto"
           >

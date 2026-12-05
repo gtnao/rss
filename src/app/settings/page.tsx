@@ -15,6 +15,8 @@ import {
   KeyboardShortcutSwitch,
 } from "@/app/_components/keyboard-shortcuts";
 import { actionFailure } from "@/app/_helpers/action-result";
+import { chosenFont, fontCookie } from "@/app/_helpers/fonts/cookie";
+import { findFont, fonts } from "@/app/_helpers/fonts/definitions";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { readPreferences } from "@/app/_helpers/preferences";
 import { chosenTheme, themeCookie } from "@/app/_helpers/themes/cookie";
@@ -32,6 +34,7 @@ import { updateSettings } from "@/usecases/setting/update";
 import { AiSettingsForm } from "./_components/ai-settings";
 import { ClipBookmarklet } from "./_components/clip-bookmarklet";
 import { FeedSettings } from "./_components/feed-settings";
+import { FontPicker } from "./_components/font-picker";
 import { ReadingPreferences } from "./_components/reading-preferences";
 import { ThemePicker } from "./_components/theme-picker";
 import type { Route } from "./+types/page";
@@ -58,6 +61,10 @@ const formSchema = z.discriminatedUnion("intent", [
     theme: z.enum(themes.map((theme) => theme.name)),
   }),
   z.object({
+    intent: z.literal("font"),
+    font: z.enum(fonts.map((font) => font.name)),
+  }),
+  z.object({
     intent: z.literal("settings"),
     // Some of the settings, as JSON. Only what is named is changed.
     settings: z.string(),
@@ -73,9 +80,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   const category = categoryOf(
     new URL(request.url).searchParams.get(categoryParam),
   );
-  const [theme, preferences, settings, usedToday, providers] =
+  const [theme, font, preferences, settings, usedToday, providers] =
     await Promise.all([
       chosenTheme(request),
+      chosenFont(request),
       readPreferences(request),
       readSettings(db),
       readAutomationUsage(db, { day: automationDay(new Date(), timeZone) }),
@@ -91,7 +99,14 @@ export async function loader({ request }: Route.LoaderArgs) {
         })),
       ),
     ]);
-  return { chosen: theme.name, preferences, settings, usedToday, providers };
+  return {
+    chosen: theme.name,
+    chosenFont: font.name,
+    preferences,
+    settings,
+    usedToday,
+    providers,
+  };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -109,6 +124,14 @@ export async function action({ request }: Route.ActionArgs) {
       status: 204,
       headers: {
         "Set-Cookie": await themeCookie(request, findTheme(parsed.data.theme)),
+      },
+    });
+  }
+  if (parsed.data.intent === "font") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Set-Cookie": await fontCookie(request, findFont(parsed.data.font)),
       },
     });
   }
@@ -165,12 +188,20 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
         </Tabs.List>
 
         <Tabs.Panel value="appearance">
-          <Section
-            title={translate("pages.settings.theme")}
-            description={translate("pages.settings.themeDescription")}
-          >
-            <ThemePicker themes={themes} chosen={loaderData.chosen} />
-          </Section>
+          <Stack gap="xl">
+            <Section
+              title={translate("pages.settings.theme")}
+              description={translate("pages.settings.themeDescription")}
+            >
+              <ThemePicker themes={themes} chosen={loaderData.chosen} />
+            </Section>
+            <Section
+              title={translate("pages.settings.font")}
+              description={translate("pages.settings.fontDescription")}
+            >
+              <FontPicker fonts={fonts} chosen={loaderData.chosenFont} />
+            </Section>
+          </Stack>
         </Tabs.Panel>
 
         <Tabs.Panel value="reading">
