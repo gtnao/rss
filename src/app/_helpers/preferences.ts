@@ -10,6 +10,8 @@ const preferencesSchema = z.object({
   readOnScroll: z.boolean().catch(false),
   // The folders shown without their feeds in the sidebar.
   collapsedFolderIds: z.array(z.string()).catch([]),
+  // The app is worked from the keyboard.
+  keyboardShortcuts: z.boolean().catch(false),
 });
 
 export type Preferences = z.infer<typeof preferencesSchema>;

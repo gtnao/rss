@@ -9,7 +9,6 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { useHotkeys } from "@mantine/hooks";
 import {
   IconAlertCircle,
   IconArrowLeft,
@@ -42,6 +41,7 @@ import {
 } from "@/app/_helpers/article-marks";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { articleChatParam, routes } from "@/app/_helpers/routes";
+import { useAppHotkeys } from "@/app/_helpers/use-app-hotkeys";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { useScrolledPast } from "@/app/_helpers/use-scrolled-past";
 import { Conversation } from "@/app/chats/_components/conversation";
@@ -291,7 +291,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
     window.history.state?.idx > 0
       ? navigate(-1)
       : navigate(routes.articles.list);
-  useHotkeys([
+  useAppHotkeys([
     ["m", () => read.set(!read.on)],
     ["s", () => favorite.set(!favorite.on)],
     ["l", () => readLater.set(!readLater.on)],

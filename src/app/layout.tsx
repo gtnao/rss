@@ -38,6 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     feeds: feedsIn(null),
     unreadCount: unread.total,
     clipUnreadCount: unread.clipped,
+    keyboardShortcuts: preferences.keyboardShortcuts,
   };
 }
 

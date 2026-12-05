@@ -10,6 +10,7 @@ const flag = z.enum(["true", "false"]).transform((value) => value === "true");
 const formSchema = z.object({
   unreadOnly: flag.optional(),
   readOnScroll: flag.optional(),
+  keyboardShortcuts: flag.optional(),
   // One folder, shown with its feeds or without.
   folderId: z.uuid().optional(),
   collapsed: flag.optional(),
@@ -26,6 +27,8 @@ export async function action({ request }: Route.ActionArgs) {
   const preferences = {
     unreadOnly: parsed.data.unreadOnly ?? current.unreadOnly,
     readOnScroll: parsed.data.readOnScroll ?? current.readOnScroll,
+    keyboardShortcuts:
+      parsed.data.keyboardShortcuts ?? current.keyboardShortcuts,
     collapsedFolderIds: collapsedFolderIds(
       current.collapsedFolderIds,
       parsed.data,

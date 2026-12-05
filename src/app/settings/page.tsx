@@ -1,7 +1,10 @@
 import { Stack, Text, Title } from "@mantine/core";
 import { useTranslations } from "use-intl";
 import { z } from "zod";
-import { KeyboardShortcutList } from "@/app/_components/keyboard-shortcuts";
+import {
+  KeyboardShortcutList,
+  KeyboardShortcutSwitch,
+} from "@/app/_components/keyboard-shortcuts";
 import { actionFailure } from "@/app/_helpers/action-result";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { readPreferences } from "@/app/_helpers/preferences";
@@ -81,6 +84,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
         <Title order={2} size="h4">
           {translate("keyboardShortcuts.title")}
         </Title>
+        <KeyboardShortcutSwitch />
         <KeyboardShortcutList />
       </Stack>
     </PageContainer>

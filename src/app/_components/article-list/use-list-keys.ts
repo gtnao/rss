@@ -1,7 +1,10 @@
-import { useHotkeys } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { routes } from "@/app/_helpers/routes";
+import {
+  useAppHotkeys,
+  useKeyboardShortcutsEnabled,
+} from "@/app/_helpers/use-app-hotkeys";
 import { useArticleToggles } from "./use-article-toggles";
 
 type Article = {
@@ -18,12 +21,13 @@ const lastSelected = new Map<string, string>();
 
 // Works a list from the keyboard: j and k move a mark from article to
 // article, and the other keys act on the marked one. Returns the id of the
-// marked article, which the list shows. Keys typed into a field are left
-// alone.
+// marked article, which the list shows. Only for the reader who chose to use
+// the keys.
 export function useListKeys(articles: Article[]): string | null {
   const { pathname, search } = useLocation();
   const place = pathname + search;
   const navigate = useNavigate();
+  const enabled = useKeyboardShortcutsEnabled();
   const { toggleRead, toggleMark } = useArticleToggles();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // After the page is drawn: the server knows nothing of it.
@@ -59,7 +63,7 @@ export function useListKeys(articles: Article[]): string | null {
   const open = withSelected((article) =>
     navigate(routes.articles.detail(article.id)),
   );
-  useHotkeys([
+  useAppHotkeys([
     ["j", () => move(1)],
     ["k", () => move(-1)],
     ["o", open],
@@ -74,5 +78,6 @@ export function useListKeys(articles: Article[]): string | null {
       ),
     ],
   ]);
-  return selected?.id ?? null;
+  // No mark is shown to a reader who does not use the keys.
+  return enabled ? (selected?.id ?? null) : null;
 }
