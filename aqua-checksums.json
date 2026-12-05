@@ -1,0 +1,39 @@
+{
+  "checksums": [
+    {
+      "id": "github_release/github.com/evilmartians/lefthook/v2.2.2/lefthook_2.2.2_Linux_aarch64.gz",
+      "checksum": "5E11944542E9889078D2300495882AA854D63854A664D09C5637DF0BBC21C0E1",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/evilmartians/lefthook/v2.2.2/lefthook_2.2.2_Linux_x86_64.gz",
+      "checksum": "2B8D7FD52771F26D7A50260EF10CD6FE704D66F60102E566362B84DA09884AB7",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/evilmartians/lefthook/v2.2.2/lefthook_2.2.2_MacOS_arm64.gz",
+      "checksum": "AEF03FF2FAAF87594068EC3AB794DCC1ACD8D64F2AA3109785244C8359FBF15B",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/evilmartians/lefthook/v2.2.2/lefthook_2.2.2_MacOS_x86_64.gz",
+      "checksum": "016E560B0CC982F45DF14C301509E05B5C4265655EEA996495093CD0C632063A",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/evilmartians/lefthook/v2.2.2/lefthook_2.2.2_Windows_arm64.gz",
+      "checksum": "87FE02D0EAD34D28F2241ECD974D46A633838636E20148B221242C9EE41880A9",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/evilmartians/lefthook/v2.2.2/lefthook_2.2.2_Windows_x86_64.gz",
+      "checksum": "980579C96DB6DF0064F7D831DD409CB9EAC1C993A13BC936574507E9E075BE52",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "registries/github_content/github.com/aquaproj/aqua-registry/v4.583.0/registry.yaml",
+      "checksum": "4DF93DAEA98288B1C20AFA5AA9559CD09E6311C82D5FEBB6081B0D7F5F57A3EF",
+      "algorithm": "sha256"
+    }
+  ]
+}

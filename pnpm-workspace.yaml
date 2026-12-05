@@ -1,0 +1,16 @@
+engineStrict: true
+
+strictDepBuilds: true
+blockExoticSubdeps: true
+
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+
+trustPolicy: no-downgrade
+trustLockfile: false
+
+allowBuilds:
+  "esbuild@0.28.2": false
+  "workerd@1.20261123.1": false
+  "workerd@1.20261127.1": false
