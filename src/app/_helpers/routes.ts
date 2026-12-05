@@ -33,6 +33,8 @@ export const routes = {
     detail: (id: string) => `/folders/${encodeURIComponent(id)}`,
   },
   feeds: {
+    // Every feed with how it has fared of late.
+    manage: "/feeds",
     new: "/feeds/new",
     // Where every feed is asked to be fetched now.
     refresh: "/feeds/refresh",

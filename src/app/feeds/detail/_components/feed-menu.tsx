@@ -15,6 +15,7 @@ import {
   IconDots,
   IconFolder,
   IconHistory,
+  IconInfoCircle,
   IconLanguage,
   IconPencil,
   IconPlayerPause,
@@ -30,6 +31,7 @@ import { NewFolderForm } from "@/app/_components/navigation/new-folder-button";
 import { useTranslationLanguageName } from "@/app/_helpers/use-content-language";
 import { Form } from "@/components/form";
 import { feedNameLength } from "@/domain/feed";
+import { FeedInfo } from "../../_components/feed-info";
 
 type Props = {
   feed: {
@@ -42,6 +44,12 @@ type Props = {
     autoSummarize: boolean;
     id: string;
     folderId: string | null;
+    // The address it is fetched from, which is what following it again
+    // takes.
+    url: string;
+    linkPattern: string | null;
+    fetchIntervalMinutes: number | null;
+    createdAt: Date;
   };
   folders: { id: string; name: string }[];
   refreshing: boolean;
@@ -66,6 +74,7 @@ export function FeedMenu({
   const [renaming, rename] = useDisclosure();
   const [deleting, confirmDelete] = useDisclosure();
   const [moving, move] = useDisclosure();
+  const [showingInfo, info] = useDisclosure();
   return (
     <>
       <Menu position="bottom-end" width={220}>
@@ -117,6 +126,12 @@ export function FeedMenu({
             }
           >
             {translate(feed.paused ? "resume" : "pause")}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<IconInfoCircle size={16} />}
+            onClick={info.open}
+          >
+            {translate("info")}
           </Menu.Item>
           <Menu.Divider />
           <Menu.Label>{translate("automation")}</Menu.Label>
@@ -171,6 +186,13 @@ export function FeedMenu({
         title={translate("rename")}
       >
         <RenameForm feed={feed} onDone={rename.close} />
+      </Modal>
+      <Modal
+        opened={showingInfo}
+        onClose={info.close}
+        title={translate("info")}
+      >
+        <FeedInfo feed={feed} />
       </Modal>
       <Modal opened={moving} onClose={move.close} title={translate("move")}>
         <MoveForm feed={feed} folders={folders} onDone={move.close} />

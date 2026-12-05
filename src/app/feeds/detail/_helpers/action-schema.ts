@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { feedNameLength } from "@/domain/feed";
+import { feedIntervals } from "@/domain/feed-schedule";
 
 // What the feed page asks of its action.
 export const actionSchema = z.discriminatedUnion("intent", [
@@ -27,6 +28,17 @@ export const actionSchema = z.discriminatedUnion("intent", [
     intent: z.literal("automate"),
     kind: z.enum(["translate", "summarize"]),
     on: z.enum(["true", "false"]).transform((value) => value === "true"),
+  }),
+  z.object({
+    // How often the feed is fetched. Empty follows the setting for all.
+    intent: z.literal("schedule"),
+    intervalMinutes: z
+      .union([z.literal(""), z.coerce.number().int()])
+      .transform((value) => (value === "" ? null : value))
+      .refine(
+        (value) =>
+          value == null || feedIntervals.some((interval) => interval === value),
+      ),
   }),
   z.object({ intent: z.literal("delete") }),
 ]);

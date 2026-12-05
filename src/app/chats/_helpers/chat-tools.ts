@@ -8,6 +8,7 @@ import { getSiteIconSource } from "@/di/site-icon-source";
 import { getSummarizer } from "@/di/summarizer";
 import { chatLookupLength } from "@/domain/chat";
 import { feedLabel } from "@/domain/feed";
+import { feedIntervals } from "@/domain/feed-schedule";
 import { summaryLanguageOf } from "@/domain/settings";
 import type { ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
@@ -16,7 +17,7 @@ import {
   findArticle,
   searchArticles,
 } from "@/queries/article";
-import { listFeedSources } from "@/queries/feed";
+import { listFeedHealth } from "@/queries/feed";
 import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
@@ -29,6 +30,7 @@ import { moveFeed } from "@/usecases/feed/move";
 import { pauseFeed } from "@/usecases/feed/pause";
 import { registerFeed } from "@/usecases/feed/register";
 import { renameFeed } from "@/usecases/feed/rename";
+import { scheduleFeed } from "@/usecases/feed/schedule";
 import { createFolder } from "@/usecases/folder/create";
 import { deleteFolder } from "@/usecases/folder/delete";
 import { renameFolder } from "@/usecases/folder/rename";
@@ -93,11 +95,11 @@ export function chatTools(): ChatTool[] {
     chatTool({
       name: "listFeeds",
       description:
-        "List the feeds the reader follows and the folders they are kept in, with how many unread articles each feed has. Use it before recommending feeds, to leave out what is followed already, to answer what the reader follows, and before rearranging anything.",
+        "List the feeds the reader follows and the folders they are kept in, with how each has fared: unread articles, what it published in the last 30 days and how much of that the reader opened, whether fetching it fails. Use it before recommending feeds, to leave out what is followed already, to answer what the reader follows, before rearranging anything, and to advise which feeds to pause, drop or fetch less often.",
       input: z.object({}),
       async run() {
         const [feeds, folders, unread] = await Promise.all([
-          listFeedSources(db),
+          listFeedHealth(db, { now: new Date() }),
           db.folder.findMany({
             select: { id: true, name: true },
             orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -110,12 +112,20 @@ export function chatTools(): ChatTool[] {
             id: feed.id,
             title: feedLabel(feed),
             url: feed.url,
-            folderId: feed.folder?.id ?? null,
+            folderId: feed.folderId,
             folder: feed.folder?.name ?? null,
             paused: feed.pausedAt != null,
             autoTranslate: feed.autoTranslate,
             autoSummarize: feed.autoSummarize,
             unread: unread.byFeed[feed.id] ?? 0,
+            fetchFailure: feed.fetchFailure,
+            // Null follows the setting for all feeds.
+            fetchIntervalMinutes: feed.fetchIntervalMinutes,
+            // Of the last 30 days: what it published, and how much of that
+            // the reader opened.
+            publishedLast30Days: feed.recentArticles,
+            openedLast30Days: feed.openedArticles,
+            latestArticleAt: feed.latestArticleAt,
           })),
         };
       },
@@ -280,9 +290,25 @@ export function chatTools(): ChatTool[] {
         paused: z.boolean().nullable(),
         autoTranslate: z.boolean().nullable(),
         autoSummarize: z.boolean().nullable(),
+        fetchIntervalMinutes: z
+          .union([
+            z.literal(0),
+            ...feedIntervals.map((each) => z.literal(each)),
+          ])
+          .nullable()
+          .describe(
+            "How often it is fetched, in minutes. 0 follows the setting for all feeds.",
+          ),
       }),
       subject: ({ feedId }) => feedName(feedId),
-      async run({ feedId, name, paused, autoTranslate, autoSummarize }) {
+      async run({
+        feedId,
+        name,
+        paused,
+        autoTranslate,
+        autoSummarize,
+        fetchIntervalMinutes,
+      }) {
         const subject = await feedName(feedId);
         if (subject == null) {
           return { error: "No such feed." };
@@ -301,6 +327,15 @@ export function chatTools(): ChatTool[] {
         if (autoSummarize != null) {
           await automateFeed({
             input: { feedId, kind: "summarize", on: autoSummarize },
+          });
+        }
+        if (fetchIntervalMinutes != null) {
+          await scheduleFeed({
+            input: {
+              feedId,
+              intervalMinutes:
+                fetchIntervalMinutes === 0 ? null : fetchIntervalMinutes,
+            },
           });
         }
         return { subject, updated: true };

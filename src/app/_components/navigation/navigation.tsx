@@ -3,6 +3,7 @@ import {
   IconBookmark,
   IconChartBar,
   IconInbox,
+  IconListDetails,
   IconMessages,
   IconPaperclip,
   IconPlus,
@@ -110,6 +111,18 @@ export function Navigation({
           >
             {translate("navigation.feeds")}
           </Text>
+          <Tooltip label={translate("navigation.manageFeeds")}>
+            <ActionIcon
+              component={Link}
+              to={routes.feeds.manage}
+              variant="subtle"
+              color="gray"
+              size="sm"
+              aria-label={translate("navigation.manageFeeds")}
+            >
+              <IconListDetails size={15} />
+            </ActionIcon>
+          </Tooltip>
           <RefreshFeedsButton />
           <NewFolderButton />
           <Tooltip label={translate("navigation.addFeed")}>

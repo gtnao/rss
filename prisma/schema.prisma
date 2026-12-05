@@ -34,6 +34,9 @@ model Feed {
   // without being asked for each: within the day's allowance (see Setting).
   autoTranslate Boolean    @default(false) @map("auto_translate")
   autoSummarize Boolean    @default(false) @map("auto_summarize")
+  // How many minutes pass before it is fetched again on schedule. Null
+  // follows the setting for all feeds.
+  fetchIntervalMinutes Int? @map("fetch_interval_minutes")
   folderId     String?     @map("folder_id")
   folder       Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
   // Where it stands among the feeds of its folder, or of those in none:

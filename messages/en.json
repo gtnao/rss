@@ -23,7 +23,8 @@
     "clips": "Clips",
     "outOfFolder": "Out of the folder",
     "recommended": "Recommended",
-    "usage": "AI usage"
+    "usage": "AI usage",
+    "manageFeeds": "Manage feeds"
   },
   "actions": {
     "add": "Add",
@@ -166,8 +167,27 @@
           "auto": {
             "translate": "Translate into {language}",
             "summarize": "Summarize"
-          }
+          },
+          "info": "Feed details"
+        },
+        "info": {
+          "feedUrl": "Feed URL",
+          "pageUrl": "URL of the page listing its articles",
+          "linkPattern": "Links collected as articles: {pattern}",
+          "interval": "Fetched every",
+          "followedSince": "Followed since {date}"
         }
+      },
+      "manage": {
+        "title": "Manage feeds",
+        "description": "How each feed fared over the last {days, number} days. Find the ones you do not read or that went quiet, and pause them or fetch them less often",
+        "feed": "Feed",
+        "latest": "Latest article",
+        "published": "Articles",
+        "opened": "Opened",
+        "interval": "Fetched every",
+        "suggested": "Suits how often it posts: {interval}",
+        "apply": "Apply"
       }
     },
     "settings": {
@@ -568,6 +588,12 @@
         "compact": "Compact",
         "cards": "Cards"
       }
+    },
+    "feedInterval": {
+      "label": "Fetched every",
+      "default": "Same as all feeds",
+      "minutes": "Every {count, number} min",
+      "hours": "Every {count, plural, one {hour} other {# hours}}"
     }
   },
   "keyboardShortcuts": {

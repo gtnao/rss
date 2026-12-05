@@ -33,6 +33,7 @@ import { moveFeed } from "@/usecases/feed/move";
 import { pauseFeed } from "@/usecases/feed/pause";
 import { refreshFeed } from "@/usecases/feed/refresh";
 import { renameFeed } from "@/usecases/feed/rename";
+import { scheduleFeed } from "@/usecases/feed/schedule";
 import { FeedMenu } from "./_components/feed-menu";
 import { actionSchema } from "./_helpers/action-schema";
 import type { Route } from "./+types/page";
@@ -71,6 +72,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       fetchedAt: feed.fetchedAt,
       fetchFailure: feed.fetchFailure,
       siteUrl: feed.siteUrl,
+      url: feed.url,
+      linkPattern: feed.linkPattern,
+      fetchIntervalMinutes: feed.fetchIntervalMinutes,
+      createdAt: feed.createdAt,
       iconUrl: feed.iconUrl,
       articleCount: feed._count.entries,
     },
@@ -113,10 +118,14 @@ export async function action({ params, request }: Route.ActionArgs) {
               ? await automateFeed({
                   input: { feedId, kind: input.kind, on: input.on },
                 })
-              : await deleteFeed({
-                  deps: { articleContentStore: getArticleContentStore() },
-                  input: { feedId },
-                });
+              : input.intent === "schedule"
+                ? await scheduleFeed({
+                    input: { feedId, intervalMinutes: input.intervalMinutes },
+                  })
+                : await deleteFeed({
+                    deps: { articleContentStore: getArticleContentStore() },
+                    input: { feedId },
+                  });
   if (!result.ok) {
     throw data(null, { status: 404 });
   }

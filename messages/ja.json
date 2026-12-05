@@ -23,7 +23,8 @@
     "clips": "クリップ",
     "outOfFolder": "フォルダの外へ",
     "recommended": "おすすめ",
-    "usage": "AI 利用状況"
+    "usage": "AI 利用状況",
+    "manageFeeds": "フィードの管理"
   },
   "actions": {
     "add": "追加",
@@ -166,8 +167,27 @@
           "auto": {
             "translate": "{language}に翻訳",
             "summarize": "要約"
-          }
+          },
+          "info": "フィードの情報"
+        },
+        "info": {
+          "feedUrl": "フィードの URL",
+          "pageUrl": "記事一覧ページの URL",
+          "linkPattern": "記事として集めるリンク: {pattern}",
+          "interval": "更新の間隔",
+          "followedSince": "{date} から購読"
         }
+      },
+      "manage": {
+        "title": "フィードの管理",
+        "description": "直近 {days, number} 日の様子です。読んでいないフィードや止まっているフィードを見つけて、停止や間隔の調整に使えます",
+        "feed": "フィード",
+        "latest": "最新の記事",
+        "published": "記事数",
+        "opened": "開いた割合",
+        "interval": "更新の間隔",
+        "suggested": "投稿頻度からの目安: {interval}",
+        "apply": "適用"
       }
     },
     "settings": {
@@ -568,6 +588,12 @@
         "compact": "コンパクト",
         "cards": "カード"
       }
+    },
+    "feedInterval": {
+      "label": "更新の間隔",
+      "default": "全体の設定に従う",
+      "minutes": "{count, number} 分ごと",
+      "hours": "{count, number} 時間ごと"
     }
   },
   "keyboardShortcuts": {

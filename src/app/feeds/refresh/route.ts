@@ -5,7 +5,7 @@ import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
 export async function action() {
   const result = await enqueueFeeds({
     deps: { feedFetchQueue: getFeedFetchQueue() },
-    input: { notFetchedSince: null },
+    input: { defaultIntervalMinutes: null, now: new Date() },
   });
   return { ok: true as const, feedCount: result.ok ? result.feedCount : 0 };
 }
