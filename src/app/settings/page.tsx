@@ -11,11 +11,9 @@ import { useSearchParams } from "react-router";
 import { useTranslations } from "use-intl";
 import { z } from "zod";
 import { actionFailure } from "@/app/_helpers/action-result";
-import { chosenFont, fontCookie } from "@/app/_helpers/fonts/cookie";
 import { findFont, fonts } from "@/app/_helpers/fonts/definitions";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { readPreferences } from "@/app/_helpers/preferences";
-import { chosenTheme, themeCookie } from "@/app/_helpers/themes/cookie";
 import { findTheme, themes } from "@/app/_helpers/themes/definitions";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -72,30 +70,25 @@ export async function loader({ request }: Route.LoaderArgs) {
   const category = categoryOf(
     new URL(request.url).searchParams.get(categoryParam),
   );
-  const [theme, font, preferences, settings, usedToday, providers] =
-    await Promise.all([
-      chosenTheme(request),
-      chosenFont(request),
-      readPreferences(request),
-      readSettings(db),
-      readAutomationUsage(db, {
-        day: automationDay(new Date(), currentPlace().timeZone),
-      }),
-      // The providers are asked for their models only where they are
-      // shown.
-      Promise.all(
-        getAiProviders().map(async (name) => ({
-          name,
-          models:
-            category === "ai"
-              ? ((await getModelSource(name)?.list()) ?? [])
-              : [],
-        })),
-      ),
-    ]);
+  const [preferences, settings, usedToday, providers] = await Promise.all([
+    readPreferences(request),
+    readSettings(db),
+    readAutomationUsage(db, {
+      day: automationDay(new Date(), currentPlace().timeZone),
+    }),
+    // The providers are asked for their models only where they are
+    // shown.
+    Promise.all(
+      getAiProviders().map(async (name) => ({
+        name,
+        models:
+          category === "ai" ? ((await getModelSource(name)?.list()) ?? []) : [],
+      })),
+    ),
+  ]);
   return {
-    chosen: theme.name,
-    chosenFont: font.name,
+    chosen: findTheme(settings.theme).name,
+    chosenFont: findFont(settings.font).name,
     preferences,
     settings,
     usedToday,
@@ -118,22 +111,18 @@ export async function action({ request }: Route.ActionArgs) {
     return invalid();
   }
   if (parsed.data.intent === "theme") {
-    // The page is drawn again in the new theme, which the root reads from
-    // the cookie.
-    return new Response(null, {
-      status: 204,
-      headers: {
-        "Set-Cookie": await themeCookie(request, findTheme(parsed.data.theme)),
-      },
+    // The page is drawn again in the new theme, which the root reads with
+    // the settings.
+    await updateSettings({
+      input: { settings: { theme: findTheme(parsed.data.theme).name } },
     });
+    return { ok: true as const };
   }
   if (parsed.data.intent === "font") {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        "Set-Cookie": await fontCookie(request, findFont(parsed.data.font)),
-      },
+    await updateSettings({
+      input: { settings: { font: findFont(parsed.data.font).name } },
     });
+    return { ok: true as const };
   }
   if (parsed.data.intent === "followInterests") {
     // At once, not when it is next due.

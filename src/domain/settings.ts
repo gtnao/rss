@@ -120,6 +120,10 @@ export const settingsSchema = z.object({
     .nullable()
     .catch(null),
   retainUnread: z.boolean().catch(true),
+  // The colors and the font the app is shown in, by name, on every device.
+  // One the app does not have is shown as its default.
+  theme: z.string().max(40).catch("default"),
+  font: z.string().max(40).catch("system"),
   // New articles are matched with those of other feeds that tell the same
   // story.
   groupStories: z.boolean().catch(true),

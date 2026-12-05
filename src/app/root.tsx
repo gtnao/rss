@@ -22,21 +22,20 @@ import {
 import { IntlProvider, useTranslations } from "use-intl";
 import { appName, defaultPlace, messagesOf } from "@/i18n/config";
 import { currentPlace } from "@/i18n/translate";
+import { getPrisma } from "@/prisma/client";
+import { readSettings } from "@/queries/setting";
 import { PageLoadingBar } from "./_components/navigation-progress";
 import { SessionGuard } from "./_components/session-guard";
-import { chosenFont } from "./_helpers/fonts/cookie";
 import { findFont } from "./_helpers/fonts/definitions";
-import { chosenTheme } from "./_helpers/themes/cookie";
 import { findTheme } from "./_helpers/themes/definitions";
 import { mantineThemeFor } from "./_helpers/themes/mantine";
 import type { Route } from "./+types/root";
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const [theme, font] = await Promise.all([
-    chosenTheme(request),
-    chosenFont(request),
-  ]);
-  return { theme: theme.name, font: font.name, place: currentPlace() };
+export async function loader() {
+  // Read with the page, so that the server draws it in the chosen theme and
+  // font from its first byte: nothing is redrawn once it is shown.
+  const { theme, font } = await readSettings(getPrisma());
+  return { theme, font, place: currentPlace() };
 }
 
 export function Layout({ children }: { children: ReactNode }) {
