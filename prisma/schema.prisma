@@ -1,7 +1,11 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/prisma/generated"
-  runtime  = "cloudflare"
+  provider      = "prisma-client"
+  output        = "../src/prisma/generated"
+  runtime       = "cloudflare"
+  // The smaller of the two builds of what turns queries into SQL: an
+  // instance of the Worker pays for setting it up in its first request,
+  // and this one costs less than half there and no more afterwards.
+  compilerBuild = "small"
 }
 
 datasource db {
@@ -9,42 +13,42 @@ datasource db {
 }
 
 model Feed {
-  id           String      @id @default(uuid(7))
-  url          String      @unique
+  id                   String      @id @default(uuid(7))
+  url                  String      @unique
   // As the feed names itself.
-  title        String
+  title                String
   // As the reader named it, shown in place of the title.
-  name         String?
+  name                 String?
   // Set for a site without a feed, which is followed by a page that lists
   // its articles: url is then that page's, and this the shape of the
   // addresses of the links on it that are articles, as in
   // https://example.com/blog/*. Null for a feed.
-  linkPattern  String?     @map("link_pattern")
-  siteUrl      String?     @map("site_url")
-  iconUrl      String?     @map("icon_url")
+  linkPattern          String?     @map("link_pattern")
+  siteUrl              String?     @map("site_url")
+  iconUrl              String?     @map("icon_url")
   // Set while the feed is not fetched on schedule. Its articles stay.
-  pausedAt     DateTime?   @map("paused_at")
+  pausedAt             DateTime?   @map("paused_at")
   // When the feed was last read.
-  fetchedAt    DateTime?   @map("fetched_at")
+  fetchedAt            DateTime?   @map("fetched_at")
   // Why the latest attempt to read it failed (unreachable, notFeed). Null
   // when it succeeded or none was made.
-  fetchFailure String?     @map("fetch_failure")
+  fetchFailure         String?     @map("fetch_failure")
   // The folder it is kept in. A feed need not be in one, and is in one at most.
   // Whether its articles are translated, and summarized, as they arrive,
   // without being asked for each: within the day's allowance (see Setting).
-  autoTranslate Boolean    @default(false) @map("auto_translate")
-  autoSummarize Boolean    @default(false) @map("auto_summarize")
+  autoTranslate        Boolean     @default(false) @map("auto_translate")
+  autoSummarize        Boolean     @default(false) @map("auto_summarize")
   // How many minutes pass before it is fetched again on schedule. Null
   // follows the setting for all feeds.
-  fetchIntervalMinutes Int? @map("fetch_interval_minutes")
-  folderId     String?     @map("folder_id")
-  folder       Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  fetchIntervalMinutes Int?        @map("fetch_interval_minutes")
+  folderId             String?     @map("folder_id")
+  folder               Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
   // Where it stands among the feeds of its folder, or of those in none:
   // lowest first.
-  position     Int         @default(0)
-  createdAt    DateTime    @default(now()) @map("created_at")
-  updatedAt    DateTime    @updatedAt @map("updated_at")
-  entries      FeedEntry[]
+  position             Int         @default(0)
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
+  entries              FeedEntry[]
 
   @@index([folderId])
   @@map("feeds")
@@ -80,31 +84,31 @@ model FeedEntry {
 // article (read it, marked it) and what was made from it (a translation, a
 // summary) each live in their own table, so that fetching never touches them.
 model Article {
-  id          String              @id @default(uuid(7))
-  url         String              @unique
-  title       String
-  excerpt     String?
+  id             String                 @id @default(uuid(7))
+  url            String                 @unique
+  title          String
+  excerpt        String?
   // The picture its page offers for links to it.
-  imageUrl    String?             @map("image_url")
-  publishedAt DateTime?           @map("published_at")
-  createdAt   DateTime            @default(now()) @map("created_at")
-  updatedAt   DateTime            @updatedAt @map("updated_at")
-  entries     FeedEntry[]
-  read        ArticleRead?
-  views       ArticleView[]
-  favorite    ArticleFavorite?
-  readLater   ArticleReadLater?
-  translation ArticleTranslation?
-  summary     ArticleSummary?
-  chats       Chat[]
-  clip        ArticleClip?
-  embed       ArticleEmbed?
+  imageUrl       String?                @map("image_url")
+  publishedAt    DateTime?              @map("published_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  updatedAt      DateTime               @updatedAt @map("updated_at")
+  entries        FeedEntry[]
+  read           ArticleRead?
+  views          ArticleView[]
+  favorite       ArticleFavorite?
+  readLater      ArticleReadLater?
+  translation    ArticleTranslation?
+  summary        ArticleSummary?
+  chats          Chat[]
+  clip           ArticleClip?
+  embed          ArticleEmbed?
   recommendation ArticleRecommendation?
   // The story it tells, shared with the articles of other feeds found to
   // tell the same. Null for one that stands alone.
-  highlights  ArticleHighlight[]
-  storyId     String?             @map("story_id")
-  vector      ArticleVector?
+  highlights     ArticleHighlight[]
+  storyId        String?                @map("story_id")
+  vector         ArticleVector?
 
   @@index([publishedAt])
   @@index([storyId])
@@ -277,23 +281,23 @@ model ArticleRecommendation {
 // One asking of a service that is paid for by use: a model, or the
 // translator.
 model Usage {
-  id           String   @id @default(uuid(7))
+  id                String   @id @default(uuid(7))
   // chat, summary, interests, recommendation, translation.
-  purpose      String
+  purpose           String
   // openai, anthropic, google.
-  provider     String
+  provider          String
   // The model asked. Empty for the translator, which has none to name.
-  model        String
+  model             String
   // Done without being asked for, not by the reader's hand.
-  automatic    Boolean  @default(false)
-  inputTokens  Int      @default(0) @map("input_tokens")
+  automatic         Boolean  @default(false)
+  inputTokens       Int      @default(0) @map("input_tokens")
   // How much of what was read came from the provider's cache, where it
   // tells.
-  cachedInputTokens Int @default(0) @map("cached_input_tokens")
-  outputTokens Int      @default(0) @map("output_tokens")
+  cachedInputTokens Int      @default(0) @map("cached_input_tokens")
+  outputTokens      Int      @default(0) @map("output_tokens")
   // What a translation is charged by.
-  characters   Int      @default(0)
-  createdAt    DateTime @default(now()) @map("created_at")
+  characters        Int      @default(0)
+  createdAt         DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
   @@map("usages")
