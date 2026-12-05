@@ -1,8 +1,15 @@
 import { z } from "zod";
+import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getArticleSource } from "@/di/article-source";
 import { getFeedSource } from "@/di/feed-source";
+import { getSummarizer } from "@/di/summarizer";
+import { getTranslator } from "@/di/translator";
+import { locale, timeZone } from "@/i18n/config";
+import { getPrisma } from "@/prisma/client";
+import { readSettings } from "@/queries/setting";
+import { automateArticle } from "@/usecases/article/automate";
 import { fetchArticle } from "@/usecases/article/fetch";
 import { fetchFeed } from "@/usecases/feed/fetch";
 
@@ -12,7 +19,10 @@ const feedFetchJobSchema = z.object({
   feedId: z.string(),
   older: z.boolean().optional(),
 });
-const articleFetchJobSchema = z.object({ articleId: z.string() });
+const articleFetchJobSchema = z.object({
+  articleId: z.string(),
+  task: z.enum(["translate", "summarize"]).optional(),
+});
 
 // By the name of the queue in wrangler.jsonc.
 export const queueHandlers: Record<
@@ -26,12 +36,13 @@ export const queueHandlers: Record<
       message.ack();
       return;
     }
+    const settings = await readSettings(getPrisma());
     const result = await fetchFeed({
       deps: {
         feedSource: getFeedSource(),
         articleFetchQueue: getArticleFetchQueue(),
       },
-      input: job.data,
+      input: { ...job.data, itemLimit: settings.feedItemLimit },
     });
     if (result.ok) {
       message.ack();
@@ -56,10 +67,35 @@ export const queueHandlers: Record<
       message.ack();
       return;
     }
+    if (job.data.task != null) {
+      const automated = await automateArticle({
+        deps: {
+          articleContentStore: getArticleContentStore(),
+          summarizer: getSummarizer(),
+          translator: getTranslator(),
+          aiProviders: getAiProviders(),
+        },
+        input: {
+          articleId: job.data.articleId,
+          kind: job.data.task,
+          language: locale,
+          timeZone,
+          settings: await readSettings(getPrisma()),
+        },
+      });
+      // Not tried again: the attempt is counted against the day's
+      // allowance, and the reader can still ask for it by hand.
+      if (!automated.ok) {
+        console.error("Could not", job.data.task, "an article unasked");
+      }
+      message.ack();
+      return;
+    }
     const result = await fetchArticle({
       deps: {
         articleSource: getArticleSource(),
         articleContentStore: getArticleContentStore(),
+        articleFetchQueue: getArticleFetchQueue(),
       },
       input: job.data,
     });

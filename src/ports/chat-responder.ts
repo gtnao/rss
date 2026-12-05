@@ -1,4 +1,5 @@
 import type { UIMessage } from "ai";
+import type { AiModel } from "@/domain/ai-model";
 
 // Something the assistant can do to answer, besides talking: look something
 // up, or act in the app for the reader.
@@ -21,6 +22,7 @@ export interface ChatResponder {
   // stream. onFinish is called with the whole reply once it is complete,
   // whether or not anyone is still reading the stream.
   respond(args: {
+    model: AiModel;
     system: string;
     messages: UIMessage[];
     tools: ChatTool[];

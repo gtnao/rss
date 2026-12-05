@@ -1,6 +1,8 @@
 import type { UIMessage } from "ai";
 import { v7 as uuidv7 } from "uuid";
+import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
 import { chatSystemPrompt, chatTitle } from "@/domain/chat";
+import type { Settings } from "@/domain/settings";
 import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
@@ -12,17 +14,20 @@ type Args = {
     // What the assistant may look up to answer.
     chatTools: ChatTool[];
     articleContentStore: ArticleContentStore;
+    // The providers that can be asked here.
+    aiProviders: AiProvider[];
   };
   input: {
     chatId: string;
     // What the reader said, under the id the browser gave it.
     message: { id: string; text: string };
     language: string;
+    settings: Pick<Settings, "chatModel" | "chatInstructions">;
   };
 };
 
 type Result = UsecaseResult<
-  { kind: "notFound" } | { kind: "messageTaken" },
+  { kind: "notFound" } | { kind: "messageTaken" } | { kind: "unavailable" },
   { response: Response }
 >;
 
@@ -31,6 +36,12 @@ type Result = UsecaseResult<
 // Sending the same message again does not say it twice.
 export async function respondToChat({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
+  // Before anything is kept: a message nobody can answer is not said.
+  const { settings } = input;
+  const model = resolveAiModel(settings.chatModel, deps.aiProviders);
+  if (model == null) {
+    return { ok: false, failure: { kind: "unavailable" } };
+  }
   const chat = await db.chat.findUnique({
     where: { id: input.chatId },
     select: {
@@ -76,7 +87,9 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
       : deps.articleContentStore.get({ articleId: chat.article.id }),
   ]);
   const response = await deps.chatResponder.respond({
+    model,
     system: chatSystemPrompt({
+      instructions: settings.chatInstructions,
       language: input.language,
       now: new Date(),
       article:

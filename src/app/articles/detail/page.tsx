@@ -15,6 +15,7 @@ import {
   IconArrowsMaximize,
   IconExternalLink,
   IconFileOff,
+  IconRefresh,
   IconSparkles,
   IconX,
 } from "@tabler/icons-react";
@@ -49,15 +50,18 @@ import { Markdown } from "@/components/markdown";
 import { PageContainer } from "@/components/page-container";
 import { RemoteImage } from "@/components/remote-image";
 import { StickyBar } from "@/components/sticky-bar";
+import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator } from "@/di/translator";
+import { isWrittenIn } from "@/domain/language";
 import { locale } from "@/i18n/config";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle } from "@/queries/article";
 import { findChat, listChats } from "@/queries/chat";
+import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
 import { openArticle } from "@/usecases/article/open";
@@ -119,6 +123,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         : { title: article.translation.title, content: translatedContent },
     summary: article.summary?.text ?? null,
     chats: chats.map((chat) => ({ id: chat.id, title: chat.title })),
+    // An article already in the reader's language is not offered a
+    // translation.
+    ownLanguage: content != null && isWrittenIn(content, locale),
     // The conversation open beside the article: one about this article.
     openChat:
       openChat?.article?.id === article.id
@@ -193,8 +200,16 @@ export async function action({ params, request }: Route.ActionArgs) {
           input: { articleId, language: locale },
         })
       : await summarizeArticle({
-          deps: { articleContentStore, summarizer: getSummarizer() },
-          input: { articleId, language: locale },
+          deps: {
+            articleContentStore,
+            summarizer: getSummarizer(),
+            aiProviders: getAiProviders(),
+          },
+          input: {
+            articleId,
+            language: locale,
+            settings: await readSettings(getPrisma()),
+          },
         });
   if (result.ok) {
     return { ok: true as const };
@@ -343,6 +358,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
               )
             }
             translation={{
+              offered: translation != null || !loaderData.ownLanguage,
               shown: translation == null ? null : translated,
               pending: translating.state !== "idle",
               request: () =>
@@ -409,6 +425,16 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
             {translated && (
               <Text size="xs" c="dimmed" mt="xs">
                 {translate("pages.articles.detail.translated")}
+                <RedoButton
+                  label={translate("pages.articles.detail.retranslate")}
+                  pending={translating.state !== "idle"}
+                  onClick={() =>
+                    void translating.submit(
+                      { intent: "translate" },
+                      { method: "post" },
+                    )
+                  }
+                />
               </Text>
             )}
           </header>
@@ -447,6 +473,16 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
               <h2 className={classes.summaryTitle}>
                 <IconSparkles size={15} />
                 {translate("pages.articles.detail.summary")}
+                <RedoButton
+                  label={translate("pages.articles.detail.resummarize")}
+                  pending={summarizing.state !== "idle"}
+                  onClick={() =>
+                    void summarizing.submit(
+                      { intent: "summarize" },
+                      { method: "post" },
+                    )
+                  }
+                />
               </h2>
               <Markdown codeCopyLabels={codeCopyLabels}>{summary}</Markdown>
             </section>
@@ -542,6 +578,26 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
 
 // A mark on the article, shown as set from the click, before the server has
 // answered.
+// Has what was made of the article (its translation, its summary) made
+// again: with another model, or other instructions, since it was made.
+function RedoButton(props: {
+  label: string;
+  pending: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={classes.redo}
+      disabled={props.pending}
+      onClick={props.onClick}
+    >
+      {props.pending ? <Loader size={10} /> : <IconRefresh size={12} />}
+      {props.label}
+    </button>
+  );
+}
+
 function useMark(articleId: string, mark: ArticleMark, marked: boolean) {
   const fetcher = useFetcher<ActionData>();
   const pending = fetcher.formData?.get("marked");

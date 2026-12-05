@@ -1,0 +1,71 @@
+import { z } from "zod";
+import { parseAiModel } from "./ai-model";
+
+export const settingInstructionsLength = { max: 2_000 };
+export const settingModelLength = { max: 100 };
+export const dailyAutomationLimit = { max: 1_000 };
+// As many as one query to D1 can ask about.
+export const feedItemLimitRange = { min: 10, max: 100 };
+
+// A model as provider:name (see the AI models of the domain), or null to
+// leave the choice to the app.
+const model = z
+  .string()
+  .trim()
+  .max(settingModelLength.max)
+  .refine((value) => parseAiModel(value) != null)
+  .nullable()
+  .catch(null);
+const instructions = z
+  .string()
+  .trim()
+  .max(settingInstructionsLength.max)
+  .catch("");
+const dailyLimit = (fallback: number) =>
+  z.number().int().min(0).max(dailyAutomationLimit.max).catch(fallback);
+
+// What the reader can set the app to do, each with what it is until set.
+// Whoever runs a copy of the app sets these for themselves.
+export const settingsSchema = z.object({
+  // The models asked.
+  chatModel: model,
+  summaryModel: model,
+  // Added to what the assistant, and the summarizer, are told: how the
+  // reader wants to be answered.
+  chatInstructions: instructions,
+  summaryInstructions: instructions,
+  // How many articles a day are translated, and summarized, without being
+  // asked for, in the feeds set to have it done. What the reader asks for
+  // by hand is not counted and not held back.
+  dailyAutoTranslations: dailyLimit(30),
+  dailyAutoSummaries: dailyLimit(30),
+  // How many of a feed's newest entries one fetch takes.
+  feedItemLimit: z
+    .number()
+    .int()
+    .min(feedItemLimitRange.min)
+    .max(feedItemLimitRange.max)
+    .catch(50),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+export type SettingKey = keyof Settings;
+
+// What is done to an article without being asked for.
+export type AutomationKind = "translate" | "summarize";
+
+export function dailyLimitOf(settings: Settings, kind: AutomationKind): number {
+  return kind === "translate"
+    ? settings.dailyAutoTranslations
+    : settings.dailyAutoSummaries;
+}
+
+// The day an allowance is counted for, as in 2026-12-05.
+export function automationDay(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}

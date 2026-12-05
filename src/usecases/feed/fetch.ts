@@ -4,7 +4,6 @@ import {
   articleTitle,
   normalizeArticleUrl,
 } from "@/domain/article";
-import { feedItemLimit } from "@/domain/feed";
 import type { ArticleFetchQueue } from "@/ports/article-fetch-queue";
 import type { FeedSource, FetchedFeedItem } from "@/ports/feed-source";
 import { getPrisma } from "@/prisma/client";
@@ -14,7 +13,9 @@ type Args = {
   deps: { feedSource: FeedSource; articleFetchQueue: ArticleFetchQueue };
   // older: instead of the feed's newest entries, the next ones down its list
   // that it has not been taken from yet.
-  input: { feedId: string; older?: boolean };
+  // itemLimit: how many entries one fetch takes, which bounds the work it
+  // can cause: a feed is free to list any number.
+  input: { feedId: string; older?: boolean; itemLimit: number };
 };
 
 type Result = UsecaseResult<
@@ -44,10 +45,11 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
     });
     return { ok: false, failure: { kind: fetched.reason } };
   }
+  const limit = input.itemLimit;
   const listedItems = distinctItems(fetched.feed.items);
   const items = input.older
-    ? await untakenItems(feed.id, listedItems)
-    : listedItems.slice(0, feedItemLimit);
+    ? await untakenItems(feed.id, listedItems, limit)
+    : listedItems.slice(0, limit);
   const foundAt = Date.now();
 
   const known = await db.article.findMany({
@@ -119,16 +121,16 @@ const scannedItemLimit = 500;
 async function untakenItems(
   feedId: string,
   items: FetchedFeedItem[],
+  limit: number,
 ): Promise<FetchedFeedItem[]> {
   const db = getPrisma();
   const untaken: FetchedFeedItem[] = [];
   for (
     let start = 0;
-    start < Math.min(items.length, scannedItemLimit) &&
-    untaken.length < feedItemLimit;
-    start += feedItemLimit
+    start < Math.min(items.length, scannedItemLimit) && untaken.length < limit;
+    start += limit
   ) {
-    const batch = items.slice(start, start + feedItemLimit);
+    const batch = items.slice(start, start + limit);
     const taken = await db.feedEntry.findMany({
       where: {
         feedId,
@@ -139,7 +141,7 @@ async function untakenItems(
     const takenUrls = new Set(taken.map((entry) => entry.article.url));
     untaken.push(...batch.filter((item) => !takenUrls.has(item.url)));
   }
-  return untaken.slice(0, feedItemLimit);
+  return untaken.slice(0, limit);
 }
 
 function distinctItems(items: FetchedFeedItem[]): FetchedFeedItem[] {

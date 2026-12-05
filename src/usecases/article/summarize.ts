@@ -1,11 +1,22 @@
+import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
+import type { Settings } from "@/domain/settings";
 import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { Summarizer } from "@/ports/summarizer";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
-  deps: { articleContentStore: ArticleContentStore; summarizer: Summarizer };
-  input: { articleId: string; language: string };
+  deps: {
+    articleContentStore: ArticleContentStore;
+    summarizer: Summarizer;
+    // The providers that can be asked here.
+    aiProviders: AiProvider[];
+  };
+  input: {
+    articleId: string;
+    language: string;
+    settings: Pick<Settings, "summaryModel" | "summaryInstructions">;
+  };
 };
 
 type Result = UsecaseResult<
@@ -29,7 +40,14 @@ export async function summarizeArticle({ deps, input }: Args): Promise<Result> {
   if (content == null) {
     return { ok: false, failure: { kind: "noContent" } };
   }
+  const { settings } = input;
+  const model = resolveAiModel(settings.summaryModel, deps.aiProviders);
+  if (model == null) {
+    return { ok: false, failure: { kind: "unavailable" } };
+  }
   const text = await deps.summarizer.summarize({
+    model,
+    instructions: settings.summaryInstructions,
     title: article.title,
     markdown: content,
     language: input.language,

@@ -30,6 +30,10 @@ model Feed {
   // when it succeeded or none was made.
   fetchFailure String?     @map("fetch_failure")
   // The folder it is kept in. A feed need not be in one, and is in one at most.
+  // Whether its articles are translated, and summarized, as they arrive,
+  // without being asked for each: within the day's allowance (see Setting).
+  autoTranslate Boolean    @default(false) @map("auto_translate")
+  autoSummarize Boolean    @default(false) @map("auto_summarize")
   folderId     String?     @map("folder_id")
   folder       Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
   // Where it stands among the feeds of its folder, or of those in none:
@@ -220,4 +224,27 @@ model ArticleEmbed {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("article_embeds")
+}
+
+// What the reader set the app to do, one row for each thing set: the rest is
+// as the app comes (see the settings of the domain). The value is JSON.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+// How many articles were translated or summarized without being asked for
+// on a day, which is held to an allowance.
+model AutomationUsage {
+  // As in 2026-12-05, in the app's time zone.
+  day   String
+  // translate, summarize.
+  kind  String
+  count Int    @default(0)
+
+  @@id([day, kind])
+  @@map("automation_usages")
 }

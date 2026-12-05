@@ -16,10 +16,6 @@ export function normalizeFeedLinkPattern(value: string): string | null {
     : null;
 }
 
-// Bounds the work one fetch can cause: a feed is free to list any number of
-// items.
-export const feedItemLimit = 50;
-
 export function normalizeFeedUrl(value: string): string | null {
   return parseHttpUrl(value.trim())?.href ?? null;
 }

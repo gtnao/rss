@@ -27,6 +27,7 @@ import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { listArticles } from "@/queries/article";
 import { findFeed, listFolders } from "@/queries/feed";
+import { automateFeed } from "@/usecases/feed/automate";
 import { deleteFeed } from "@/usecases/feed/delete";
 import { moveFeed } from "@/usecases/feed/move";
 import { pauseFeed } from "@/usecases/feed/pause";
@@ -65,6 +66,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       name: feed.name,
       folderId: feed.folderId,
       paused: feed.pausedAt != null,
+      autoTranslate: feed.autoTranslate,
+      autoSummarize: feed.autoSummarize,
       fetchedAt: feed.fetchedAt,
       fetchFailure: feed.fetchFailure,
       siteUrl: feed.siteUrl,
@@ -106,10 +109,14 @@ export async function action({ params, request }: Route.ActionArgs) {
             ? await moveFeed({
                 input: { feedId, folderId: input.folderId || null },
               })
-            : await deleteFeed({
-                deps: { articleContentStore: getArticleContentStore() },
-                input: { feedId },
-              });
+            : input.intent === "automate"
+              ? await automateFeed({
+                  input: { feedId, kind: input.kind, on: input.on },
+                })
+              : await deleteFeed({
+                  deps: { articleContentStore: getArticleContentStore() },
+                  input: { feedId },
+                });
   if (!result.ok) {
     throw data(null, { status: 404 });
   }

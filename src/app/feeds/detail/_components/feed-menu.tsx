@@ -15,10 +15,12 @@ import {
   IconDots,
   IconFolder,
   IconHistory,
+  IconLanguage,
   IconPencil,
   IconPlayerPause,
   IconPlayerPlay,
   IconRefresh,
+  IconSparkles,
   IconTrash,
 } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
@@ -34,6 +36,9 @@ type Props = {
     title: string;
     name: string | null;
     paused: boolean;
+    // Whether its articles are translated, and summarized, as they arrive.
+    autoTranslate: boolean;
+    autoSummarize: boolean;
     id: string;
     folderId: string | null;
   };
@@ -55,6 +60,7 @@ export function FeedMenu({
 }: Props) {
   const translate = useTranslations("pages.feeds.detail.menu");
   const pausing = useFetcher();
+  const automating = useFetcher();
   const [renaming, rename] = useDisclosure();
   const [deleting, confirmDelete] = useDisclosure();
   const [moving, move] = useDisclosure();
@@ -110,6 +116,40 @@ export function FeedMenu({
           >
             {translate(feed.paused ? "resume" : "pause")}
           </Menu.Item>
+          <Menu.Divider />
+          <Menu.Label>{translate("automation")}</Menu.Label>
+          {(
+            [
+              ["translate", feed.autoTranslate, IconLanguage],
+              ["summarize", feed.autoSummarize, IconSparkles],
+            ] as const
+          ).map(([kind, set, Icon]) => {
+            // Shown as chosen from the click, before the server has
+            // answered.
+            const pending =
+              automating.formData?.get("kind") === kind
+                ? automating.formData.get("on") === "true"
+                : null;
+            const on = pending ?? set;
+            return (
+              <Menu.Item
+                key={kind}
+                leftSection={<Icon size={16} />}
+                rightSection={on ? <IconCheck size={16} /> : null}
+                closeMenuOnClick={false}
+                aria-checked={on}
+                role="menuitemcheckbox"
+                onClick={() =>
+                  void automating.submit(
+                    { intent: "automate", kind, on: String(!on) },
+                    { method: "post" },
+                  )
+                }
+              >
+                {translate(`auto.${kind}`)}
+              </Menu.Item>
+            );
+          })}
           <Menu.Divider />
           <Menu.Item
             color="red"

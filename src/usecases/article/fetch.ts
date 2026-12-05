@@ -1,5 +1,7 @@
 import { articleExcerptLength, articleTitle } from "@/domain/article";
+import type { AutomationKind } from "@/domain/settings";
 import type { ArticleContentStore } from "@/ports/article-content-store";
+import type { ArticleFetchQueue } from "@/ports/article-fetch-queue";
 import type { ArticleSource } from "@/ports/article-source";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
@@ -8,6 +10,7 @@ type Args = {
   deps: {
     articleSource: ArticleSource;
     articleContentStore: ArticleContentStore;
+    articleFetchQueue: ArticleFetchQueue;
   };
   input: { articleId: string };
 };
@@ -30,6 +33,14 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
       _count: {
         select: { entries: { where: { feed: { linkPattern: null } } } },
       },
+      // What its feeds ask to have done to it as it arrives.
+      entries: {
+        select: {
+          feed: { select: { autoTranslate: true, autoSummarize: true } },
+        },
+      },
+      translation: { select: { id: true } },
+      summary: { select: { id: true } },
     },
   });
   if (article == null) {
@@ -73,5 +84,21 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
     where: { id: article.id },
     data: { imageUrl: fetched.imageUrl, ...described },
   });
+  // Last, now that there is content to work on. Each is a job of its own,
+  // which decides for itself whether it is still wanted and allowed.
+  const feeds = article.entries.map((entry) => entry.feed);
+  const tasks: AutomationKind[] = [
+    ...(article.translation == null && feeds.some((feed) => feed.autoTranslate)
+      ? (["translate"] as const)
+      : []),
+    ...(article.summary == null && feeds.some((feed) => feed.autoSummarize)
+      ? (["summarize"] as const)
+      : []),
+  ];
+  if (tasks.length > 0) {
+    await deps.articleFetchQueue.enqueue({
+      jobs: tasks.map((task) => ({ articleId: article.id, task })),
+    });
+  }
   return { ok: true };
 }

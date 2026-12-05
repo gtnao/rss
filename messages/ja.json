@@ -99,7 +99,9 @@
         "chatPanel": {
           "full": "チャットだけを開く",
           "close": "チャットを閉じる"
-        }
+        },
+        "retranslate": "翻訳し直す",
+        "resummarize": "作り直す"
       },
       "addFeed": "フィードを追加",
       "favorite": {
@@ -146,7 +148,12 @@
           "move": "フォルダに移動",
           "noFolder": "フォルダなし",
           "newFolder": "新しいフォルダ",
-          "fetchOlder": "古い記事をさらに取得"
+          "fetchOlder": "古い記事をさらに取得",
+          "automation": "届いた記事に自動で行う",
+          "auto": {
+            "translate": "日本語に翻訳",
+            "summarize": "要約"
+          }
         }
       }
     },
@@ -160,7 +167,41 @@
       "clipping": "クリップ",
       "bookmarkletDescription": "下のボタンをブラウザのブックマークバーにドラッグしてください。読んでいるページでそれを押すと、そのページをクリップする画面が開きます",
       "bookmarkletLabel": "RSS にクリップ",
-      "shareDescription": "スマートフォンでは、ホーム画面に追加すると使えます。Android は共有メニューに RSS が出ます。iPhone は「ショートカット」アプリで、共有シートから URL を受け取り、下の URL の後ろに「URL エンコード」した入力をつなげて「URL を開く」ショートカットを作ると、共有メニューからクリップできます"
+      "shareDescription": "スマートフォンでは、ホーム画面に追加すると使えます。Android は共有メニューに RSS が出ます。iPhone は「ショートカット」アプリで、共有シートから URL を受け取り、下の URL の後ろに「URL エンコード」した入力をつなげて「URL を開く」ショートカットを作ると、共有メニューからクリップできます",
+      "categories": {
+        "appearance": "表示",
+        "reading": "読み方",
+        "feeds": "フィード",
+        "ai": "AI",
+        "clipping": "クリップ"
+      },
+      "feeds": {
+        "title": "フィードの取得",
+        "itemLimit": "1 回の取得で取り込む件数",
+        "itemLimitDescription": "フィードに並ぶ新しい順に、この件数までを取り込みます（10〜100）。それより古いものは、フィードのメニューの「古い記事をさらに取得」で取れます"
+      },
+      "ai": {
+        "title": "AI",
+        "description": "チャットと要約に使うモデルと、頼み方を決めます。翻訳は Google 翻訳を使います",
+        "noProvider": "AI のキーが設定されていません。OPENAI_API_KEY か ANTHROPIC_API_KEY をシークレットに登録すると使えます",
+        "providers": "使えるプロバイダ: {names}",
+        "modelAutomatic": "おまかせ（小型で速いモデル）",
+        "chosenBefore": "以前の選択",
+        "chatModel": "チャットのモデル",
+        "chatModelDescription": "賢いモデルほど返答は良くなり、遅く高くなります",
+        "summaryModel": "要約のモデル",
+        "summaryModelDescription": "変えたあとは、記事の要約の横の「作り直す」でやり直せます",
+        "chatInstructions": "チャットへの指示",
+        "chatInstructionsDescription": "すべての会話に添える指示です（例: 結論から先に、敬語は不要）",
+        "summaryInstructions": "要約への指示",
+        "summaryInstructionsDescription": "すべての要約に添える指示です（例: 技術的な数値を必ず残す）",
+        "automation": "自動で行う上限（1 日あたり）",
+        "automationDescription": "フィードのメニューで自動翻訳・自動要約をオンにしたフィードの記事を、届いた順にこの本数まで処理します。0 で止まります。手動で行う翻訳と要約は数えず、止めません",
+        "dailyAutoTranslations": "自動翻訳",
+        "dailyAutoSummaries": "自動要約",
+        "usedToday": "今日は {used, number} 本",
+        "saved": "保存しました"
+      }
     },
     "folders": {
       "detail": {

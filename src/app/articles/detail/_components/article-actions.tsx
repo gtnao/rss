@@ -37,6 +37,9 @@ type Props = {
   // The article is there only as a clip: taking the clip off removes it.
   onlyClip: boolean;
   translation: {
+    // Whether to offer one: not for an article in the reader's own
+    // language, unless it has one already.
+    offered: boolean;
     // Null until the article has been translated.
     shown: boolean | null;
     pending: boolean;
@@ -108,24 +111,26 @@ export function ArticleActions(props: Props) {
         </Action>
         {props.hasContent && (
           <>
-            <Action
-              label={translate(
-                translation.shown == null
-                  ? "translate"
-                  : translation.shown
-                    ? "showOriginal"
-                    : "showTranslation",
-              )}
-              active={translation.shown === true}
-              loading={translation.pending}
-              onClick={() =>
-                translation.shown == null
-                  ? translation.request()
-                  : translation.show(!translation.shown)
-              }
-            >
-              <IconLanguage size={17} />
-            </Action>
+            {translation.offered && (
+              <Action
+                label={translate(
+                  translation.shown == null
+                    ? "translate"
+                    : translation.shown
+                      ? "showOriginal"
+                      : "showTranslation",
+                )}
+                active={translation.shown === true}
+                loading={translation.pending}
+                onClick={() =>
+                  translation.shown == null
+                    ? translation.request()
+                    : translation.show(!translation.shown)
+                }
+              >
+                <IconLanguage size={17} />
+              </Action>
+            )}
             <Action
               label={translate(
                 summary.shown == null

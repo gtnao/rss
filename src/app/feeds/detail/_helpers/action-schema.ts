@@ -22,5 +22,11 @@ export const actionSchema = z.discriminatedUnion("intent", [
     // Empty takes the feed out of its folder.
     folderId: z.union([z.uuid(), z.literal("")]),
   }),
+  z.object({
+    // Whether the feed's articles have the thing done as they arrive.
+    intent: z.literal("automate"),
+    kind: z.enum(["translate", "summarize"]),
+    on: z.enum(["true", "false"]).transform((value) => value === "true"),
+  }),
   z.object({ intent: z.literal("delete") }),
 ]);

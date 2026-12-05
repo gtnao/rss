@@ -21,7 +21,10 @@ export function ThemePicker({ themes, chosen }: Props) {
         event.preventDefault();
         const button = (event.nativeEvent as SubmitEvent).submitter;
         if (button instanceof HTMLButtonElement) {
-          void fetcher.submit({ theme: button.value }, { method: "post" });
+          void fetcher.submit(
+            { intent: "theme", theme: button.value },
+            { method: "post" },
+          );
         }
       }}
     >

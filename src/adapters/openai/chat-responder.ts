@@ -1,9 +1,9 @@
 import type { UIMessage } from "ai";
+import type { AiModel } from "@/domain/ai-model";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 
 type Config = {
   apiKey: string;
-  model: string;
   // How many times the model may turn to its tools for one reply.
   maxSteps: number;
   // Keeps the work going after the response has been handed over.
@@ -18,7 +18,7 @@ type Config = {
 // The browser still reads the stream with the SDK.
 export function createOpenAIChatResponder(config: Config): ChatResponder {
   return {
-    async respond({ system, messages, tools, replyId, onFinish }) {
+    async respond({ model, system, messages, tools, replyId, onFinish }) {
       const encoder = new TextEncoder();
       let reader: ReadableStreamDefaultController<Uint8Array> | null = null;
       const parts: Part[] = [];
@@ -46,7 +46,7 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
       const work = async () => {
         write([{ type: "start", messageId: replyId }]);
         try {
-          await reply({ config, system, messages, tools, write });
+          await reply({ config, model, system, messages, tools, write });
           write([{ type: "finish" }]);
         } catch (error) {
           console.error("openai chat", error);
@@ -184,6 +184,7 @@ type FunctionCall = { callId: string; name: string; arguments: string };
 // with what they gave, until it has answered or has turned to them too often.
 async function reply(args: {
   config: Config;
+  model: AiModel;
   system: string;
   messages: UIMessage[];
   tools: ChatTool[];
@@ -220,7 +221,7 @@ async function reply(args: {
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        model: config.model,
+        model: args.model.name,
         stream: true,
         // Padding that hides the length of each piece, of no use here.
         stream_options: { include_obfuscation: false },

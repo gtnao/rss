@@ -34,6 +34,8 @@ export async function findFeed(db: Database, input: { id: string }) {
     where: { id: input.id },
     select: {
       id: true,
+      autoTranslate: true,
+      autoSummarize: true,
       title: true,
       url: true,
       name: true,

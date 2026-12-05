@@ -1,8 +1,11 @@
 import { z } from "zod";
+import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getChatResponder } from "@/di/chat-responder";
 import { chatMessageLength } from "@/domain/chat";
 import { locale } from "@/i18n/config";
+import { getPrisma } from "@/prisma/client";
+import { readSettings } from "@/queries/setting";
 import { respondToChat } from "@/usecases/chat/respond";
 import { chatTools } from "../_helpers/chat-tools";
 import type { Route } from "./+types/route";
@@ -35,17 +38,24 @@ export async function action({ params, request }: Route.ActionArgs) {
       chatResponder: getChatResponder(),
       chatTools: chatTools(),
       articleContentStore: getArticleContentStore(),
+      aiProviders: getAiProviders(),
     },
     input: {
       chatId: params.chatId,
       message: { id: parsed.data.message.id, text },
       language: locale,
+      settings: await readSettings(getPrisma()),
     },
   });
   if (result.ok) {
     return result.response;
   }
   return new Response(null, {
-    status: result.failure.kind === "notFound" ? 404 : 409,
+    status:
+      result.failure.kind === "notFound"
+        ? 404
+        : result.failure.kind === "unavailable"
+          ? 503
+          : 409,
   });
 }
