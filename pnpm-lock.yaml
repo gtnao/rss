@@ -172,6 +172,9 @@ importers:
       '@mantine/code-highlight':
         specifier: 9.8.2
         version: 9.8.2(@mantine/core@9.8.2(@mantine/hooks@9.8.2(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.2(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/colors-generator':
+        specifier: 9.8.2
+        version: 9.8.2(chroma-js@3.3.0)
       '@mantine/core':
         specifier: 9.8.2
         version: 9.8.2(@mantine/hooks@9.8.2(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -193,6 +196,9 @@ importers:
       '@tabler/icons-react':
         specifier: 3.53.0
         version: 3.53.0(react@19.3.1)
+      chroma-js:
+        specifier: 3.3.0
+        version: 3.3.0
       feedsmith:
         specifier: 3.1.0
         version: 3.1.0
@@ -251,6 +257,9 @@ importers:
       '@react-router/dev':
         specifier: 8.5.3
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.34)))(wrangler@4.169.0(@types/node@26.6.11))
+      '@types/chroma-js':
+        specifier: 3.1.3
+        version: 3.1.3
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -996,6 +1005,11 @@ packages:
       react: ^19.2.0
       react-dom: ^19.2.0
 
+  '@mantine/colors-generator@9.8.2':
+    resolution: {integrity: sha512-ALnI8nmJh6ZzwIiZETHFFe4fNtCRiOGpV/05Otn4Uve2ZnQS0X2UmR5arP9B85BokzbkjFWNUh8AhXytldIe/g==}
+    peerDependencies:
+      chroma-js: '>=2.4.2'
+
   '@mantine/core@9.8.2':
     resolution: {integrity: sha512-PEBlIr5A80Indc8mIp+JcMzmmtv2YioubzXsLossk4cDhgm3YX2DBFQi/hQknmOaU6wt9h8l4T8s4gh6WPM21Q==}
     peerDependencies:
@@ -1348,6 +1362,9 @@ packages:
   '@tabler/icons@3.53.0':
     resolution: {integrity: sha512-7V77PESErZob7+Ie4ibDs9tjRoMmZyjr3RpxRK3KLJejwggzxrkhVunbQ7xGYewjwdUyPc6dHpMvvft0prkkzQ==}
 
+  '@types/chroma-js@3.1.3':
+    resolution: {integrity: sha512-r4kI3HTbLdayBkY1f2Xv7/1TJaHTS//8f6Etv036NQMIj2jVPngUV11NczKiLFKyy01o6hGYVDypP7tJVoFPew==}
+
   '@types/d3-array@3.0.3':
     resolution: {integrity: sha512-Reoy+pKnvsksN0lQUlcH6dOGjRZ/3WRwXR//m+/8lt1BXeI4xyaUZoqULNjyXXRuh0Mj4LNpkCvhUpQlY3X5xQ==}
 
@@ -1560,6 +1577,9 @@ packages:
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
+
+  chroma-js@3.3.0:
+    resolution: {integrity: sha512-afEEP0zHO4dxwrqTllKSFWs83+u+htEsmyvSe8IPjKjrfy3qmNk+vpWAdpbA2fJa14LTgkGyemC74J6v3HSUZA==}
 
   classnames@2.5.1:
     resolution: {integrity: sha512-saHYOzhIQs6wy2sVxTM6bUDsQO4F50V9RQ22qBpEdCW+I+/Wmke2HOl6lS6dTpdxVhb88/I6+Hs+438c3lfUow==}
@@ -3550,6 +3570,10 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
+  '@mantine/colors-generator@9.8.2(chroma-js@3.3.0)':
+    dependencies:
+      chroma-js: 3.3.0
+
   '@mantine/core@9.8.2(@mantine/hooks@9.8.2(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3873,6 +3897,8 @@ snapshots:
 
   '@tabler/icons@3.53.0': {}
 
+  '@types/chroma-js@3.1.3': {}
+
   '@types/d3-array@3.0.3': {}
 
   '@types/d3-color@3.1.0': {}
@@ -4124,6 +4150,8 @@ snapshots:
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.1.1
+
+  chroma-js@3.3.0: {}
 
   classnames@2.5.1: {}
 

@@ -6,7 +6,12 @@ import {
   ThemeIcon,
   Tooltip,
 } from "@mantine/core";
-import { IconInbox, IconPlus, IconRss } from "@tabler/icons-react";
+import {
+  IconInbox,
+  IconPlus,
+  IconRss,
+  IconSettings,
+} from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslations } from "use-intl";
@@ -72,7 +77,14 @@ export function Navigation({ feeds }: Props) {
         )}
       </ScrollArea>
 
-      <Group justify="flex-end" pt="xs">
+      <Group gap="xs" pt="xs" wrap="nowrap">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Item
+            to={routes.settings}
+            icon={<IconSettings size={18} />}
+            label={translate("navigation.settings")}
+          />
+        </div>
         <ColorSchemeToggle />
       </Group>
     </div>

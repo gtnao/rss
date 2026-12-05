@@ -10,7 +10,8 @@
     "addFeed": "フィードを追加",
     "toggleColorScheme": "ライトとダークを切り替える",
     "noFeeds": "フィードはまだありません",
-    "back": "戻る"
+    "back": "戻る",
+    "settings": "設定"
   },
   "actions": {
     "add": "追加",
@@ -58,6 +59,11 @@
         "articleCount": "{count, number} 件の記事",
         "openSite": "サイトを開く"
       }
+    },
+    "settings": {
+      "title": "設定",
+      "theme": "テーマ",
+      "themeDescription": "各テーマの左がライト、右がダークです。どちらで表示するかは、サイドバーの切り替えか OS の設定に従います"
     }
   },
   "errors": {

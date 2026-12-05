@@ -14,10 +14,12 @@ export default defineConfig({
     include: [
       "@hookform/resolvers/zod",
       "@mantine/code-highlight",
+      "@mantine/colors-generator",
       "@mantine/core",
       "@mantine/hooks",
       "@mantine/nprogress",
       "@tabler/icons-react",
+      "chroma-js",
       "highlight.js/lib/common",
       "react-hook-form",
       "react-markdown",

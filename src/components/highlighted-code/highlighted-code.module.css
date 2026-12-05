@@ -1,31 +1,26 @@
 /* Mantine styles the block and leaves the colors of the code to a
-   highlight.js theme. These take the app's palette instead, so that the code
-   follows the color scheme and the theme. */
+   highlight.js theme. These take the app's theme instead, so that the code
+   follows it and the color scheme. */
 .code {
   :global(.hljs-keyword),
   :global(.hljs-built_in),
   :global(.hljs-literal),
-  :global(.hljs-selector-tag) {
-    color: light-dark(
-      var(--mantine-color-violet-8),
-      var(--mantine-color-violet-3)
-    );
+  :global(.hljs-selector-tag),
+  :global(.hljs-deletion) {
+    color: var(--app-syntax-keyword);
   }
 
   :global(.hljs-string),
   :global(.hljs-regexp),
   :global(.hljs-addition) {
-    color: light-dark(var(--mantine-color-teal-8), var(--mantine-color-teal-3));
+    color: var(--app-syntax-string);
   }
 
   :global(.hljs-number),
   :global(.hljs-symbol),
   :global(.hljs-variable),
   :global(.hljs-template-variable) {
-    color: light-dark(
-      var(--mantine-color-orange-8),
-      var(--mantine-color-orange-3)
-    );
+    color: var(--app-syntax-number);
   }
 
   :global(.hljs-attr),
@@ -35,33 +30,24 @@
   :global(.hljs-tag),
   :global(.hljs-selector-class),
   :global(.hljs-selector-id) {
-    color: light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3));
+    color: var(--app-syntax-type);
   }
 
   :global(.hljs-title),
   :global(.hljs-section),
   :global(.hljs-function) {
-    color: light-dark(
-      var(--mantine-color-grape-8),
-      var(--mantine-color-grape-3)
-    );
-  }
-
-  :global(.hljs-deletion) {
-    color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-3));
+    color: var(--app-syntax-function);
   }
 
   :global(.hljs-comment),
-  :global(.hljs-quote) {
-    color: var(--mantine-color-dimmed);
-    font-style: italic;
-  }
-
+  :global(.hljs-quote),
   :global(.hljs-meta),
   :global(.hljs-bullet) {
-    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+    color: var(--app-syntax-comment);
   }
 
+  :global(.hljs-comment),
+  :global(.hljs-quote),
   :global(.hljs-emphasis) {
     font-style: italic;
   }

@@ -1,13 +1,9 @@
-import {
-  type CSSVariablesResolver,
-  createTheme,
-  DEFAULT_THEME,
-} from "@mantine/core";
+import { createTheme, DEFAULT_THEME } from "@mantine/core";
 
-// Every color the app shows comes from here: Mantine's palette, and the
-// --app-* variables below for what Mantine has no name for. Components refer
-// to variables only, so another theme is another set of values in this file.
-export const theme = createTheme({
+// What every color theme shares. The colors themselves come from the chosen
+// theme (see _helpers/themes): Mantine's palette, and the --app-* variables
+// for what Mantine has no name for. Components refer to variables only.
+export const baseTheme = createTheme({
   primaryColor: "indigo",
   primaryShade: { light: 6, dark: 4 },
   autoContrast: true,
@@ -32,7 +28,9 @@ export const theme = createTheme({
   },
 });
 
-export const cssVariablesResolver: CSSVariablesResolver = () => ({
+// Named after what they are for, in terms of Mantine's scales, which each
+// color theme fills with its own colors.
+export const baseVariables = {
   variables: {
     // How wide a line of an article runs.
     "--app-width-reading": "44rem",
@@ -56,4 +54,4 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--app-color-placeholder": "var(--mantine-color-dark-6)",
     "--app-color-accent-text": "var(--mantine-color-indigo-3)",
   },
-});
+};

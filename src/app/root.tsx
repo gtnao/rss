@@ -15,14 +15,24 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 import { IntlProvider, useTranslations } from "use-intl";
 import { locale, messages, timeZone } from "@/i18n/config";
 import { PageLoadingBar } from "./_components/navigation-progress";
+import { chosenTheme } from "./_helpers/themes/cookie";
+import { findTheme } from "./_helpers/themes/definitions";
+import { mantineThemeFor } from "./_helpers/themes/mantine";
 import type { Route } from "./+types/root";
-import { cssVariablesResolver, theme } from "./theme";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  return { theme: (await chosenTheme(request)).name };
+}
 
 export function Layout({ children }: { children: ReactNode }) {
+  // Absent when the root's own loader failed: the default theme then.
+  const chosen = useRouteLoaderData<typeof loader>("root")?.theme;
+  const { theme, cssVariablesResolver } = mantineThemeFor(findTheme(chosen));
   return (
     <html lang={locale} {...mantineHtmlProps}>
       <head>

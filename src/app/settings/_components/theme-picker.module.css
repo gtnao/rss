@@ -1,0 +1,74 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--mantine-spacing-md);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 120ms ease;
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--mantine-shadow-md);
+    }
+  }
+
+  &:focus-visible,
+  &[aria-pressed="true"] {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+  }
+}
+
+.preview {
+  display: flex;
+  height: 5.5rem;
+}
+
+.half {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+  justify-content: center;
+  padding: var(--mantine-spacing-sm);
+}
+
+.bar {
+  height: 0.35rem;
+  border-radius: 1rem;
+}
+
+.dots {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  padding: 0 var(--mantine-spacing-sm);
+  border-top: 1px solid var(--app-color-border);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 650;
+}
