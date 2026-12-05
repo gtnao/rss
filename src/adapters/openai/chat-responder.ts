@@ -1,7 +1,5 @@
-import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, stepCountIs, streamText, tool } from "ai";
-import { z } from "zod";
-import type { ChatResponder } from "@/ports/chat-responder";
+import type { UIMessage } from "ai";
+import type { ChatResponder, ChatTools } from "@/ports/chat-responder";
 
 type Config = {
   apiKey: string;
@@ -12,52 +10,438 @@ type Config = {
   keepAlive: (work: Promise<unknown>) => void;
 };
 
+// Talks to OpenAI's Responses API itself and writes the AI SDK's UI message
+// stream by hand, where the SDK's own server side would do both. The SDK
+// checks and reshapes every piece of a streamed reply through several stages,
+// which cost one reply over a second of CPU time on Workers: more than a
+// Worker on the free plan may spend. Here a piece is read once and passed on.
+// The browser still reads the stream with the SDK.
 export function createOpenAIChatResponder(config: Config): ChatResponder {
-  const openai = createOpenAI({ apiKey: config.apiKey });
   return {
     async respond({ system, messages, tools, replyId, onFinish }) {
-      const result = streamText({
-        model: openai(config.model),
-        system,
-        messages: await convertToModelMessages(messages),
-        tools: {
-          // Run by OpenAI, not here: the model searches the web and reads
-          // pages itself, and names the pages it drew on.
-          web_search: openai.tools.webSearch(),
-          searchArticles: tool({
-            description:
-              "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles.",
-            inputSchema: z.object({
-              query: z
-                .string()
-                .describe("Words separated by spaces. May be empty."),
-            }),
-            execute: ({ query }) => tools.searchArticles({ query }),
-          }),
-          getArticle: tool({
-            description: "Read one of the reader's articles in full.",
-            inputSchema: z.object({
-              articleId: z.string().describe("The article's id."),
-            }),
-            execute: async ({ articleId }) =>
-              (await tools.getArticle({ articleId })) ?? {
-                error: "No such article.",
-              },
-          }),
+      const encoder = new TextEncoder();
+      let reader: ReadableStreamDefaultController<Uint8Array> | null = null;
+      const parts: Part[] = [];
+      // Writes to the reader, if still there, and keeps what makes up the
+      // reply either way.
+      const write = (chunks: Chunk[]) => {
+        if (chunks.length === 0) {
+          return;
+        }
+        for (const chunk of chunks) {
+          keep(parts, chunk);
+        }
+        try {
+          reader?.enqueue(
+            encoder.encode(
+              chunks
+                .map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`)
+                .join(""),
+            ),
+          );
+        } catch {
+          reader = null;
+        }
+      };
+      const work = async () => {
+        write([{ type: "start", messageId: replyId }]);
+        try {
+          await reply({ config, system, messages, tools, write });
+          write([{ type: "finish" }]);
+        } catch (error) {
+          console.error("openai chat", error);
+          write([{ type: "error", errorText: "The reply could not be made." }]);
+        }
+        try {
+          reader?.enqueue(encoder.encode("data: [DONE]\n\n"));
+          reader?.close();
+        } catch {
+          // The reader has left.
+        }
+        // What was said before a failure is still kept.
+        if (parts.some((part) => part.type === "text")) {
+          await onFinish({
+            id: replyId,
+            role: "assistant",
+            parts: parts as UIMessage["parts"],
+          });
+        }
+      };
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          reader = controller;
+          // The reply is finished and kept even if the reader leaves.
+          config.keepAlive(work());
         },
-        stopWhen: stepCountIs(config.maxSteps),
-        providerOptions: { openai: { reasoningEffort: "low" } },
-        onError: ({ error }) => console.error("openai chat", error),
+        cancel() {
+          reader = null;
+        },
       });
-      // The reply is finished and kept even if the reader leaves.
-      config.keepAlive(Promise.resolve(result.consumeStream()));
-      return result.toUIMessageStreamResponse({
-        originalMessages: messages,
-        // The pages a web search drew on.
-        sendSources: true,
-        generateMessageId: () => replyId,
-        onFinish: ({ responseMessage }) => onFinish(responseMessage),
-      });
+      return new Response(body, { headers: streamHeaders });
     },
   };
 }
+
+// As the AI SDK's own responses carry them: what tells its reader in the
+// browser how to read the stream.
+const streamHeaders = {
+  "content-type": "text/event-stream",
+  "cache-control": "no-cache",
+  "x-vercel-ai-ui-message-stream": "v1",
+  "x-accel-buffering": "no",
+};
+
+// A piece of the AI SDK's UI message stream.
+type Chunk =
+  | { type: "start"; messageId: string }
+  | { type: "start-step" | "finish-step" | "finish" }
+  | { type: "text-start" | "text-end"; id: string }
+  | { type: "text-delta"; id: string; delta: string }
+  | {
+      type: "tool-input-start";
+      toolCallId: string;
+      toolName: string;
+      providerExecuted?: boolean;
+    }
+  | {
+      type: "tool-input-available";
+      toolCallId: string;
+      toolName: string;
+      input: unknown;
+      providerExecuted?: boolean;
+    }
+  | {
+      type: "tool-output-available";
+      toolCallId: string;
+      output: unknown;
+      providerExecuted?: boolean;
+    }
+  | { type: "source-url"; sourceId: string; url: string; title?: string }
+  | { type: "error"; errorText: string };
+
+// A part of the reply as it is kept and shown: what the SDK's reader in the
+// browser makes of the same chunks.
+type Part =
+  | { type: "step-start" }
+  | { type: "text"; text: string; state: "done" }
+  | {
+      type: `tool-${string}`;
+      toolCallId: string;
+      state: "input-available" | "output-available";
+      input: unknown;
+      output?: unknown;
+      providerExecuted?: boolean;
+    }
+  | { type: "source-url"; sourceId: string; url: string; title?: string };
+
+function keep(parts: Part[], chunk: Chunk): void {
+  switch (chunk.type) {
+    case "start-step":
+      parts.push({ type: "step-start" });
+      return;
+    case "text-start":
+      parts.push({ type: "text", text: "", state: "done" });
+      return;
+    case "text-delta": {
+      const last = parts.at(-1);
+      if (last?.type === "text") {
+        last.text += chunk.delta;
+      }
+      return;
+    }
+    case "tool-input-available":
+      parts.push({
+        type: `tool-${chunk.toolName}`,
+        toolCallId: chunk.toolCallId,
+        state: "input-available",
+        input: chunk.input,
+        ...(chunk.providerExecuted ? { providerExecuted: true } : {}),
+      });
+      return;
+    case "tool-output-available": {
+      const call = parts.find(
+        (part) => "toolCallId" in part && part.toolCallId === chunk.toolCallId,
+      );
+      if (call != null && "toolCallId" in call) {
+        call.state = "output-available";
+        call.output = chunk.output;
+      }
+      return;
+    }
+    case "source-url":
+      parts.push(chunk);
+      return;
+    default:
+      return;
+  }
+}
+
+const tools = [
+  // Run by OpenAI, not here: the model searches the web and reads pages
+  // itself, and names the pages it drew on.
+  { type: "web_search" },
+  {
+    type: "function",
+    name: "searchArticles",
+    description:
+      "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Words separated by spaces. May be empty.",
+        },
+      },
+      required: ["query"],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
+    type: "function",
+    name: "getArticle",
+    description: "Read one of the reader's articles in full.",
+    parameters: {
+      type: "object",
+      properties: {
+        articleId: { type: "string", description: "The article's id." },
+      },
+      required: ["articleId"],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+];
+
+type FunctionCall = { callId: string; name: string; arguments: string };
+
+// Asks for the reply, running the tools the model turns to and asking again
+// with what they gave, until it has answered or has turned to them too often.
+async function reply(args: {
+  config: Config;
+  system: string;
+  messages: UIMessage[];
+  tools: ChatTools;
+  write: (chunks: Chunk[]) => void;
+}): Promise<void> {
+  const { config, write } = args;
+  let input: unknown[] = args.messages.flatMap((message) => {
+    const text = message.parts
+      .flatMap((part) => (part.type === "text" ? [part.text] : []))
+      .join("\n\n");
+    return text === "" || message.role === "system"
+      ? []
+      : [{ role: message.role, content: text }];
+  });
+  // What OpenAI keeps of the steps so far, which the next one continues.
+  let previous: string | null = null;
+  for (let step = 0; step < config.maxSteps; step++) {
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${config.apiKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: config.model,
+        stream: true,
+        // Padding that hides the length of each piece, of no use here.
+        stream_options: { include_obfuscation: false },
+        reasoning: { effort: "low" },
+        instructions: args.system,
+        tools,
+        input,
+        ...(previous == null ? {} : { previous_response_id: previous }),
+      }),
+    });
+    if (!response.ok || response.body == null) {
+      throw new Error(
+        `OpenAI answered ${response.status}: ${(await response.text()).slice(0, 500)}`,
+      );
+    }
+    write([{ type: "start-step" }]);
+    const calls: FunctionCall[] = [];
+    const sources = new Set<string>();
+    for await (const events of serverEvents(response.body)) {
+      const chunks: Chunk[] = [];
+      for (const event of events) {
+        const id = stepEvent(event, chunks, calls, sources);
+        previous = id ?? previous;
+      }
+      write(chunks);
+    }
+    write([{ type: "finish-step" }]);
+    if (calls.length === 0) {
+      return;
+    }
+    input = [];
+    for (const call of calls) {
+      const output = await run(args.tools, call);
+      write([
+        { type: "tool-output-available", toolCallId: call.callId, output },
+      ]);
+      input.push({
+        type: "function_call_output",
+        call_id: call.callId,
+        output: JSON.stringify(output),
+      });
+    }
+  }
+}
+
+async function run(tools: ChatTools, call: FunctionCall): Promise<unknown> {
+  let given: { query?: unknown; articleId?: unknown };
+  try {
+    given = JSON.parse(call.arguments);
+  } catch {
+    given = {};
+  }
+  if (call.name === "searchArticles") {
+    return tools.searchArticles({
+      query: typeof given.query === "string" ? given.query : "",
+    });
+  }
+  if (call.name === "getArticle" && typeof given.articleId === "string") {
+    return (
+      (await tools.getArticle({ articleId: given.articleId })) ?? {
+        error: "No such article.",
+      }
+    );
+  }
+  return { error: "No such tool." };
+}
+
+type ServerEvent = { type: string; data: string };
+
+// The events of a response that streams them, in the groups they arrive in:
+// what one read of the network gave is passed on at once.
+async function* serverEvents(
+  body: ReadableStream<Uint8Array>,
+): AsyncGenerator<ServerEvent[]> {
+  const decoder = new TextDecoder();
+  let pending = "";
+  const reader = body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return;
+    }
+    pending += decoder.decode(value, { stream: true });
+    const blocks = pending.split("\n\n");
+    pending = blocks.pop() ?? "";
+    const events = blocks.flatMap((block): ServerEvent[] => {
+      const type = /^event: (.+)$/m.exec(block)?.[1];
+      const data = /^data: (.+)$/m.exec(block)?.[1];
+      return type == null || data == null ? [] : [{ type, data }];
+    });
+    if (events.length > 0) {
+      yield events;
+    }
+  }
+}
+
+// What one event of a step means for the reply: the chunks to pass on and the
+// calls of this app's tools to run. Returns the response's id when the event
+// tells it. Only the events that matter are parsed.
+function stepEvent(
+  event: ServerEvent,
+  chunks: Chunk[],
+  calls: FunctionCall[],
+  sources: Set<string>,
+): string | null {
+  switch (event.type) {
+    case "response.created":
+      return (JSON.parse(event.data) as { response: { id: string } }).response
+        .id;
+    case "response.output_text.delta": {
+      const { item_id, delta } = JSON.parse(event.data) as {
+        item_id: string;
+        delta: string;
+      };
+      chunks.push({ type: "text-delta", id: item_id, delta });
+      return null;
+    }
+    case "response.output_text.annotation.added": {
+      const { annotation } = JSON.parse(event.data) as {
+        annotation: { type: string; url?: string; title?: string };
+      };
+      if (
+        annotation.type === "url_citation" &&
+        annotation.url != null &&
+        !sources.has(annotation.url)
+      ) {
+        sources.add(annotation.url);
+        chunks.push({
+          type: "source-url",
+          sourceId: `source-${sources.size}`,
+          url: annotation.url,
+          ...(annotation.title == null ? {} : { title: annotation.title }),
+        });
+      }
+      return null;
+    }
+    case "response.output_item.added":
+    case "response.output_item.done": {
+      const { item } = JSON.parse(event.data) as { item: OutputItem };
+      const added = event.type === "response.output_item.added";
+      if (item.type === "message") {
+        chunks.push({ type: added ? "text-start" : "text-end", id: item.id });
+      } else if (item.type === "web_search_call") {
+        const call = { toolCallId: item.id, providerExecuted: true };
+        if (added) {
+          chunks.push({
+            type: "tool-input-start",
+            toolName: "web_search",
+            ...call,
+          });
+        } else {
+          chunks.push(
+            {
+              type: "tool-input-available",
+              toolName: "web_search",
+              input: {},
+              ...call,
+            },
+            {
+              type: "tool-output-available",
+              output: { action: item.action },
+              ...call,
+            },
+          );
+        }
+      } else if (item.type === "function_call") {
+        const call = { toolCallId: item.call_id, toolName: item.name };
+        if (added) {
+          chunks.push({ type: "tool-input-start", ...call });
+        } else {
+          let input: unknown = {};
+          try {
+            input = JSON.parse(item.arguments);
+          } catch {
+            // Run with nothing given.
+          }
+          chunks.push({ type: "tool-input-available", input, ...call });
+          calls.push({
+            callId: item.call_id,
+            name: item.name,
+            arguments: item.arguments,
+          });
+        }
+      }
+      return null;
+    }
+    case "response.failed":
+    case "response.incomplete":
+    case "error":
+      throw new Error(`OpenAI: ${event.data.slice(0, 500)}`);
+    default:
+      return null;
+  }
+}
+
+type OutputItem =
+  | { type: "message"; id: string }
+  | { type: "web_search_call"; id: string; action?: unknown }
+  | { type: "function_call"; call_id: string; name: string; arguments: string }
+  | { type: "reasoning" };
