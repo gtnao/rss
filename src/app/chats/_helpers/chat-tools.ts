@@ -147,6 +147,8 @@ export function chatTools(): ChatTool[] {
         mark: z.enum(["favorite", "readLater", "read"]),
         on: z.boolean().describe("True to put it on, false to take it off."),
       }),
+      subject: async ({ articleId }) =>
+        (await findArticle(db, { id: articleId }))?.title ?? null,
       async run({ articleId, mark, on }) {
         const article = await findArticle(db, { id: articleId });
         if (article == null) {
@@ -172,6 +174,7 @@ function chatTool<Schema extends z.ZodType>(tool: {
   description: string;
   input: Schema;
   run(input: z.infer<Schema>): Promise<unknown>;
+  subject?(input: z.infer<Schema>): Promise<string | null>;
 }): ChatTool {
   const { $schema: _, ...parameters } = z.toJSONSchema(tool.input) as Record<
     string,
@@ -186,6 +189,12 @@ function chatTool<Schema extends z.ZodType>(tool: {
       return parsed.success
         ? tool.run(parsed.data)
         : { error: `Invalid input: ${parsed.error.message.slice(0, 300)}` };
+    },
+    async subject(input) {
+      const parsed = tool.input.safeParse(input);
+      return parsed.success
+        ? ((await tool.subject?.(parsed.data)) ?? null)
+        : null;
     },
   };
 }

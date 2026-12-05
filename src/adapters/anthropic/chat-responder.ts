@@ -76,6 +76,7 @@ export function createAnthropicChatResponder(config: Config): ChatResponder {
       system,
       messages,
       tools,
+      webSearch,
       replyId,
       onFinish,
       onUsage,
@@ -116,6 +117,7 @@ export function createAnthropicChatResponder(config: Config): ChatResponder {
             system,
             messages,
             tools,
+            webSearch,
             write,
             usage,
           });
@@ -211,6 +213,7 @@ async function reply(args: {
   system: string;
   messages: UIMessage[];
   tools: ChatTool[];
+  webSearch: boolean;
   write: (chunks: Chunk[]) => void;
   usage: TokenUsage;
 }): Promise<void> {
@@ -218,11 +221,15 @@ async function reply(args: {
   const tools: Anthropic.Beta.BetaToolUnion[] = [
     // Run by Anthropic, not here: the model searches the web itself, and
     // names the pages it drew on.
-    {
-      type: "web_search_20260318",
-      name: "web_search",
-      max_uses: maxWebSearches,
-    },
+    ...(args.webSearch
+      ? [
+          {
+            type: "web_search_20260318" as const,
+            name: "web_search" as const,
+            max_uses: maxWebSearches,
+          },
+        ]
+      : []),
     ...args.tools.map(
       (tool): Anthropic.Beta.BetaTool => ({
         name: tool.name,

@@ -2,6 +2,15 @@ import type { UIMessage } from "ai";
 import { v7 as uuidv7 } from "uuid";
 import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
 import { chatSystemPrompt, chatTitle } from "@/domain/chat";
+import {
+  chatToolPermission,
+  pendingApproval,
+  sameToolInput,
+  type ToolApproval,
+  toolApprovalOf,
+  toolDecisionNote,
+  toolDecisionPart,
+} from "@/domain/chat-tool";
 import type { Settings } from "@/domain/settings";
 import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
@@ -20,15 +29,23 @@ type Args = {
   };
   input: {
     chatId: string;
-    // What the reader said, under the id the browser gave it.
-    message: { id: string; text: string };
+    // What the reader said, under the id the browser gave it: words, or
+    // whether a use of a tool that waited on them may go ahead.
+    message: { id: string } & (
+      | { text: string }
+      | { decision: { messageId: string; toolCallId: string; allow: boolean } }
+    );
     language: string;
-    settings: Pick<Settings, "chatModel" | "chatInstructions">;
+    settings: Pick<Settings, "chatModel" | "chatInstructions" | "chatTools">;
   };
 };
 
 type Result = UsecaseResult<
-  { kind: "notFound" } | { kind: "messageTaken" } | { kind: "unavailable" },
+  | { kind: "notFound" }
+  | { kind: "messageTaken" }
+  | { kind: "unavailable" }
+  // Nothing waits on the answer given.
+  | { kind: "notPending" },
   { response: Response }
 >;
 
@@ -61,20 +78,63 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
   if (said != null && said.chatId !== chat.id) {
     return { ok: false, failure: { kind: "messageTaken" } };
   }
+  // The use of a tool the reader has just allowed, which runs when the
+  // model calls for it again.
+  let granted: { toolName: string; input: unknown } | null = null;
+  let text = "text" in input.message ? input.message.text : "";
+  let parts: unknown[] = [{ type: "text", text }];
+  if ("decision" in input.message && said == null) {
+    const { decision } = input.message;
+    const waiting = await db.chatMessage.findUnique({
+      where: { id: decision.messageId },
+      select: { chatId: true, parts: true },
+    });
+    const kept =
+      waiting?.chatId === chat.id
+        ? (JSON.parse(waiting.parts) as ToolPart[])
+        : [];
+    const part = kept.find(
+      (each) =>
+        each.toolCallId === decision.toolCallId &&
+        each.type.startsWith("tool-") &&
+        toolApprovalOf(each.output) === "pending",
+    );
+    if (part == null) {
+      return { ok: false, failure: { kind: "notPending" } };
+    }
+    const toolName = part.type.slice("tool-".length);
+    // A tool turned off since is not run, whatever is answered.
+    const allow =
+      decision.allow &&
+      chatToolPermission(settings.chatTools, toolName) !== "off";
+    part.output = {
+      approval: allow ? "allowed" : "denied",
+    } satisfies ToolApproval;
+    await db.chatMessage.update({
+      where: { id: decision.messageId },
+      data: { parts: JSON.stringify(kept) },
+    });
+    granted = allow ? { toolName, input: part.input } : null;
+    text = toolDecisionNote({ toolName, input: part.input, allow });
+    parts = [
+      { type: toolDecisionPart, data: { toolName, allow } },
+      { type: "text", text },
+    ];
+  }
   if (said == null) {
     await db.chatMessage.create({
       data: {
         id: input.message.id,
         chatId: chat.id,
         role: "user",
-        parts: JSON.stringify([{ type: "text", text: input.message.text }]),
+        parts: JSON.stringify(parts),
       },
     });
   }
   // Also marks the conversation as the latest spoken in.
   await db.chat.update({
     where: { id: chat.id },
-    data: { title: chat.title ?? chatTitle(input.message.text) },
+    data: { title: chat.title ?? chatTitle(text) },
   });
 
   const [history, content] = await Promise.all([
@@ -104,7 +164,8 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
             },
     }),
     messages: history.map(storedMessage),
-    tools: deps.chatTools,
+    tools: permittedTools(deps.chatTools, settings.chatTools, granted),
+    webSearch: settings.chatTools.webSearch === "allow",
     replyId: uuidv7(),
     async onUsage(tokens) {
       await recordUsage({
@@ -125,6 +186,52 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
     },
   });
   return { ok: true, response };
+}
+
+type ToolPart = {
+  type: string;
+  toolCallId?: string;
+  input?: unknown;
+  output?: unknown;
+};
+
+// The tools as the reader set them: without those turned off, and with those
+// that wait on the reader answering that they wait, except for the one use
+// just allowed.
+function permittedTools(
+  tools: ChatTool[],
+  permissions: Settings["chatTools"],
+  granted: { toolName: string; input: unknown } | null,
+): ChatTool[] {
+  let grant = granted;
+  return tools.flatMap((tool) => {
+    const permission = chatToolPermission(permissions, tool.name);
+    if (permission === "off") {
+      return [];
+    }
+    if (permission === "allow") {
+      return [tool];
+    }
+    return [
+      {
+        ...tool,
+        async run(input) {
+          if (
+            grant?.toolName === tool.name &&
+            sameToolInput(grant.input, input)
+          ) {
+            // Allowed once.
+            grant = null;
+            return tool.run(input);
+          }
+          return {
+            ...pendingApproval,
+            subject: (await tool.subject?.(input)) ?? null,
+          };
+        },
+      },
+    ];
+  });
 }
 
 // The parts of a reply as they are kept: without the text of the articles

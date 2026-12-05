@@ -1,4 +1,4 @@
-import { Loader } from "@mantine/core";
+import { Button, Loader } from "@mantine/core";
 import {
   IconBookmark,
   IconFileText,
@@ -11,15 +11,24 @@ import {
 import type { UIMessage } from "ai";
 import { useTranslations } from "use-intl";
 import { Markdown } from "@/components/markdown";
+import { toolApprovalOf, toolDecisionPart } from "@/domain/chat-tool";
 import classes from "./chat-messages.module.css";
 
 type Props = {
   messages: UIMessage[];
   // Whether a reply is being asked for or is arriving.
   busy: boolean;
+  onDecide(decision: ToolDecision): void;
 };
 
-export function ChatMessages({ messages, busy }: Props) {
+// The reader's answer to a use of a tool that waited on them.
+export type ToolDecision = {
+  messageId: string;
+  toolCallId: string;
+  allow: boolean;
+};
+
+export function ChatMessages({ messages, busy, onDecide }: Props) {
   const waiting = busy && !showsProgress(messages.at(-1));
   const translate = useTranslations();
   const codeCopyLabels = {
@@ -30,10 +39,15 @@ export function ChatMessages({ messages, busy }: Props) {
     <div className={classes.messages}>
       {messages.map((message) =>
         message.role === "user" ? (
-          <div key={message.id} className={classes.said}>
-            {message.parts.map((part) =>
-              part.type === "text" ? part.text : "",
-            )}
+          <div
+            key={message.id}
+            className={classes.said}
+            data-decision={decisionOf(message) != null || undefined}
+          >
+            {saidText(message, {
+              allowed: translate("pages.chats.detail.approval.allowed"),
+              refused: translate("pages.chats.detail.approval.refused"),
+            })}
           </div>
         ) : (
           <div key={message.id} className={classes.reply}>
@@ -52,14 +66,66 @@ export function ChatMessages({ messages, busy }: Props) {
                 return null;
               }
               const LookupIcon = lookupIcons[lookup.tool];
+              const label = translate(
+                `pages.chats.detail.lookups.${lookup.tool}.${lookup.detail === "" ? "plain" : "detailed"}`,
+                { detail: lookup.detail },
+              );
+              if (lookup.approval === "allowed") {
+                // Run when called for again, and shown there.
+                return null;
+              }
+              if (lookup.approval === "pending") {
+                const answer = (allow: boolean) =>
+                  onDecide({
+                    messageId: message.id,
+                    toolCallId: lookup.toolCallId,
+                    allow,
+                  });
+                return (
+                  <div key={key} className={classes.approval}>
+                    <div className={classes.approvalWhat}>
+                      <LookupIcon size={15} />
+                      <span>
+                        {translate("pages.chats.detail.approval.ask", {
+                          action:
+                            lookup.marking == null
+                              ? label
+                              : translate(
+                                  `pages.chats.detail.approval.marks.${lookup.marking.mark}.${lookup.marking.on ? "on" : "off"}`,
+                                  { title: lookup.marking.title },
+                                ),
+                        })}
+                      </span>
+                    </div>
+                    <div className={classes.approvalActions}>
+                      <Button
+                        size="compact-sm"
+                        disabled={busy}
+                        onClick={() => answer(true)}
+                      >
+                        {translate("pages.chats.detail.approval.allow")}
+                      </Button>
+                      <Button
+                        size="compact-sm"
+                        variant="default"
+                        disabled={busy}
+                        onClick={() => answer(false)}
+                      >
+                        {translate("pages.chats.detail.approval.deny")}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              }
               return (
                 <div key={key} className={classes.lookup}>
                   <LookupIcon size={13} />
                   <span>
-                    {translate(
-                      `pages.chats.detail.lookups.${lookup.tool}.${lookup.detail === "" ? "plain" : "detailed"}`,
-                      { detail: lookup.detail },
-                    )}
+                    {lookup.approval === "denied"
+                      ? translate("pages.chats.detail.approval.denied", {
+                          action: label,
+                        })
+                      : label}
                   </span>
                   {!lookup.done && <Loader size={11} />}
                 </div>
@@ -86,7 +152,38 @@ type Lookup = {
   // or acted on. Empty when there is nothing to name.
   detail: string;
   done: boolean;
+  toolCallId: string;
+  // Where its use waits, or waited, on the reader.
+  approval: ReturnType<typeof toolApprovalOf>;
+  // The mark it was asked to change, on which article.
+  marking: {
+    mark: "favorite" | "readLater" | "read";
+    on: boolean;
+    title: string;
+  } | null;
 };
+
+// Whether the reader allowed a tool, when that is what the message says.
+function decisionOf(message: UIMessage): boolean | null {
+  const part = message.parts.find((each) => each.type === toolDecisionPart);
+  const data = (part as { data?: { allow?: unknown } } | undefined)?.data;
+  return part == null ? null : data?.allow === true;
+}
+
+// What the reader said, or how they answered about a tool.
+function saidText(
+  message: UIMessage,
+  answers: { allowed: string; refused: string },
+): string {
+  const allowed = decisionOf(message);
+  return allowed == null
+    ? message.parts
+        .map((part) => (part.type === "text" ? part.text : ""))
+        .join("")
+    : allowed
+      ? answers.allowed
+      : answers.refused;
+}
 
 const lookupIcons = {
   searchArticles: IconSearch,
@@ -117,6 +214,36 @@ function showsProgress(last: UIMessage | undefined): boolean {
 // What the assistant looked up or did, from the part of its message that
 // records the use of a tool.
 function lookupOf(part: UIMessage["parts"][number]): Lookup | null {
+  const found = toolUseOf(part);
+  if (found == null) {
+    return null;
+  }
+  const { toolCallId, input, output } = part as {
+    toolCallId?: string;
+    input?: { mark?: unknown; on?: unknown };
+    output?: { subject?: unknown };
+  };
+  const mark = (["favorite", "readLater", "read"] as const).find(
+    (each) => each === input?.mark,
+  );
+  return {
+    ...found,
+    toolCallId: toolCallId ?? "",
+    approval: toolApprovalOf(output),
+    marking:
+      part.type === "tool-markArticle" && mark != null
+        ? {
+            mark,
+            on: input?.on === true,
+            title: typeof output?.subject === "string" ? output.subject : "",
+          }
+        : null,
+  };
+}
+
+function toolUseOf(
+  part: UIMessage["parts"][number],
+): Pick<Lookup, "tool" | "detail" | "done"> | null {
   if (!part.type.startsWith("tool-")) {
     return null;
   }

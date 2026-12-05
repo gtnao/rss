@@ -24,6 +24,7 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
       system,
       messages,
       tools,
+      webSearch,
       replyId,
       onFinish,
       onUsage,
@@ -63,6 +64,7 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
             system,
             messages,
             tools,
+            webSearch,
             write,
             usage,
           });
@@ -211,6 +213,7 @@ async function reply(args: {
   system: string;
   messages: UIMessage[];
   tools: ChatTool[];
+  webSearch: boolean;
   write: (chunks: Chunk[]) => void;
   usage: TokenUsage;
 }): Promise<void> {
@@ -218,7 +221,7 @@ async function reply(args: {
   const tools = [
     // Run by OpenAI, not here: the model searches the web and reads pages
     // itself, and names the pages it drew on.
-    { type: "web_search" },
+    ...(args.webSearch ? [{ type: "web_search" }] : []),
     ...args.tools.map((tool) => ({
       type: "function",
       name: tool.name,

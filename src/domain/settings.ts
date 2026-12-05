@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseAiModel } from "./ai-model";
+import { chatToolSettingsSchema } from "./chat-tool";
 
 export const settingInstructionsLength = { max: 2_000 };
 export const settingInterestsLength = { max: 3_000 };
@@ -47,6 +48,8 @@ export const settingsSchema = z.object({
   // Added to what the assistant, and the summarizer, are told: how the
   // reader wants to be answered.
   chatInstructions: instructions,
+  // What the assistant may use in a conversation, tool by tool.
+  chatTools: chatToolSettingsSchema,
   summaryInstructions: instructions,
   // How many articles a day are translated, and summarized, without being
   // asked for, in the feeds set to have it done. What the reader asks for

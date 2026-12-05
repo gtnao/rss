@@ -72,3 +72,43 @@
   color: var(--mantine-color-dimmed);
   font-weight: 700;
 }
+
+/* How the reader answered about a tool: a note, not words of theirs. */
+.said[data-decision] {
+  padding: 0.25rem 0.75rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* A use of a tool that waits on the reader. */
+.approval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-sm);
+  align-items: center;
+  justify-content: space-between;
+  margin-block: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.approvalWhat {
+  display: flex;
+  flex: 1 1 14rem;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  & svg {
+    flex: none;
+    color: var(--app-color-accent-text);
+  }
+}
+
+.approvalActions {
+  display: flex;
+  gap: var(--mantine-spacing-xs);
+}

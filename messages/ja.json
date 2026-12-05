@@ -268,6 +268,45 @@
         "articles": " 件",
         "minScore": "おすすめに並べる点数",
         "minScoreDescription": "0〜3 点のうち。2 で広め、3 で厳選"
+      },
+      "chatTools": {
+        "title": "チャットのツール",
+        "description": "アシスタントが使えるものを、ツールごとに決めます。「確認する」にすると、使う前に毎回チャットで許可を求めます",
+        "permissions": {
+          "allow": "許可不要",
+          "ask": "確認する",
+          "off": "使わない"
+        },
+        "tools": {
+          "searchArticles": {
+            "label": "記事の検索",
+            "description": "集めた記事をタイトルと抜粋から探す"
+          },
+          "getArticle": {
+            "label": "記事を読む",
+            "description": "記事の本文を読む"
+          },
+          "listFeeds": {
+            "label": "フィードの一覧",
+            "description": "購読しているフィードとフォルダを確認する"
+          },
+          "webSearch": {
+            "label": "ウェブ検索",
+            "description": "ウェブを検索してページを読む。AI の提供元が実行するため、確認は挟めません"
+          },
+          "addFeed": {
+            "label": "フィードの追加",
+            "description": "新しいフィードを購読する"
+          },
+          "clipArticle": {
+            "label": "クリップ",
+            "description": "ウェブのページをクリップに保存する"
+          },
+          "markArticle": {
+            "label": "記事に印を付ける",
+            "description": "既読、お気に入り、あとで読むを変更する"
+          }
+        }
       }
     },
     "folders": {
@@ -341,7 +380,29 @@
             "third": "この記事の主張で注意して読むべき点は？"
           }
         },
-        "sources": "出典"
+        "sources": "出典",
+        "approval": {
+          "ask": "許可しますか: {action}",
+          "allow": "許可",
+          "deny": "許可しない",
+          "allowed": "許可しました",
+          "refused": "許可しませんでした",
+          "denied": "{action}（許可されませんでした）",
+          "marks": {
+            "favorite": {
+              "on": "「{title}」をお気に入りにする",
+              "off": "「{title}」をお気に入りから外す"
+            },
+            "readLater": {
+              "on": "「{title}」をあとで読むに入れる",
+              "off": "「{title}」をあとで読むから外す"
+            },
+            "read": {
+              "on": "「{title}」を既読にする",
+              "off": "「{title}」を未読に戻す"
+            }
+          }
+        }
       }
     },
     "clips": {

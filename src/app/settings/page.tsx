@@ -34,6 +34,7 @@ import { readAutomationUsage, readSettings } from "@/queries/setting";
 import { updateSettings } from "@/usecases/setting/update";
 import { followInterests } from "@/worker/interests";
 import { AiSettingsForm } from "./_components/ai-settings";
+import { ChatToolSettings } from "./_components/chat-tool-settings";
 import { ClipBookmarklet } from "./_components/clip-bookmarklet";
 import { FeedSettings } from "./_components/feed-settings";
 import { FontPicker } from "./_components/font-picker";
@@ -263,16 +264,24 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
         </Tabs.Panel>
 
         <Tabs.Panel value="ai">
-          <Section
-            title={translate("pages.settings.ai.title")}
-            description={translate("pages.settings.ai.description")}
-          >
-            <AiSettingsForm
-              settings={settings}
-              providers={loaderData.providers}
-              usedToday={loaderData.usedToday}
-            />
-          </Section>
+          <Stack gap="xl">
+            <Section
+              title={translate("pages.settings.ai.title")}
+              description={translate("pages.settings.ai.description")}
+            >
+              <AiSettingsForm
+                settings={settings}
+                providers={loaderData.providers}
+                usedToday={loaderData.usedToday}
+              />
+            </Section>
+            <Section
+              title={translate("pages.settings.chatTools.title")}
+              description={translate("pages.settings.chatTools.description")}
+            >
+              <ChatToolSettings settings={settings.chatTools} />
+            </Section>
+          </Stack>
         </Tabs.Panel>
 
         <Tabs.Panel value="clipping">

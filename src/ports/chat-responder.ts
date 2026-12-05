@@ -14,6 +14,9 @@ export type ChatTool = {
   // shape asked for. What it returns is told to the model, and kept and shown
   // with the reply.
   run(input: unknown): Promise<unknown>;
+  // Names what a use of it would act on, for the reader asked to allow it,
+  // where the input alone does not say.
+  subject?(input: unknown): Promise<string | null>;
 };
 
 // Something that answers in a conversation. Messages are the AI SDK's UI
@@ -27,6 +30,8 @@ export interface ChatResponder {
     system: string;
     messages: UIMessage[];
     tools: ChatTool[];
+    // Whether the model may search the web, which its provider runs.
+    webSearch: boolean;
     // The id the reply is to carry.
     replyId: string;
     onFinish(reply: UIMessage): Promise<void>;

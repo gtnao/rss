@@ -12,7 +12,8 @@ import { useTranslations } from "use-intl";
 import { routes } from "@/app/_helpers/routes";
 import { PageContainer } from "@/components/page-container";
 import { chatMessageLength, chatTitle } from "@/domain/chat";
-import { ChatMessages } from "./chat-messages";
+import { toolDecisionPart } from "@/domain/chat-tool";
+import { ChatMessages, type ToolDecision } from "./chat-messages";
 import classes from "./conversation.module.css";
 
 type Props = {
@@ -54,7 +55,7 @@ export function Conversation(props: Props) {
     [chat.id],
   );
   const { revalidate } = useRevalidator();
-  const { messages, sendMessage, status, stop, error } = useChat({
+  const { messages, sendMessage, setMessages, status, stop, error } = useChat({
     id: chat.id,
     messages: props.messages,
     transport,
@@ -75,6 +76,36 @@ export function Conversation(props: Props) {
     }
     setDraft("");
     void sendMessage({ text: said });
+  };
+
+  // Answers whether a use of a tool that waits on the reader may go ahead:
+  // shown as answered at once, and told to the assistant, which goes on.
+  const decide = (decision: ToolDecision) => {
+    if (busy) {
+      return;
+    }
+    setMessages((current) =>
+      current.map((message) =>
+        message.id === decision.messageId
+          ? {
+              ...message,
+              parts: message.parts.map((part) =>
+                "toolCallId" in part && part.toolCallId === decision.toolCallId
+                  ? ({
+                      ...part,
+                      output: {
+                        approval: decision.allow ? "allowed" : "denied",
+                      },
+                    } as typeof part)
+                  : part,
+              ),
+            }
+          : message,
+      ),
+    );
+    void sendMessage({
+      parts: [{ type: toolDecisionPart, data: decision }],
+    } as Parameters<typeof sendMessage>[0]);
   };
 
   // Follows the reply as it grows, unless the reader has scrolled away.
@@ -118,7 +149,8 @@ export function Conversation(props: Props) {
 
   // Named by how it began, as the server names it once that is said.
   const first = messages[0]?.parts.find((part) => part.type === "text");
-  const title = chat.title ?? (first == null ? null : chatTitle(first.text));
+  const title =
+    chat.title ?? (first?.type === "text" ? chatTitle(first.text) : null);
   const body = (
     <>
       {variant === "page" && props.header?.(title)}
@@ -146,7 +178,7 @@ export function Conversation(props: Props) {
           </div>
         </div>
       ) : (
-        <ChatMessages messages={messages} busy={busy} />
+        <ChatMessages messages={messages} busy={busy} onDecide={decide} />
       )}
       {error != null && (
         <Alert

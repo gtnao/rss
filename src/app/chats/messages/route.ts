@@ -3,6 +3,7 @@ import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getChatResponder } from "@/di/chat-responder";
 import { chatMessageLength } from "@/domain/chat";
+import { toolDecisionPart } from "@/domain/chat-tool";
 import { locale } from "@/i18n/config";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
@@ -16,8 +17,22 @@ const bodySchema = z.object({
   message: z.object({
     id: z.string().min(1).max(64),
     role: z.literal("user"),
-    parts: z.array(z.object({ type: z.string(), text: z.string().optional() })),
+    parts: z.array(
+      z.object({
+        type: z.string(),
+        text: z.string().optional(),
+        data: z.unknown().optional(),
+      }),
+    ),
   }),
+});
+
+// How the reader answers whether a tool may be used: which use, and yes or
+// no.
+const decisionSchema = z.object({
+  messageId: z.string().min(1).max(64),
+  toolCallId: z.string().min(1).max(200),
+  allow: z.boolean(),
 });
 
 // Answers in a conversation, streaming the reply.
@@ -30,7 +45,17 @@ export async function action({ params, request }: Route.ActionArgs) {
         .join("")
         .trim()
     : "";
-  if (!parsed.success || text === "" || text.length > chatMessageLength.max) {
+  const decision = parsed.success
+    ? decisionSchema.safeParse(
+        parsed.data.message.parts.find((part) => part.type === toolDecisionPart)
+          ?.data,
+      )
+    : null;
+  if (
+    !parsed.success ||
+    (decision?.success !== true &&
+      (text === "" || text.length > chatMessageLength.max))
+  ) {
     return new Response(null, { status: 400 });
   }
   const result = await respondToChat({
@@ -42,7 +67,10 @@ export async function action({ params, request }: Route.ActionArgs) {
     },
     input: {
       chatId: params.chatId,
-      message: { id: parsed.data.message.id, text },
+      message:
+        decision?.success === true
+          ? { id: parsed.data.message.id, decision: decision.data }
+          : { id: parsed.data.message.id, text },
       language: locale,
       settings: await readSettings(getPrisma()),
     },
