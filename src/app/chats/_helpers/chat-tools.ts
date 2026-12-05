@@ -197,8 +197,15 @@ export function chatTools(): ChatTool[] {
     chatTool({
       name: "updatePreferences",
       description:
-        "Change what the app goes by to choose and hide articles. Give only what changes: null leaves a field as it is. interests and mutedTopics replace the whole text, so read them with getPreferences first and give the full new text. Only when the reader asked for it or agreed to it.",
+        "Change what the app goes by to choose and hide articles. Give only what changes: null leaves a field as it is. To add to the reader's interests give addInterests, a short line each: their own text is kept and the lines are added to it. interests and mutedTopics replace the whole text: use interests only when the reader asked for their text to be rewritten, read it with getPreferences first, and never put into it what the app made out by itself. Only when the reader asked for it or agreed to it.",
       input: z.object({
+        addInterests: z
+          .array(z.string().min(1).max(200))
+          .max(10)
+          .nullable()
+          .describe(
+            "Lines to add to the reader's interests, one subject each.",
+          ),
         interests: z
           .string()
           .max(settingInterestsLength.max)
@@ -220,6 +227,7 @@ export function chatTools(): ChatTool[] {
       }),
       subject: async (input) =>
         [
+          ...(input.addInterests ?? []).map((line) => `+${line}`),
           ...(input.muteKeywords ?? []).map((word) => `+${word}`),
           ...(input.unmuteKeywords ?? []).map((word) => `-${word}`),
           input.mutedTopics,
@@ -244,10 +252,23 @@ export function chatTools(): ChatTool[] {
         if (mutedKeywords.length > mutedKeywordLimit.count) {
           return { error: "Too many muted words." };
         }
+        const added = (input.addInterests ?? [])
+          .map((line) => line.trim())
+          .filter((line) => line !== "");
+        const interests =
+          input.interests == null && added.length === 0
+            ? null
+            : [(input.interests ?? settings.interests).trim(), ...added]
+                .filter((part) => part !== "")
+                .join("\n");
+        if (
+          interests != null &&
+          interests.length > settingInterestsLength.max
+        ) {
+          return { error: "The interests would be too long." };
+        }
         const changed = {
-          ...(input.interests == null
-            ? {}
-            : { interests: input.interests.trim() }),
+          ...(interests == null ? {} : { interests }),
           ...(input.mutedTopics == null
             ? {}
             : { mutedTopics: input.mutedTopics.trim() }),
