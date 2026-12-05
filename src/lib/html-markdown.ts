@@ -11,6 +11,9 @@ const turndown = new TurndownService({
   hr: "---",
   bulletListMarker: "-",
   codeBlockStyle: "fenced",
+  // Not "_": that marks emphasis only between spaces, and Japanese text,
+  // which a translation is often in, has none around a word.
+  emDelimiter: "*",
 });
 
 // What Markdown itself has no form for: tables, struck text and task lists.
