@@ -52,6 +52,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     : null;
   if (
     !parsed.success ||
+    !z.uuid().safeParse(params.chatId).success ||
     (decision?.success !== true &&
       (text === "" || text.length > chatMessageLength.max))
   ) {

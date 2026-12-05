@@ -60,14 +60,18 @@ export async function respondToChat({ deps, input }: Args): Promise<Result> {
   if (model == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
-  const chat = await db.chat.findUnique({
-    where: { id: input.chatId },
-    select: {
-      id: true,
-      title: true,
-      article: { select: { id: true, title: true, url: true } },
-    },
-  });
+  const select = {
+    id: true,
+    title: true,
+    article: { select: { id: true, title: true, url: true } },
+  } as const;
+  // A conversation begins with what is first said in it: the browser names
+  // it, and it is kept from here.
+  const chat =
+    (await db.chat.findUnique({ where: { id: input.chatId }, select })) ??
+    ("text" in input.message
+      ? await db.chat.create({ data: { id: input.chatId }, select })
+      : null);
   if (chat == null) {
     return { ok: false, failure: { kind: "notFound" } };
   }

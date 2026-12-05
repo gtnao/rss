@@ -1,61 +1,66 @@
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
+/* The conversation, with those had before beside it where there is room. */
+.layout {
   display: flex;
-  gap: var(--mantine-spacing-sm);
-  align-items: center;
-  padding: var(--mantine-spacing-sm) 0;
-
-  & + & {
-    border-top: 1px solid var(--app-color-border);
-  }
+  align-items: flex-start;
 }
 
-.body {
+.main {
   flex: 1;
   min-width: 0;
 }
 
-.title {
-  display: block;
-  overflow: hidden;
-  color: inherit;
-  font-weight: 650;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.aside {
+  display: none;
 
-  @media (hover: hover) {
-    &:hover {
-      color: var(--app-color-accent-text);
-    }
+  @media (min-width: 80em) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
+    position: sticky;
+    top: var(--app-shell-header-offset, 0rem);
+    width: 17rem;
+    height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+    padding: var(--mantine-spacing-md) var(--mantine-spacing-sm);
+    border-left: 1px solid var(--app-color-border);
+    overflow-y: auto;
   }
 }
 
-.meta {
+.asideTitle {
+  padding-inline: 0.625rem;
+  color: var(--mantine-color-dimmed);
+  font-weight: 600;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.header {
   display: flex;
   gap: var(--mantine-spacing-sm);
-  align-items: center;
-  margin-top: 0.125rem;
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-xs);
+  align-items: flex-start;
+  margin-bottom: var(--mantine-spacing-xl);
+}
 
-  & time {
-    flex: none;
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Where the aside shows, it holds what these lead to. */
+.narrowOnly {
+  @media (min-width: 80em) {
+    display: none;
   }
 }
 
-/* The article a conversation is about, which leads to it. */
 .article {
-  display: flex;
+  display: inline-flex;
   gap: 0.25rem;
   align-items: center;
-  min-width: 0;
-  color: inherit;
+  max-width: 100%;
+  margin-top: 0.25rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
   text-decoration: none;
 
   & svg {
@@ -66,25 +71,5 @@
     &:hover {
       color: var(--app-color-accent-text);
     }
-  }
-}
-
-/* On a touch screen the two links of a row, one above the other, are each as
-   tall as a fingertip. */
-@media (pointer: coarse) {
-  .row {
-    padding-block: 0.25rem;
-  }
-
-  .title {
-    padding-block: 0.625rem;
-  }
-
-  .meta {
-    margin-top: 0;
-  }
-
-  .article {
-    padding-block: 0.75rem;
   }
 }

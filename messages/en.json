@@ -405,8 +405,7 @@
       "new": "New chat",
       "untitled": "Untitled chat",
       "menu": "Chat actions",
-      "empty": "No chats yet",
-      "emptyDescription": "Ask about the articles you have collected. From an article's page, talk about that article",
+      "empty": "No conversations yet",
       "detail": {
         "placeholder": "Ask a question",
         "send": "Send",
@@ -512,7 +511,8 @@
             }
           }
         }
-      }
+      },
+      "history": "History"
     },
     "clips": {
       "title": "Clips",

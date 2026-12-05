@@ -1,24 +1,29 @@
-import { ActionIcon, Button, EmptyState, Menu, Text } from "@mantine/core";
 import {
-  IconDots,
-  IconFileText,
-  IconMessages,
-  IconPlus,
-  IconTrash,
-} from "@tabler/icons-react";
-import { data, Link, redirect, useFetcher } from "react-router";
-import { useFormatter, useTranslations } from "use-intl";
+  ActionIcon,
+  Button,
+  Drawer,
+  Text,
+  Title,
+  Tooltip,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { IconFileText, IconHistory, IconPlus } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
+import { data, Link, redirect, useFetcher, useNavigate } from "react-router";
+import { useTranslations } from "use-intl";
+import { v7 as uuidv7 } from "uuid";
 import { z } from "zod";
 import { actionFailure } from "@/app/_helpers/action-result";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { routes } from "@/app/_helpers/routes";
-import { PageContainer } from "@/components/page-container";
-import { PageHeader } from "@/components/page-header";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
-import { listChats } from "@/queries/chat";
+import { findChat, listChats } from "@/queries/chat";
 import { createChat } from "@/usecases/chat/create";
 import { deleteChat } from "@/usecases/chat/delete";
+import { storedMessage } from "@/usecases/chat/respond";
+import { ChatHistory } from "./_components/chat-history";
+import { Conversation } from "./_components/conversation";
 import type { Route } from "./+types/page";
 import classes from "./page.module.css";
 
@@ -34,12 +39,39 @@ const actionSchema = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("delete"), chatId: z.uuid() }),
 ]);
 
-export function meta() {
-  return [{ title: pageTitle(getTranslations()("pages.chats.title")) }];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const translate = getTranslations();
+  return [
+    {
+      title: pageTitle(
+        loaderData?.chat == null
+          ? translate("pages.chats.title")
+          : (loaderData.chat.title ?? translate("pages.chats.untitled")),
+      ),
+    },
+  ];
 }
 
-export async function loader() {
-  return { chats: await listChats(getPrisma()), now: new Date() };
+// The conversation named, or none: a new one, which is kept once something
+// is said in it.
+export async function loader({ params }: Route.LoaderArgs) {
+  const db = getPrisma();
+  const [chats, chat] = await Promise.all([
+    listChats(db),
+    params.chatId == null ? null : findChat(db, { id: params.chatId }),
+  ]);
+  if (params.chatId != null && chat == null) {
+    throw data(null, { status: 404 });
+  }
+  return {
+    chats,
+    now: new Date(),
+    chat:
+      chat == null
+        ? null
+        : { id: chat.id, title: chat.title, article: chat.article },
+    messages: chat == null ? [] : chat.messages.map(storedMessage),
+  };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -66,87 +98,138 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function ChatsPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
-  const format = useFormatter();
-  const creating = useFetcher();
+  const navigate = useNavigate();
   const deleting = useFetcher();
-  const newChat = (
+  const [historyOpen, history] = useDisclosure();
+  // What a new conversation will be kept under once something is said.
+  const [draftId, setDraftId] = useState(() => uuidv7());
+  const kept = loaderData.chat;
+  useEffect(() => {
+    // The new conversation was kept: the next new one is another.
+    if (kept?.id === draftId) {
+      setDraftId(uuidv7());
+    }
+  }, [kept?.id, draftId]);
+  const chat = kept ?? { id: draftId, title: null, article: null };
+  const article = chat.article;
+  const startNew = () => {
+    setDraftId(uuidv7());
+    history.close();
+    void navigate(routes.chats.list);
+  };
+  const historyList = (
+    <ChatHistory
+      chats={loaderData.chats}
+      currentId={kept?.id ?? null}
+      now={loaderData.now}
+      onOpen={history.close}
+      onDelete={(chatId) => {
+        void deleting.submit(
+          { intent: "delete", chatId },
+          { method: "post", action: routes.chats.list },
+        );
+        if (chatId === kept?.id) {
+          startNew();
+        }
+      }}
+    />
+  );
+  const newButton = (
     <Button
-      leftSection={<IconPlus size={16} />}
-      loading={creating.state !== "idle"}
-      onClick={() =>
-        void creating.submit({ intent: "create" }, { method: "post" })
-      }
+      variant="default"
+      size="xs"
+      leftSection={<IconPlus size={15} />}
+      onClick={startNew}
     >
       {translate("pages.chats.new")}
     </Button>
   );
   return (
-    <PageContainer>
-      <PageHeader title={translate("pages.chats.title")} actions={newChat} />
-      {loaderData.chats.length === 0 ? (
-        <EmptyState
-          mt="xl"
-          icon={<IconMessages size={28} />}
-          title={translate("pages.chats.empty")}
-          description={translate("pages.chats.emptyDescription")}
-        />
-      ) : (
-        <ul className={classes.list}>
-          {loaderData.chats.map((chat) => (
-            <li key={chat.id} className={classes.row}>
-              <div className={classes.body}>
-                <Link
-                  to={routes.chats.detail(chat.id)}
-                  className={classes.title}
-                >
-                  {chat.title ?? translate("pages.chats.untitled")}
-                </Link>
-                <div className={classes.meta}>
-                  <time dateTime={chat.updatedAt.toISOString()}>
-                    {format.relativeTime(chat.updatedAt, loaderData.now)}
-                  </time>
-                  {chat.article != null && (
-                    <Link
-                      to={routes.articles.detail(chat.article.id)}
-                      className={classes.article}
-                    >
-                      <IconFileText size={13} />
-                      <Text span inherit truncate>
-                        {chat.article.title}
-                      </Text>
-                    </Link>
-                  )}
-                </div>
+    <div className={classes.layout}>
+      <div className={classes.main}>
+        <Conversation
+          // A conversation starts over wherever another one is opened.
+          key={chat.id}
+          chat={chat}
+          about={article == null ? "general" : "article"}
+          messages={loaderData.messages}
+          variant="page"
+          onReply={() => {
+            // Kept now: it is shown under its own address, and listed.
+            if (kept == null) {
+              void navigate(routes.chats.detail(chat.id), {
+                replace: true,
+                preventScrollReset: true,
+              });
+            }
+          }}
+          header={(title) => (
+            <header className={classes.header}>
+              <div className={classes.heading}>
+                <Title order={1} size="h3" style={{ overflowWrap: "anywhere" }}>
+                  {title ?? translate("pages.chats.new")}
+                </Title>
+                {article != null && (
+                  // Beside the article, where the conversation is had with
+                  // it in view.
+                  <Link
+                    to={routes.articles.chat(article.id, chat.id)}
+                    className={classes.article}
+                  >
+                    <IconFileText size={14} />
+                    <Text span inherit truncate>
+                      {article.title}
+                    </Text>
+                  </Link>
+                )}
               </div>
-              <Menu position="bottom-end">
-                <Menu.Target>
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label={translate("pages.chats.menu")}
-                  >
-                    <IconDots size={16} />
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item
-                    color="red"
-                    leftSection={<IconTrash size={16} />}
-                    onClick={() =>
-                      void deleting.submit(
-                        { intent: "delete", chatId: chat.id },
-                        { method: "post" },
-                      )
-                    }
-                  >
-                    {translate("actions.delete")}
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            </li>
-          ))}
-        </ul>
-      )}
-    </PageContainer>
+              <div className={classes.narrowOnly}>
+                <ActionIcon.Group>
+                  <Tooltip label={translate("pages.chats.history")}>
+                    <ActionIcon
+                      variant="default"
+                      size="lg"
+                      aria-label={translate("pages.chats.history")}
+                      onClick={history.open}
+                    >
+                      <IconHistory size={17} />
+                    </ActionIcon>
+                  </Tooltip>
+                  <Tooltip label={translate("pages.chats.new")}>
+                    <ActionIcon
+                      variant="default"
+                      size="lg"
+                      aria-label={translate("pages.chats.new")}
+                      onClick={startNew}
+                    >
+                      <IconPlus size={17} />
+                    </ActionIcon>
+                  </Tooltip>
+                </ActionIcon.Group>
+              </div>
+            </header>
+          )}
+        />
+      </div>
+      <aside
+        className={classes.aside}
+        aria-label={translate("pages.chats.history")}
+      >
+        {newButton}
+        <div className={classes.asideTitle}>
+          {translate("pages.chats.history")}
+        </div>
+        {historyList}
+      </aside>
+      <Drawer
+        opened={historyOpen}
+        onClose={history.close}
+        position="right"
+        size="sm"
+        title={translate("pages.chats.history")}
+      >
+        {historyList}
+      </Drawer>
+    </div>
   );
 }

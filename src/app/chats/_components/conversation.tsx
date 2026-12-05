@@ -29,6 +29,8 @@ type Props = {
   // or as it will be once the first message is. On the page it scrolls away
   // with them; in a box it stays.
   header?: (title: string | null) => ReactNode;
+  // Told when a reply is complete.
+  onReply?: () => void;
 };
 
 // The parts of a reply that record a change made in the app.
@@ -73,6 +75,7 @@ export function Conversation(props: Props) {
       if (message.parts.some((part) => actingTools.has(part.type))) {
         void revalidate();
       }
+      props.onReply?.();
     },
   });
   const busy = status === "submitted" || status === "streaming";
