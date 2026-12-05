@@ -57,6 +57,18 @@ export async function listArticles(
   // Read first: what is found depends on it.
   const settings = await readSettings(db);
   const found = await find();
+  // How many articles tell each story the found ones tell.
+  const storyIds = [
+    ...new Set(found.flatMap((article) => article.storyId ?? [])),
+  ];
+  const stories =
+    storyIds.length === 0
+      ? []
+      : await db.article.groupBy({
+          by: ["storyId"],
+          where: { storyId: { in: storyIds } },
+          _count: { _all: true },
+        });
   const articles = found.slice(0, size).map((article) => {
     const lead =
       settings.listSummaries && article.summary != null
@@ -80,6 +92,12 @@ export async function listArticles(
           : null,
       imageUrl: article.imageUrl,
       publishedAt: article.publishedAt,
+      // How many other articles tell the same story.
+      sameStoryCount:
+        article.storyId == null
+          ? 0
+          : (stories.find((story) => story.storyId === article.storyId)?._count
+              ._all ?? 1) - 1,
       feed: shownFeed(article.entries[0]?.feed),
       favorite: article.favorite != null,
       readLater: article.readLater != null,
@@ -123,6 +141,7 @@ export async function listArticles(
         excerpt: true,
         imageUrl: true,
         publishedAt: true,
+        storyId: true,
         entries: { select: { feed: { select: feedSelect } }, take: 1 },
         favorite: { select: { id: true } },
         readLater: { select: { id: true } },
@@ -164,6 +183,7 @@ export async function findArticle(db: Database, input: { id: string }) {
       title: true,
       imageUrl: true,
       publishedAt: true,
+      storyId: true,
       createdAt: true,
       entries: { select: { feed: { select: feedSelect } }, take: 1 },
       favorite: { select: { id: true } },
@@ -329,6 +349,29 @@ export async function searchArticles(
     excerpt: article.excerpt,
     publishedAt: article.publishedAt,
     read: article.read != null,
+    feedTitle: shownFeed(article.entries[0]?.feed)?.title ?? null,
+  }));
+}
+
+// The other articles that tell the story, newest first.
+export async function listStoryArticles(
+  db: Database,
+  input: { storyId: string; exceptArticleId: string },
+) {
+  const found = await db.article.findMany({
+    where: { storyId: input.storyId, id: { not: input.exceptArticleId } },
+    select: {
+      id: true,
+      title: true,
+      translation: { select: { title: true } },
+      entries: { select: { feed: { select: feedSelect } }, take: 1 },
+    },
+    orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+    take: 8,
+  });
+  return found.map((article) => ({
+    id: article.id,
+    title: article.translation?.title ?? article.title,
     feedTitle: shownFeed(article.entries[0]?.feed)?.title ?? null,
   }));
 }

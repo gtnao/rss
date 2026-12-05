@@ -89,6 +89,19 @@
   font-size: var(--mantine-font-size-sm);
 }
 
+.sameStory {
+  margin: 0;
+  padding-left: 1.125rem;
+
+  & li + li {
+    margin-top: 0.25rem;
+  }
+
+  & a {
+    color: inherit;
+  }
+}
+
 .summaryTitle {
   display: flex;
   gap: 0.375rem;

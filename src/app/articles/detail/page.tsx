@@ -15,6 +15,7 @@ import {
   IconArrowsMaximize,
   IconExternalLink,
   IconFileOff,
+  IconFiles,
   IconRefresh,
   IconSparkles,
   IconX,
@@ -59,7 +60,7 @@ import { isWrittenIn } from "@/domain/language";
 import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
-import { findArticle } from "@/queries/article";
+import { findArticle, listStoryArticles } from "@/queries/article";
 import { findChat, listChats } from "@/queries/chat";
 import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
@@ -94,7 +95,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
   const store = getArticleContentStore();
   const openChatId = new URL(request.url).searchParams.get(articleChatParam);
-  const [content, translatedContent, chats, openChat, settings] =
+  const [content, translatedContent, chats, openChat, settings, sameStory] =
     await Promise.all([
       store.get({ articleId: article.id }),
       article.translation == null
@@ -103,8 +104,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       listChats(getPrisma(), { articleId: article.id }),
       openChatId == null ? null : findChat(getPrisma(), { id: openChatId }),
       readSettings(getPrisma()),
+      article.storyId == null
+        ? []
+        : listStoryArticles(getPrisma(), {
+            storyId: article.storyId,
+            exceptArticleId: article.id,
+          }),
     ]);
   return {
+    // The articles of other feeds that tell the same story.
+    sameStory,
     article: {
       id: article.id,
       url: article.url,
@@ -504,6 +513,29 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
                 />
               </h2>
               <Markdown codeCopyLabels={codeCopyLabels}>{summary}</Markdown>
+            </section>
+          )}
+
+          {loaderData.sameStory.length > 0 && (
+            <section className={classes.summary}>
+              <h2 className={classes.summaryTitle}>
+                <IconFiles size={14} />
+                {translate("pages.articles.detail.sameStory")}
+              </h2>
+              <ul className={classes.sameStory}>
+                {loaderData.sameStory.map((other) => (
+                  <li key={other.id}>
+                    <Link to={routes.articles.detail(other.id)}>
+                      {other.title}
+                    </Link>
+                    {other.feedTitle != null && (
+                      <Text span size="xs" c="dimmed" ml={6}>
+                        {other.feedTitle}
+                      </Text>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

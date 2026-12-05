@@ -100,8 +100,13 @@ model Article {
   clip        ArticleClip?
   embed       ArticleEmbed?
   recommendation ArticleRecommendation?
+  // The story it tells, shared with the articles of other feeds found to
+  // tell the same. Null for one that stands alone.
+  storyId     String?             @map("story_id")
+  vector      ArticleVector?
 
   @@index([publishedAt])
+  @@index([storyId])
   @@map("articles")
 }
 
@@ -304,4 +309,18 @@ model Digest {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("digests")
+}
+
+// What an article is about, as numbers that are close for articles about
+// the same thing: kept while the article is new, to find the others that
+// tell its story.
+model ArticleVector {
+  articleId String   @id @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  // The numbers, each cut to a byte, in base64.
+  vector    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("article_vectors")
 }

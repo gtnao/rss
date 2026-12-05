@@ -106,7 +106,8 @@
           "close": "Close chat"
         },
         "retranslate": "Translate again",
-        "resummarize": "Summarize again"
+        "resummarize": "Summarize again",
+        "sameStory": "Other tellings of this story"
       },
       "addFeed": "Add feed",
       "favorite": {
@@ -618,7 +619,8 @@
         "standard": "Standard",
         "compact": "Compact",
         "cards": "Cards"
-      }
+      },
+      "sameStory": "Same story +{count, number}"
     },
     "feedInterval": {
       "label": "Fetched every",

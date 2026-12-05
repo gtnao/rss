@@ -5,6 +5,7 @@ import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
 import { getSummarizer } from "@/di/summarizer";
+import { getTextEmbedder } from "@/di/text-embedder";
 import { retentionCutoff } from "@/domain/retention";
 import { summaryLanguageOf } from "@/domain/settings";
 import type { Place } from "@/i18n/config";
@@ -15,6 +16,7 @@ import { indexArticleTexts } from "@/usecases/article/index-texts";
 import { purgeArticles } from "@/usecases/article/purge";
 import { writeDigest } from "@/usecases/digest/write";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
+import { groupStories } from "@/usecases/story/group";
 import { followInterests } from "./interests";
 import { queueHandlers } from "./queues";
 
@@ -59,6 +61,17 @@ export default {
       await followInterests({ force: false });
     } catch (error) {
       console.error("interests", error);
+    }
+    try {
+      const textEmbedder = getTextEmbedder();
+      if (textEmbedder != null) {
+        await groupStories({
+          deps: { textEmbedder },
+          input: { now: new Date(), limit: 60 },
+        });
+      }
+    } catch (error) {
+      console.error("stories", error);
     }
     try {
       if (settings.digestEnabled) {

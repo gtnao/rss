@@ -106,7 +106,8 @@
           "close": "チャットを閉じる"
         },
         "retranslate": "翻訳し直す",
-        "resummarize": "作り直す"
+        "resummarize": "作り直す",
+        "sameStory": "同じ話題の記事"
       },
       "addFeed": "フィードを追加",
       "favorite": {
@@ -618,7 +619,8 @@
         "standard": "標準",
         "compact": "コンパクト",
         "cards": "カード"
-      }
+      },
+      "sameStory": "同じ話題 +{count, number}"
     },
     "feedInterval": {
       "label": "更新の間隔",

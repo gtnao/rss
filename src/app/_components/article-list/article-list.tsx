@@ -102,6 +102,13 @@ function PagedList({
                       })}
                     </time>
                   )}
+                  {article.sameStoryCount > 0 && (
+                    <span className={classes.story}>
+                      {translate("components.articleList.sameStory", {
+                        count: article.sameStoryCount,
+                      })}
+                    </span>
+                  )}
                   {isMarked(article, "favorite") && (
                     <IconStarFilled
                       size={12}
