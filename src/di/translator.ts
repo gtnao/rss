@@ -1,7 +1,4 @@
 import { env } from "cloudflare:workers";
-import { createAnthropicTranslator } from "@/adapters/anthropic/translator";
-import { createGoogleTranslator } from "@/adapters/google/translator";
-import { createOpenAITranslator } from "@/adapters/openai/translator";
 import type { AiProvider } from "@/domain/ai-model";
 import type { Translator } from "@/ports/translator";
 import { aiProviderKey } from "./ai-providers";
@@ -18,10 +15,12 @@ export function getTranslator(): Translator {
         if (apiKey == null) {
           return null;
         }
-        service ??= createGoogleTranslator({ apiKey, timeoutMs: 20_000 });
+        service ??= (
+          await import("@/adapters/google/translator")
+        ).createGoogleTranslator({ apiKey, timeoutMs: 20_000 });
         return service.translate(args);
       }
-      return (await of(args.model.provider)?.translate(args)) ?? null;
+      return (await (await of(args.model.provider))?.translate(args)) ?? null;
     },
   };
 }
@@ -38,7 +37,9 @@ export function hasTranslationService(): boolean {
   return serviceKey() != null;
 }
 
-function of(provider: AiProvider): Translator | null {
+// Loaded when first asked: what talks to the provider is large, and an
+// instance of the Worker that never asks would pay for it as it starts.
+async function of(provider: AiProvider): Promise<Translator | null> {
   const made = translators.get(provider);
   if (made != null) {
     return made;
@@ -49,8 +50,13 @@ function of(provider: AiProvider): Translator | null {
   }
   const translator =
     provider === "openai"
-      ? createOpenAITranslator({ apiKey, ...config })
-      : createAnthropicTranslator({ apiKey, ...config });
+      ? (await import("@/adapters/openai/translator")).createOpenAITranslator({
+          apiKey,
+          ...config,
+        })
+      : (
+          await import("@/adapters/anthropic/translator")
+        ).createAnthropicTranslator({ apiKey, ...config });
   translators.set(provider, translator);
   return translator;
 }

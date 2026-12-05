@@ -1,4 +1,3 @@
-import { createOpenAITextEmbedder } from "@/adapters/openai/text-embedder";
 import type { TextEmbedder } from "@/ports/text-embedder";
 import { aiProviderKey } from "./ai-providers";
 
@@ -9,8 +8,15 @@ export function getTextEmbedder(): TextEmbedder | null {
   if (apiKey == null) {
     return null;
   }
-  textEmbedder ??= createOpenAITextEmbedder({ apiKey, timeoutMs: 30_000 });
-  return textEmbedder;
+  return {
+    // Loaded when asked: see the other providers' wiring.
+    async embed(args) {
+      textEmbedder ??= (
+        await import("@/adapters/openai/text-embedder")
+      ).createOpenAITextEmbedder({ apiKey, timeoutMs: 30_000 });
+      return textEmbedder.embed(args);
+    },
+  };
 }
 
 let textEmbedder: TextEmbedder | undefined;

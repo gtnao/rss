@@ -1,6 +1,4 @@
 import { waitUntil } from "cloudflare:workers";
-import { createAnthropicChatResponder } from "@/adapters/anthropic/chat-responder";
-import { createOpenAIChatResponder } from "@/adapters/openai/chat-responder";
 import type { AiProvider } from "@/domain/ai-model";
 import type { ChatResponder } from "@/ports/chat-responder";
 import { aiProviderKey } from "./ai-providers";
@@ -15,7 +13,7 @@ export function getChatResponder(): ChatResponder {
   return {
     async respond(args) {
       return (
-        (await of(args.model.provider)?.respond(args)) ??
+        (await (await of(args.model.provider))?.respond(args)) ??
         // The usecase asks only providers that can be asked here.
         new Response(null, { status: 503 })
       );
@@ -23,7 +21,9 @@ export function getChatResponder(): ChatResponder {
   };
 }
 
-function of(provider: AiProvider): ChatResponder | null {
+// Loaded when first asked: what talks to the provider is large, and an
+// instance of the Worker that never asks would pay for it as it starts.
+async function of(provider: AiProvider): Promise<ChatResponder | null> {
   const made = responders.get(provider);
   if (made != null) {
     return made;
@@ -34,8 +34,12 @@ function of(provider: AiProvider): ChatResponder | null {
   }
   const responder =
     provider === "openai"
-      ? createOpenAIChatResponder({ apiKey, ...config })
-      : createAnthropicChatResponder({ apiKey, ...config });
+      ? (
+          await import("@/adapters/openai/chat-responder")
+        ).createOpenAIChatResponder({ apiKey, ...config })
+      : (
+          await import("@/adapters/anthropic/chat-responder")
+        ).createAnthropicChatResponder({ apiKey, ...config });
   responders.set(provider, responder);
   return responder;
 }

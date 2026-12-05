@@ -1,5 +1,3 @@
-import { createAnthropicInterestAdvisor } from "@/adapters/anthropic/interest-advisor";
-import { createOpenAIInterestAdvisor } from "@/adapters/openai/interest-advisor";
 import type { AiProvider } from "@/domain/ai-model";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 import { aiProviderKey } from "./ai-providers";
@@ -10,15 +8,17 @@ const config = { timeoutMs: 90_000 };
 export function getInterestAdvisor(): InterestAdvisor {
   return {
     async profile(args) {
-      return (await of(args.model.provider)?.profile(args)) ?? null;
+      return (await (await of(args.model.provider))?.profile(args)) ?? null;
     },
     async rate(args) {
-      return (await of(args.model.provider)?.rate(args)) ?? null;
+      return (await (await of(args.model.provider))?.rate(args)) ?? null;
     },
   };
 }
 
-function of(provider: AiProvider): InterestAdvisor | null {
+// Loaded when first asked: what talks to the provider is large, and an
+// instance of the Worker that never asks would pay for it as it starts.
+async function of(provider: AiProvider): Promise<InterestAdvisor | null> {
   const made = advisors.get(provider);
   if (made != null) {
     return made;
@@ -29,8 +29,12 @@ function of(provider: AiProvider): InterestAdvisor | null {
   }
   const advisor =
     provider === "openai"
-      ? createOpenAIInterestAdvisor({ apiKey, ...config })
-      : createAnthropicInterestAdvisor({ apiKey, ...config });
+      ? (
+          await import("@/adapters/openai/interest-advisor")
+        ).createOpenAIInterestAdvisor({ apiKey, ...config })
+      : (
+          await import("@/adapters/anthropic/interest-advisor")
+        ).createAnthropicInterestAdvisor({ apiKey, ...config });
   advisors.set(provider, advisor);
   return advisor;
 }

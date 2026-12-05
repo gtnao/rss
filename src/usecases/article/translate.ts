@@ -1,12 +1,6 @@
 import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
 import type { Settings } from "@/domain/settings";
 import { resolveTranslationEngine } from "@/domain/translation";
-import { htmlToMarkdown, markdownToHtml } from "@/lib/html-markdown";
-import {
-  htmlToText,
-  textToHtml,
-  translatableHtml,
-} from "@/lib/translatable-html";
 import type { ArticleContentStore } from "@/ports/article-content-store";
 import type { Translator } from "@/ports/translator";
 import { getPrisma } from "@/prisma/client";
@@ -68,6 +62,14 @@ export async function translateArticle({ deps, input }: Args): Promise<Result> {
   if (content == null) {
     return { ok: false, failure: { kind: "noContent" } };
   }
+  // Loaded here, not with the file: turning text into markup and back takes
+  // large libraries, and pages that translate nothing would pay for them.
+  const { htmlToMarkdown, markdownToHtml } = await import(
+    "@/lib/html-markdown"
+  );
+  const { htmlToText, textToHtml, translatableHtml } = await import(
+    "@/lib/translatable-html"
+  );
   // Translators keep HTML's markup, not Markdown's.
   const body = translatableHtml(markdownToHtml(content));
   const htmls = [textToHtml(article.title), ...body.segments];

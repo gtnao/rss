@@ -1,7 +1,6 @@
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
 import { feedLabel } from "@/domain/feed";
 import { appName } from "@/i18n/config";
-import { generateSubscriptions, parseSubscriptions } from "@/lib/opml";
 import { getPrisma } from "@/prisma/client";
 import { listSubscriptions } from "@/queries/feed";
 import { readSettings } from "@/queries/setting";
@@ -14,7 +13,7 @@ const maxBytes = 2_000_000;
 // The feeds followed, as a list other readers take (OPML).
 export async function loader() {
   const feeds = await listSubscriptions(getPrisma());
-  const xml = generateSubscriptions({
+  const xml = (await import("@/lib/opml")).generateSubscriptions({
     title: appName,
     subscriptions: feeds.map((feed) => ({
       title: feedLabel(feed),
@@ -38,7 +37,9 @@ export async function action({ request }: Route.ActionArgs) {
   if (!(file instanceof File) || file.size > maxBytes) {
     return { ok: false as const };
   }
-  const subscriptions = parseSubscriptions(await file.text());
+  const subscriptions = (await import("@/lib/opml")).parseSubscriptions(
+    await file.text(),
+  );
   if (subscriptions == null || subscriptions.length === 0) {
     return { ok: false as const };
   }
