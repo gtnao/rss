@@ -147,7 +147,7 @@ function Conversation({
             </div>
           </div>
         ) : (
-          <ChatMessages messages={messages} waiting={status === "submitted"} />
+          <ChatMessages messages={messages} busy={busy} />
         )}
         {error != null && (
           <Alert

@@ -7,11 +7,12 @@ import classes from "./chat-messages.module.css";
 
 type Props = {
   messages: UIMessage[];
-  // What was said has been sent and no reply has begun.
-  waiting: boolean;
+  // Whether a reply is being asked for or is arriving.
+  busy: boolean;
 };
 
-export function ChatMessages({ messages, waiting }: Props) {
+export function ChatMessages({ messages, busy }: Props) {
+  const waiting = busy && !showsProgress(messages.at(-1));
   const translate = useTranslations();
   const codeCopyLabels = {
     copy: translate("actions.copy"),
@@ -88,6 +89,22 @@ type Lookup = {
   detail: string;
   done: boolean;
 };
+
+// Whether the end of the conversation itself shows that the reply is under
+// way: text being written, or something being looked up. While it does not
+// (before the reply starts, between its steps, while the model thinks), the
+// reader is shown that it is awaited.
+function showsProgress(last: UIMessage | undefined): boolean {
+  const part = last?.role === "assistant" ? last.parts.at(-1) : undefined;
+  if (part == null) {
+    return false;
+  }
+  if (part.type === "text") {
+    return part.text !== "";
+  }
+  const lookup = lookupOf(part);
+  return lookup != null && !lookup.done;
+}
 
 // What the assistant looked up, from the part of its message that records
 // the use of a tool.
