@@ -7,6 +7,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
 import { getFeedSource } from "@/di/feed-source";
+import { getSiteIconSource } from "@/di/site-icon-source";
 import { feedUrlLength } from "@/domain/feed";
 import { getTranslations } from "@/i18n/translate";
 import { registerFeed } from "@/usecases/feed/register";
@@ -30,7 +31,11 @@ export async function action({ request }: Route.ActionArgs) {
     return actionFailure(translate("validation.invalid"));
   }
   const result = await registerFeed({
-    deps: { feedSource: getFeedSource(), feedFetchQueue: getFeedFetchQueue() },
+    deps: {
+      feedSource: getFeedSource(),
+      siteIconSource: getSiteIconSource(),
+      feedFetchQueue: getFeedFetchQueue(),
+    },
     input: parsed.data,
   });
   if (result.ok) {
@@ -51,8 +56,11 @@ export async function action({ request }: Route.ActionArgs) {
 export default function NewFeedPage({ actionData }: Route.ComponentProps) {
   const translate = useTranslations();
   return (
-    <PageContainer size="sm">
-      <PageHeader title={translate("pages.feeds.new.title")} />
+    <PageContainer width="form">
+      <PageHeader
+        title={translate("pages.feeds.new.title")}
+        description={translate("pages.feeds.new.description")}
+      />
       <NewFeedForm error={actionData?.failure.message} />
     </PageContainer>
   );

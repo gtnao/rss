@@ -1,12 +1,16 @@
-import { Container } from "@mantine/core";
 import type { ReactNode } from "react";
+import classes from "./page-container.module.css";
 
-type Props = { size?: "sm" | "md"; children: ReactNode };
+type Props = {
+  // What the page holds: text to read, a list to scan, or a form.
+  width?: "reading" | "list" | "form";
+  children: ReactNode;
+};
 
-export function PageContainer({ size = "md", children }: Props) {
+export function PageContainer({ width = "list", children }: Props) {
   return (
-    <Container size={size} px={0}>
+    <div className={classes.container} data-width={width}>
       {children}
-    </Container>
+    </div>
   );
 }

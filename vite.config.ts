@@ -16,6 +16,8 @@ export default defineConfig({
       "@mantine/code-highlight",
       "@mantine/core",
       "@mantine/hooks",
+      "@mantine/nprogress",
+      "@tabler/icons-react",
       "highlight.js/lib/common",
       "react-hook-form",
       "react-markdown",

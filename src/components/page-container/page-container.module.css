@@ -1,0 +1,23 @@
+.container {
+  margin-inline: auto;
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-md)
+    calc(var(--mantine-spacing-xl) * 3);
+
+  /* Mantine's md breakpoint, where the sidebar appears. */
+  @media (min-width: 62em) {
+    padding-inline: var(--mantine-spacing-xl);
+    padding-top: calc(var(--mantine-spacing-xl) * 1.5);
+  }
+
+  &[data-width="reading"] {
+    max-width: calc(var(--app-width-reading) + var(--mantine-spacing-xl) * 2);
+  }
+
+  &[data-width="list"] {
+    max-width: calc(var(--app-width-list) + var(--mantine-spacing-xl) * 2);
+  }
+
+  &[data-width="form"] {
+    max-width: calc(var(--app-width-form) + var(--mantine-spacing-xl) * 2);
+  }
+}

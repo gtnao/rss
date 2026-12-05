@@ -49,13 +49,18 @@ function codeLanguage(pre: Element): string | null {
   return null;
 }
 
-// The part of a web page that is its article, as Markdown. Returns null for a
-// page with nothing to read.
-export function readableMarkdown(input: {
+export type ReadablePage = { markdown: string; imageUrl: string | null };
+
+// The part of a web page that is its article, as Markdown, with the picture
+// the page offers for links to it. Returns null for a page with nothing to
+// read.
+export function readablePage(input: {
   html: string;
   url: string;
-}): string | null {
+}): ReadablePage | null {
   const page = parseHTML(input.html).document;
+  // Read before Readability, which takes the page apart.
+  const imageUrl = linkImage(page as unknown as Document, input.url);
   const article = new Readability(page as unknown as Document, {
     // A code block names its language in a class.
     keepClasses: true,
@@ -82,5 +87,19 @@ export function readableMarkdown(input: {
   const markdown = turndown
     .turndown(document.body as unknown as HTMLElement)
     .trim();
-  return markdown === "" ? null : markdown;
+  return markdown === "" ? null : { markdown, imageUrl };
+}
+
+function linkImage(page: Document, url: string): string | null {
+  for (const selector of [
+    'meta[property="og:image"]',
+    'meta[name="twitter:image"]',
+  ]) {
+    const value = page.querySelector(selector)?.getAttribute("content");
+    const image = value == null ? null : URL.parse(value.trim(), url);
+    if (image?.protocol === "https:" || image?.protocol === "http:") {
+      return image.href;
+    }
+  }
+  return null;
 }

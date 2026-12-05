@@ -1,5 +1,5 @@
 export type ArticleSourceResult =
-  | { ok: true; markdown: string }
+  | { ok: true; markdown: string; imageUrl: string | null }
   | { ok: false; reason: "unreachable" | "unreadable" };
 
 // Where an article's own page is read from.

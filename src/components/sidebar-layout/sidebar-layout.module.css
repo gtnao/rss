@@ -1,0 +1,8 @@
+.header {
+  border-bottom-color: var(--app-color-border);
+}
+
+.navbar {
+  background: var(--app-color-sidebar);
+  border-right-color: var(--app-color-border);
+}

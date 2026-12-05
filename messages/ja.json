@@ -7,7 +7,10 @@
     "open": "メニューを開く",
     "allArticles": "すべての記事",
     "feeds": "フィード",
-    "addFeed": "フィードを追加"
+    "addFeed": "フィードを追加",
+    "toggleColorScheme": "ライトとダークを切り替える",
+    "noFeeds": "フィードはまだありません",
+    "back": "戻る"
   },
   "actions": {
     "add": "追加",
@@ -40,17 +43,20 @@
         "fetchingDescription": "数秒かかります。取得できると自動で表示されます",
         "noContent": "本文を取得できませんでした",
         "noContentDescription": "元の記事を開いて読んでください"
-      }
+      },
+      "addFeed": "フィードを追加"
     },
     "feeds": {
       "new": {
         "title": "フィードを追加",
-        "urlDescription": "RSS か Atom のフィードの URL を入力してください"
+        "description": "読みたいサイトの RSS か Atom のフィードを登録すると、新しい記事を自動で集めます"
       },
       "detail": {
         "empty": "記事はまだありません",
         "fetching": "記事を取得しています",
-        "fetchingDescription": "数秒かかります。取得できると自動で表示されます"
+        "fetchingDescription": "数秒かかります。取得できると自動で表示されます",
+        "articleCount": "{count, number} 件の記事",
+        "openSite": "サイトを開く"
       }
     }
   },

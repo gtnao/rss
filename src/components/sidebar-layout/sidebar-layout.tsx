@@ -1,6 +1,7 @@
 import { AppShell, Burger, Group, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { type ReactNode, useEffect } from "react";
+import classes from "./sidebar-layout.module.css";
 
 type Props = {
   title: string;
@@ -9,6 +10,9 @@ type Props = {
   // Changes when the page does, which closes the navigation on a narrow
   // screen.
   locationKey: string;
+  // The header a narrow screen has in place of the sidebar. Left out on a
+  // page that brings its own way back.
+  withHeader?: boolean;
   children: ReactNode;
 };
 
@@ -17,6 +21,7 @@ export function SidebarLayout({
   openLabel,
   navbar,
   locationKey,
+  withHeader = true,
   children,
 }: Props) {
   const [opened, { toggle, close }] = useDisclosure();
@@ -24,22 +29,26 @@ export function SidebarLayout({
   useEffect(() => close(), [locationKey]);
   return (
     <AppShell
-      header={{ height: { base: 48, md: 0 } }}
-      navbar={{ width: 260, breakpoint: "md", collapsed: { mobile: !opened } }}
-      padding="md"
+      header={{ height: { base: withHeader ? 52 : 0, md: 0 } }}
+      navbar={{ width: 272, breakpoint: "md", collapsed: { mobile: !opened } }}
+      padding={0}
     >
-      <AppShell.Header hiddenFrom="md">
-        <Group h="100%" px="md" gap="sm">
+      <AppShell.Header
+        hiddenFrom="md"
+        className={classes.header}
+        display={withHeader ? undefined : "none"}
+      >
+        <Group h="100%" px="md" gap="sm" wrap="nowrap">
           <Burger
             opened={opened}
             onClick={toggle}
             size="sm"
             aria-label={openLabel}
           />
-          <Text fw={600}>{title}</Text>
+          <Text fw={700}>{title}</Text>
         </Group>
       </AppShell.Header>
-      <AppShell.Navbar p="sm">{navbar}</AppShell.Navbar>
+      <AppShell.Navbar className={classes.navbar}>{navbar}</AppShell.Navbar>
       <AppShell.Main>{children}</AppShell.Main>
     </AppShell>
   );

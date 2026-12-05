@@ -1,0 +1,80 @@
+/* The picture, shown whole, over a blurred copy of itself that fills the
+   width and runs up under the bar. */
+.hero {
+  position: relative;
+  margin-top: calc(var(--app-height-bar) * -1);
+  padding: calc(var(--app-height-bar) + var(--mantine-spacing-xl))
+    var(--mantine-spacing-md) var(--mantine-spacing-xl);
+  overflow: hidden;
+
+  /* The picture could not be loaded. */
+  &:not(:has(img)) {
+    display: none;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  /* Fades into the page instead of ending at an edge. */
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+
+  & img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
+    filter: blur(48px) saturate(1.5);
+    /* Past the edges, which a blur leaves transparent. */
+    transform: scale(1.25);
+  }
+}
+
+.cover {
+  position: relative;
+  display: block;
+  max-width: min(100%, var(--app-width-reading));
+  max-height: 24rem;
+  margin-inline: auto;
+  border-radius: var(--mantine-radius-lg);
+  box-shadow: var(--mantine-shadow-xl);
+}
+
+.header {
+  margin-bottom: calc(var(--mantine-spacing-xl) * 1.5);
+}
+
+.title {
+  font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.barTitle {
+  flex: 1;
+  min-width: 0;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+
+  /* Shown once the page's own title has scrolled away. */
+  &:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+.feed {
+  display: flex;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--app-color-accent-text);
+    }
+  }
+}

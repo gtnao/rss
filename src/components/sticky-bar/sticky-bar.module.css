@@ -1,0 +1,15 @@
+.bar {
+  position: sticky;
+  /* Below the app's own header where it has one. */
+  top: var(--app-shell-header-offset, 0rem);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  height: var(--app-height-bar);
+  padding-inline: var(--mantine-spacing-md);
+  background: color-mix(in srgb, var(--mantine-color-body) 60%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--app-color-border) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}

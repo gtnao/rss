@@ -1,5 +1,5 @@
 import { readText } from "@/adapters/http/read-text";
-import { readableMarkdown } from "@/lib/readable-markdown";
+import { readablePage } from "@/lib/readable-markdown";
 import type { ArticleSource } from "@/ports/article-source";
 
 type Config = { timeoutMs: number; maxBytes: number };
@@ -14,11 +14,11 @@ export function createHttpArticleSource(config: Config): ArticleSource {
       if (html == null) {
         return { ok: false, reason: "unreachable" };
       }
-      const markdown = readableMarkdown({ html, url });
-      if (markdown == null) {
+      const page = readablePage({ html, url });
+      if (page == null) {
         return { ok: false, reason: "unreadable" };
       }
-      return { ok: true, markdown };
+      return { ok: true, ...page };
     },
   };
 }

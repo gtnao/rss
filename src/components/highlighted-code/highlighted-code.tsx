@@ -5,9 +5,7 @@ import {
 } from "@mantine/code-highlight";
 // The languages most code is written in, not every one highlight.js knows.
 import hljs from "highlight.js/lib/common";
-// Mantine styles the block and leaves the colors of the code to a
-// highlight.js theme.
-import "highlight.js/styles/github.css";
+import classes from "./highlighted-code.module.css";
 
 type Props = {
   code: string;
@@ -25,9 +23,7 @@ export function HighlightedCode({ code, language, labels }: Props) {
         radius="sm"
         copyLabel={labels.copy}
         copiedLabel={labels.copied}
-        // The theme gives the code a background of its own, inside the one the
-        // block already has.
-        styles={{ code: { background: "transparent" } }}
+        classNames={{ code: classes.code }}
       />
     </CodeHighlightAdapterProvider>
   );

@@ -1,11 +1,16 @@
 import { feedTitle, normalizeFeedUrl } from "@/domain/feed";
 import type { FeedFetchQueue } from "@/ports/feed-fetch-queue";
 import type { FeedSource } from "@/ports/feed-source";
+import type { SiteIconSource } from "@/ports/site-icon-source";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
-  deps: { feedSource: FeedSource; feedFetchQueue: FeedFetchQueue };
+  deps: {
+    feedSource: FeedSource;
+    siteIconSource: SiteIconSource;
+    feedFetchQueue: FeedFetchQueue;
+  };
   input: { url: string };
 };
 
@@ -17,7 +22,8 @@ type Result = UsecaseResult<
   { feedId: string }
 >;
 
-// Reads the feed once, to refuse what is not a feed and to learn its title.
+// Reads the feed once, to refuse what is not a feed and to learn its title,
+// and its site once, for its icon.
 // Its articles are stored by the queue's consumer (fetchFeed), like every
 // later fetch.
 export async function registerFeed({ deps, input }: Args): Promise<Result> {
@@ -37,15 +43,15 @@ export async function registerFeed({ deps, input }: Args): Promise<Result> {
   if (!fetched.ok) {
     return { ok: false, failure: { kind: fetched.reason } };
   }
+  const siteUrl =
+    fetched.feed.siteUrl == null
+      ? null
+      : normalizeFeedUrl(fetched.feed.siteUrl);
+  // A feed without an icon is still a feed.
+  const iconUrl =
+    siteUrl == null ? null : await deps.siteIconSource.find({ siteUrl });
   const feed = await db.feed.create({
-    data: {
-      url,
-      title: feedTitle(fetched.feed.title),
-      siteUrl:
-        fetched.feed.siteUrl == null
-          ? null
-          : normalizeFeedUrl(fetched.feed.siteUrl),
-    },
+    data: { url, title: feedTitle(fetched.feed.title), siteUrl, iconUrl },
     select: { id: true },
   });
   // If this fails the feed stays without articles until the next scheduled

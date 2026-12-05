@@ -3,6 +3,8 @@ import { useMemo, useSyncExternalStore } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { HighlightedCode } from "@/components/highlighted-code";
+import { RemoteImage } from "@/components/remote-image";
+import classes from "./markdown.module.css";
 
 type Props = {
   children: string;
@@ -34,7 +36,7 @@ export function Markdown({ children, codeCopyLabels }: Props) {
     return null;
   }
   return (
-    <Typography style={{ overflowWrap: "anywhere" }}>
+    <Typography className={classes.prose}>
       <ReactMarkdown remarkPlugins={plugins} components={components}>
         {children}
       </ReactMarkdown>
@@ -49,15 +51,10 @@ function componentsWith(codeCopyLabels: Props["codeCopyLabels"]): Components {
     a: ({ node: _, ...props }) => (
       <a {...props} target="_blank" rel="noopener noreferrer" />
     ),
-    img: ({ node: _, alt, ...props }) => (
-      <img
-        {...props}
-        alt={alt ?? ""}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        style={{ maxWidth: "100%", height: "auto" }}
-      />
-    ),
+    img: ({ src, alt }) =>
+      typeof src === "string" ? (
+        <RemoteImage src={src} alt={alt ?? ""} />
+      ) : null,
     pre: ({ node, children }) => {
       const block = node?.children[0] as WrittenNode | undefined;
       // The tree ends every code block with a line break the writer did not
@@ -66,11 +63,13 @@ function componentsWith(codeCopyLabels: Props["codeCopyLabels"]): Components {
       return code === "" ? (
         <pre>{children}</pre>
       ) : (
-        <HighlightedCode
-          code={code}
-          language={languageOf(block)}
-          labels={codeCopyLabels}
-        />
+        <div className={classes.code}>
+          <HighlightedCode
+            code={code}
+            language={languageOf(block)}
+            labels={codeCopyLabels}
+          />
+        </div>
       );
     },
   };

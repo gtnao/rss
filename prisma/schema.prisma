@@ -13,6 +13,7 @@ model Feed {
   url       String      @unique
   title     String
   siteUrl   String?     @map("site_url")
+  iconUrl   String?     @map("icon_url")
   createdAt DateTime    @default(now()) @map("created_at")
   updatedAt DateTime    @updatedAt @map("updated_at")
   entries   FeedEntry[]
@@ -41,6 +42,8 @@ model Article {
   url         String       @unique
   title       String
   excerpt     String?
+  // The picture its page offers for links to it.
+  imageUrl    String?      @map("image_url")
   publishedAt DateTime?    @map("published_at")
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")

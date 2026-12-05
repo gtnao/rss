@@ -2,7 +2,7 @@ import type { Database } from "@/prisma/client";
 
 export async function listFeeds(db: Database) {
   return db.feed.findMany({
-    select: { id: true, title: true },
+    select: { id: true, title: true, iconUrl: true },
     orderBy: { id: "asc" },
   });
 }
@@ -10,6 +10,14 @@ export async function listFeeds(db: Database) {
 export async function findFeed(db: Database, input: { id: string }) {
   return db.feed.findUnique({
     where: { id: input.id },
-    select: { id: true, title: true, url: true, createdAt: true },
+    select: {
+      id: true,
+      title: true,
+      url: true,
+      siteUrl: true,
+      iconUrl: true,
+      createdAt: true,
+      _count: { select: { entries: true } },
+    },
   });
 }

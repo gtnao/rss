@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Group, Stack, TextInput } from "@mantine/core";
+import { IconRss } from "@tabler/icons-react";
 import { Controller, useForm } from "react-hook-form";
 import { useSubmit } from "react-router";
 import { useTranslations } from "use-intl";
@@ -41,11 +42,12 @@ export function NewFeedForm({ error }: Props) {
           render={({ field, fieldState }) => (
             <TextInput
               {...field}
+              size="md"
               type="url"
+              leftSection={<IconRss size={18} />}
               inputMode="url"
               autoComplete="off"
               label={translate("models.feed.fields.url")}
-              description={translate("pages.feeds.new.urlDescription")}
               placeholder="https://example.com/feed.xml"
               required
               error={fieldState.error?.message}

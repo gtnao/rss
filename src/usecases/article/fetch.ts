@@ -18,7 +18,8 @@ type Result = UsecaseResult<
 // Reads the article's own page and keeps what there is to read in it. Running
 // it again writes the same content over itself.
 export async function fetchArticle({ deps, input }: Args): Promise<Result> {
-  const article = await getPrisma().article.findUnique({
+  const db = getPrisma();
+  const article = await db.article.findUnique({
     where: { id: input.articleId },
     select: { id: true, url: true },
   });
@@ -32,6 +33,11 @@ export async function fetchArticle({ deps, input }: Args): Promise<Result> {
   await deps.articleContentStore.put({
     articleId: article.id,
     markdown: fetched.markdown,
+  });
+  // After the content: an article with a picture has its content.
+  await db.article.update({
+    where: { id: article.id },
+    data: { imageUrl: fetched.imageUrl },
   });
   return { ok: true };
 }
