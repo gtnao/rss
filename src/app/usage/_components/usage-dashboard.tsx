@@ -63,6 +63,10 @@ export function UsageDashboard({ usage }: Props) {
     requests: modelsShown.reduce((sum, each) => sum + each.requests, 0),
     inputTokens: modelsShown.reduce((sum, each) => sum + each.inputTokens, 0),
     outputTokens: modelsShown.reduce((sum, each) => sum + each.outputTokens, 0),
+    cachedInputTokens: modelsShown.reduce(
+      (sum, each) => sum + each.cachedInputTokens,
+      0,
+    ),
   };
   if (total.requests === 0 && translation == null) {
     return (
@@ -145,6 +149,7 @@ export function UsageDashboard({ usage }: Props) {
           detail={translate("tokensDetail", {
             input: compact(total.inputTokens),
             output: compact(total.outputTokens),
+            cached: compact(total.cachedInputTokens),
           })}
         />
         <Tile

@@ -507,7 +507,7 @@
       "empty": "まだ記録がありません",
       "emptyDescription": "チャット、要約、翻訳、おすすめの判定を使うと、ここに使用量が出ます",
       "tokens": "トークン",
-      "tokensDetail": "入力 {input} / 出力 {output}",
+      "tokensDetail": "入力 {input}（うちキャッシュ {cached}）/ 出力 {output}",
       "requests": "AI の呼び出し",
       "requestsDetail": "チャットは返信 1 回を 1 と数えます。AI での翻訳も含みます",
       "translations": "翻訳した記事",

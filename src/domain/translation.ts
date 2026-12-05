@@ -4,6 +4,18 @@ import { z } from "zod";
 export const translationEngines = ["google", "ai"] as const;
 export type TranslationEngine = (typeof translationEngines)[number];
 
+// What translates, given what this copy of the app can reach: the one
+// chosen where it can be had, or else the other. Null when neither can.
+export function resolveTranslationEngine(
+  chosen: TranslationEngine,
+  available: { service: boolean; ai: boolean },
+): TranslationEngine | null {
+  const has = (engine: TranslationEngine) =>
+    engine === "google" ? available.service : available.ai;
+  const other = chosen === "google" ? "ai" : "google";
+  return has(chosen) ? chosen : has(other) ? other : null;
+}
+
 // What a model is told to translate pieces of an article by.
 export function translationInstructions(language: string): string {
   const name =

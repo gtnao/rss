@@ -278,6 +278,9 @@ model Usage {
   // Done without being asked for, not by the reader's hand.
   automatic    Boolean  @default(false)
   inputTokens  Int      @default(0) @map("input_tokens")
+  // How much of what was read came from the provider's cache, where it
+  // tells.
+  cachedInputTokens Int @default(0) @map("cached_input_tokens")
   outputTokens Int      @default(0) @map("output_tokens")
   // What a translation is charged by.
   characters   Int      @default(0)

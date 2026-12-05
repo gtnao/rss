@@ -1,5 +1,6 @@
 import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
 import type { Settings } from "@/domain/settings";
+import { resolveTranslationEngine } from "@/domain/translation";
 import { htmlToMarkdown, markdownToHtml } from "@/lib/html-markdown";
 import {
   htmlToText,
@@ -16,8 +17,10 @@ type Args = {
   deps: {
     articleContentStore: ArticleContentStore;
     translator: Translator;
-    // The providers that can be asked here.
+    // The providers that can be asked here, and whether the translation
+    // service can.
     aiProviders: AiProvider[];
+    translationService: boolean;
   };
   input: {
     articleId: string;
@@ -40,11 +43,15 @@ type Result = UsecaseResult<
 export async function translateArticle({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
   // The model that translates, or null where the service does.
+  const engine = resolveTranslationEngine(input.settings.translationEngine, {
+    service: deps.translationService,
+    ai: deps.aiProviders.length > 0,
+  });
   const model =
-    input.settings.translationEngine === "ai"
+    engine === "ai"
       ? resolveAiModel(input.settings.translationModel, deps.aiProviders)
       : null;
-  if (input.settings.translationEngine === "ai" && model == null) {
+  if (engine == null || (engine === "ai" && model == null)) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
   const article = await db.article.findUnique({

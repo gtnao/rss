@@ -1,5 +1,6 @@
 import type { UIMessage } from "ai";
 import type { AiModel } from "@/domain/ai-model";
+import { historyPieces } from "@/domain/chat-history";
 import type { TokenUsage } from "@/domain/usage";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 
@@ -230,14 +231,29 @@ async function reply(args: {
       strict: true,
     })),
   ];
-  let input: unknown[] = args.messages.flatMap((message) => {
-    const text = message.parts
-      .flatMap((part) => (part.type === "text" ? [part.text] : []))
-      .join("\n\n");
-    return text === "" || message.role === "system"
+  // What was said so far, with what the tools gave along the way: told the
+  // same each turn, it is also what OpenAI reads from its cache.
+  let input: unknown[] = args.messages.flatMap((message) =>
+    message.role === "system"
       ? []
-      : [{ role: message.role, content: text }];
-  });
+      : historyPieces(message).flatMap((piece): unknown[] =>
+          piece.kind === "text"
+            ? [{ role: message.role, content: piece.text }]
+            : [
+                {
+                  type: "function_call",
+                  call_id: piece.callId,
+                  name: piece.name,
+                  arguments: JSON.stringify(piece.input),
+                },
+                {
+                  type: "function_call_output",
+                  call_id: piece.callId,
+                  output: piece.output,
+                },
+              ],
+        ),
+  );
   // What OpenAI keeps of the steps so far, which the next one continues.
   let previous: string | null = null;
   for (let step = 0; step < config.maxSteps; step++) {
@@ -358,12 +374,19 @@ function stepEvent(
       const taken = (
         JSON.parse(event.data) as {
           response: {
-            usage?: { input_tokens?: number; output_tokens?: number } | null;
+            usage?: {
+              input_tokens?: number;
+              output_tokens?: number;
+              input_tokens_details?: { cached_tokens?: number } | null;
+            } | null;
           };
         }
       ).response.usage;
       usage.inputTokens += taken?.input_tokens ?? 0;
       usage.outputTokens += taken?.output_tokens ?? 0;
+      usage.cachedInputTokens =
+        (usage.cachedInputTokens ?? 0) +
+        (taken?.input_tokens_details?.cached_tokens ?? 0);
       return null;
     }
     case "response.created":

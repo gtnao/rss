@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { UIMessage } from "ai";
+import { historyPieces } from "@/domain/chat-history";
 import type { TokenUsage } from "@/domain/usage";
 import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 
@@ -243,17 +244,7 @@ async function reply(args: {
   ];
   // What was said before, as text: what the tools gave then is not sent
   // again.
-  const conversation: Anthropic.Beta.BetaMessageParam[] = args.messages.flatMap(
-    (message) => {
-      const text = message.parts
-        .flatMap((part) => (part.type === "text" ? [part.text] : []))
-        .join("\n\n")
-        .trim();
-      return text === "" || message.role === "system"
-        ? []
-        : [{ role: message.role, content: text }];
-    },
-  );
+  const conversation = conversationOf(args.messages);
   const withFallback = fallbackModel.test(args.model);
   const cited = new Set<string>();
   let retries = 0;
@@ -261,9 +252,18 @@ async function reply(args: {
     const stream = client.beta.messages.stream({
       model: args.model,
       max_tokens: maxTokens,
-      system: args.system,
+      // Kept by Anthropic for the turns that follow: the tools and what the
+      // assistant is told, which every turn begins with, then the
+      // conversation as far as it has come.
+      system: [
+        {
+          type: "text",
+          text: args.system,
+          cache_control: { type: "ephemeral" },
+        },
+      ],
       tools,
-      messages: conversation,
+      messages: withCacheMark(conversation),
       ...(withFallback
         ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }
         : {}),
@@ -283,6 +283,9 @@ async function reply(args: {
         message.usage.input_tokens +
         (message.usage.cache_read_input_tokens ?? 0) +
         (message.usage.cache_creation_input_tokens ?? 0);
+      args.usage.cachedInputTokens =
+        (args.usage.cachedInputTokens ?? 0) +
+        (message.usage.cache_read_input_tokens ?? 0);
       args.usage.outputTokens += message.usage.output_tokens;
     } catch (error) {
       // A tool's input that could not be read, or a dropped connection, is
@@ -424,4 +427,97 @@ async function run(
     console.error("chat tool", name, error);
     return { error: "The tool failed." };
   }
+}
+
+// What was said so far as Anthropic takes it, with what the tools gave along
+// the way: a use of a tool closes the assistant's turn, and what it gave
+// comes back as the user's.
+function conversationOf(
+  messages: UIMessage[],
+): Anthropic.Beta.BetaMessageParam[] {
+  const conversation: Anthropic.Beta.BetaMessageParam[] = [];
+  for (const message of messages) {
+    if (message.role === "system") {
+      continue;
+    }
+    const pieces = historyPieces(message);
+    if (message.role === "user") {
+      const text = pieces
+        .flatMap((piece) => (piece.kind === "text" ? [piece.text] : []))
+        .join("\n\n");
+      if (text !== "") {
+        conversation.push({ role: "user", content: text });
+      }
+      continue;
+    }
+    let said: Anthropic.Beta.BetaContentBlockParam[] = [];
+    let given: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+    const close = () => {
+      if (said.length > 0) {
+        conversation.push({ role: "assistant", content: said });
+      }
+      if (given.length > 0) {
+        conversation.push({ role: "user", content: given });
+      }
+      said = [];
+      given = [];
+    };
+    for (const piece of pieces) {
+      if (piece.kind === "text") {
+        // Words after a tool was used belong to the next turn.
+        if (given.length > 0) {
+          close();
+        }
+        said.push({ type: "text", text: piece.text });
+      } else {
+        said.push({
+          type: "tool_use",
+          id: piece.callId,
+          name: piece.name,
+          input: piece.input,
+        });
+        given.push({
+          type: "tool_result",
+          tool_use_id: piece.callId,
+          content: piece.output,
+        });
+      }
+    }
+    close();
+  }
+  return conversation;
+}
+
+// The conversation with its last block marked to be kept, so that the next
+// turn reads all of it from the cache.
+function withCacheMark(
+  conversation: Anthropic.Beta.BetaMessageParam[],
+): Anthropic.Beta.BetaMessageParam[] {
+  const last = conversation.at(-1);
+  if (last == null || (last.role !== "user" && last.role !== "assistant")) {
+    return conversation;
+  }
+  const blocks: Anthropic.Beta.BetaContentBlockParam[] =
+    typeof last.content === "string"
+      ? [{ type: "text", text: last.content }]
+      : [...last.content];
+  const end = blocks.at(-1);
+  if (
+    end == null ||
+    (end.type !== "text" &&
+      end.type !== "tool_result" &&
+      end.type !== "tool_use")
+  ) {
+    return conversation;
+  }
+  return [
+    ...conversation.slice(0, -1),
+    {
+      role: last.role,
+      content: [
+        ...blocks.slice(0, -1),
+        { ...end, cache_control: { type: "ephemeral" } },
+      ],
+    },
+  ];
 }

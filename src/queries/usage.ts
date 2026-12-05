@@ -4,6 +4,7 @@ import type { Database } from "@/prisma/client";
 type Counts = {
   requests: number;
   inputTokens: number;
+  cachedInputTokens: number;
   outputTokens: number;
   characters: number;
 };
@@ -11,6 +12,7 @@ type Counts = {
 const none = (): Counts => ({
   requests: 0,
   inputTokens: 0,
+  cachedInputTokens: 0,
   outputTokens: 0,
   characters: 0,
 });
@@ -18,6 +20,7 @@ const none = (): Counts => ({
 function add(counts: Counts, row: Omit<Counts, "requests">): void {
   counts.requests += 1;
   counts.inputTokens += row.inputTokens;
+  counts.cachedInputTokens += row.cachedInputTokens;
   counts.outputTokens += row.outputTokens;
   counts.characters += row.characters;
 }
@@ -49,6 +52,7 @@ export async function readUsage(
       model: true,
       automatic: true,
       inputTokens: true,
+      cachedInputTokens: true,
       outputTokens: true,
       characters: true,
       createdAt: true,

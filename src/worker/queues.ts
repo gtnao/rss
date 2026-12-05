@@ -5,7 +5,7 @@ import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getArticleSource } from "@/di/article-source";
 import { getFeedSource } from "@/di/feed-source";
 import { getSummarizer } from "@/di/summarizer";
-import { getTranslator } from "@/di/translator";
+import { getTranslator, hasTranslationService } from "@/di/translator";
 import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
@@ -75,6 +75,7 @@ export const queueHandlers: Record<
           summarizer: getSummarizer(),
           translator: getTranslator(),
           aiProviders: getAiProviders(),
+          translationService: hasTranslationService(),
         },
         input: {
           articleId: job.data.articleId,

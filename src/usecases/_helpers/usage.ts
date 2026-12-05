@@ -19,6 +19,7 @@ export async function recordUsage(input: {
         model: input.model,
         automatic: input.automatic,
         inputTokens: input.tokens?.inputTokens ?? 0,
+        cachedInputTokens: input.tokens?.cachedInputTokens ?? 0,
         outputTokens: input.tokens?.outputTokens ?? 0,
         characters: input.characters ?? 0,
       },

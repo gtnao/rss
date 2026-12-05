@@ -54,7 +54,7 @@ import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getSummarizer } from "@/di/summarizer";
-import { getTranslator } from "@/di/translator";
+import { getTranslator, hasTranslationService } from "@/di/translator";
 import { isWrittenIn } from "@/domain/language";
 import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getTranslations } from "@/i18n/translate";
@@ -204,6 +204,7 @@ export async function action({ params, request }: Route.ActionArgs) {
             articleContentStore,
             translator: getTranslator(),
             aiProviders: getAiProviders(),
+            translationService: hasTranslationService(),
           },
           input: {
             articleId,

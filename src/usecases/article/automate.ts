@@ -20,6 +20,7 @@ type Args = {
     summarizer: Summarizer;
     translator: Translator;
     aiProviders: AiProvider[];
+    translationService: boolean;
   };
   input: {
     articleId: string;

@@ -14,15 +14,28 @@ export function getTranslator(): Translator {
   return {
     async translate(args) {
       if (args.model == null) {
-        service ??= createGoogleTranslator({
-          apiKey: env.GOOGLE_TRANSLATE_API_KEY,
-          timeoutMs: 20_000,
-        });
+        const apiKey = serviceKey();
+        if (apiKey == null) {
+          return null;
+        }
+        service ??= createGoogleTranslator({ apiKey, timeoutMs: 20_000 });
         return service.translate(args);
       }
       return (await of(args.model.provider)?.translate(args)) ?? null;
     },
   };
+}
+
+// The key of the translation service, where this copy of the app was given
+// one.
+function serviceKey(): string | null {
+  const key = (env as unknown as Record<string, string | undefined>)
+    .GOOGLE_TRANSLATE_API_KEY;
+  return key == null || key.trim() === "" ? null : key;
+}
+
+export function hasTranslationService(): boolean {
+  return serviceKey() != null;
 }
 
 function of(provider: AiProvider): Translator | null {

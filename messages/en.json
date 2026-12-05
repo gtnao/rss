@@ -507,7 +507,7 @@
       "empty": "Nothing recorded yet",
       "emptyDescription": "Use chat, summaries, translation or recommendations and the amounts appear here",
       "tokens": "Tokens",
-      "tokensDetail": "In {input} / out {output}",
+      "tokensDetail": "In {input} ({cached} cached) / out {output}",
       "requests": "AI requests",
       "requestsDetail": "A chat reply counts as one. Translations by AI are included",
       "translations": "Articles translated",
