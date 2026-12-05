@@ -1,13 +1,19 @@
 import type { Database } from "@/prisma/client";
 
-// The highlights of an article, in the order they were made.
+const commentSelect = {
+  select: { id: true, text: true, createdAt: true },
+  orderBy: { id: "asc" },
+} as const;
+
+// The highlights of an article, in the order they were made, each with the
+// comments on it.
 export async function listArticleHighlights(
   db: Database,
   input: { articleId: string },
 ) {
   return db.articleHighlight.findMany({
     where: { articleId: input.articleId },
-    select: { id: true, text: true, note: true, createdAt: true },
+    select: { id: true, text: true, comments: commentSelect },
     orderBy: { id: "asc" },
   });
 }
@@ -19,8 +25,7 @@ export async function listHighlightedArticles(db: Database) {
     select: {
       id: true,
       text: true,
-      note: true,
-      createdAt: true,
+      comments: commentSelect,
       article: {
         select: {
           id: true,
@@ -39,7 +44,11 @@ export async function listHighlightedArticles(db: Database) {
       id: string;
       title: string;
       url: string;
-      highlights: { id: string; text: string; note: string; createdAt: Date }[];
+      highlights: {
+        id: string;
+        text: string;
+        comments: { id: string; text: string; createdAt: Date }[];
+      }[];
     }
   >();
   for (const { article, ...highlight } of highlights) {

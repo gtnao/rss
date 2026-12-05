@@ -110,13 +110,15 @@
         "resummarize": "作り直す",
         "sameStory": "同じ話題の記事",
         "highlights": {
-          "title": "ハイライトとメモ",
           "add": "ハイライト",
-          "addNote": "メモを追加",
-          "editNote": "メモを編集",
-          "remove": "削除",
-          "note": "メモ",
-          "hint": "本文を選択するとハイライトできます"
+          "remove": "ハイライトを削除",
+          "comment": "コメント",
+          "comments": "コメント",
+          "commentsOn": "「{passage}」へのコメント",
+          "noComments": "コメントはまだありません",
+          "write": "コメントを追加",
+          "send": "送信",
+          "removeComment": "コメントを削除"
         }
       },
       "addFeed": "フィードを追加",
@@ -234,7 +236,7 @@
         "newFeedAutoTranslate": "届いた記事を{language}に翻訳",
         "newFeedAutoSummarize": "届いた記事を要約",
         "fetchInterval": "フィードを取りに行く間隔",
-        "fetchIntervalDescription": "30 分きざみで、30〜1440 分。フィードごとに別の間隔も決められます",
+        "fetchIntervalDescription": "{step, number} 分きざみで、{min, number}〜{max, number} 分。定期実行（wrangler.jsonc の cron）が {step, number} 分ごとのため、それより細かくはできません。フィードごとに別の間隔も決められます",
         "minutes": " 分",
         "manage": "フィードごとの間隔や状態はフィードの管理で"
       },
@@ -311,7 +313,7 @@
         "window": "判定する記事の新しさ",
         "windowDescription": "これより前に届いた記事は判定しません",
         "batch": "1 回に判定する件数",
-        "batchDescription": "30 分ごとの 1 回あたり",
+        "batchDescription": "定期実行 1 回あたりの件数です。定期実行は {minutes, number} 分ごとで、この間隔はデプロイ設定（wrangler.jsonc の cron）で決まり、画面からは変えられません",
         "articles": " 件",
         "minScore": "おすすめに並べる点数",
         "minScoreDescription": "0〜3 点のうち。2 で広め、3 で厳選",
@@ -626,7 +628,9 @@
         "summary": "要約",
         "recommendation": "おすすめの判定",
         "interests": "興味の推定",
-        "translation": "翻訳"
+        "translation": "翻訳",
+        "digest": "ダイジェスト",
+        "stories": "同じ話題の判定"
       },
       "otherModels": "その他",
       "inputTokens": "入力",
@@ -642,7 +646,8 @@
       "count": "回数",
       "cost": "推定コスト",
       "costDetail": "トークン数と文字数に単価を掛けた目安",
-      "costDetailUnpriced": "単価が不明なモデル {count, number} 件を除く目安"
+      "costDetailUnpriced": "単価が不明なモデル {count, number} 件を除く目安",
+      "otherPurposes": "その他"
     },
     "search": {
       "title": "検索",
@@ -669,7 +674,7 @@
       "title": "ハイライト",
       "export": "Markdown で書き出す",
       "empty": "ハイライトはまだありません",
-      "emptyDescription": "記事の本文を選択すると、その箇所をハイライトしてメモを付けられます"
+      "emptyDescription": "記事の本文を選択すると、その箇所をハイライトしてコメントを付けられます"
     }
   },
   "errors": {

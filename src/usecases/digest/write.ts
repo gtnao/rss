@@ -99,7 +99,7 @@ export async function writeDigest({ deps, input }: Args): Promise<Result> {
     return { ok: false, failure: { kind: "unavailable" } };
   }
   await recordUsage({
-    purpose: "summary",
+    purpose: "digest",
     provider: model.provider,
     model: model.name,
     automatic: !input.force,

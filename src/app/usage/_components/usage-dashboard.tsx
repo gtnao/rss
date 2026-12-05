@@ -39,6 +39,15 @@ const seriesColors = [
 // As many models as have a color of their own. The rest are shown together.
 const namedModels = seriesColors.length - 1;
 
+// The purposes with a color of their own in the chart. The rest, which ask
+// for little, are shown together.
+const namedPurposes: UsagePurpose[] = [
+  "chat",
+  "summary",
+  "translation",
+  "recommendation",
+];
+
 const tokensOf = (counts?: { inputTokens: number; outputTokens: number }) =>
   (counts?.inputTokens ?? 0) + (counts?.outputTokens ?? 0);
 
@@ -96,11 +105,26 @@ export function UsageDashboard({ usage }: Props) {
     of: (counts: Usage["days"][number]["counts"]) => number;
   }[] =
     breakdown === "purpose"
-      ? usagePurposes.map((purpose) => ({
-          name: purpose,
-          label: purposeLabel(purpose),
-          of: (counts) => tokensOf(counts[`purpose:${purpose}`]),
-        }))
+      ? [
+          ...namedPurposes.map((purpose) => ({
+            name: purpose,
+            label: purposeLabel(purpose),
+            of: (counts: Usage["days"][number]["counts"]) =>
+              tokensOf(counts[`purpose:${purpose}`]),
+          })),
+          {
+            name: "others",
+            label: translate("otherPurposes"),
+            of: (counts: Usage["days"][number]["counts"]) =>
+              usagePurposes
+                .filter((purpose) => !namedPurposes.includes(purpose))
+                .reduce(
+                  (sum, purpose) =>
+                    sum + tokensOf(counts[`purpose:${purpose}`]),
+                  0,
+                ),
+          },
+        ]
       : breakdown === "model"
         ? [
             ...named.map((each) => ({

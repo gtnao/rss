@@ -2,9 +2,11 @@
 export const usagePurposes = [
   "chat",
   "summary",
+  "translation",
   "recommendation",
   "interests",
-  "translation",
+  "digest",
+  "stories",
 ] as const;
 export type UsagePurpose = (typeof usagePurposes)[number];
 

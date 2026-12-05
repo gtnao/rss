@@ -14,17 +14,24 @@ export function createOpenAITextEmbedder(config: Config): TextEmbedder {
   return {
     async embed({ texts }) {
       if (texts.length === 0) {
-        return [];
+        return { vectors: [], provider: "openai", model, inputTokens: 0 };
       }
       try {
-        const { embeddings } = await embedMany({
+        const { embeddings, usage } = await embedMany({
           model: openai.embedding(model),
           values: texts,
           providerOptions: { openai: { dimensions } },
           abortSignal: AbortSignal.timeout(config.timeoutMs),
           maxRetries: 1,
         });
-        return embeddings.length === texts.length ? embeddings : null;
+        return embeddings.length === texts.length
+          ? {
+              vectors: embeddings,
+              provider: "openai",
+              model,
+              inputTokens: usage.tokens,
+            }
+          : null;
       } catch (error) {
         console.error("openai embed", error);
         return null;

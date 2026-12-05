@@ -73,7 +73,7 @@ import { translateArticle } from "@/usecases/article/translate";
 import { unclipArticle } from "@/usecases/article/unclip";
 import { storedMessage } from "@/usecases/chat/respond";
 import { ArticleActions } from "./_components/article-actions";
-import { HighlightArea, HighlightList } from "./_components/highlights";
+import { HighlightArea } from "./_components/highlights";
 import { actionSchema } from "./_helpers/action-schema";
 import type { Route } from "./+types/page";
 import classes from "./page.module.css";
@@ -122,7 +122,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     listArticleHighlights(getPrisma(), { articleId: article.id }),
   ]);
   return {
-    highlights: highlights.map(({ id, text, note }) => ({ id, text, note })),
+    // The passages marked: one with no passage is a comment on the whole,
+    // which the page of highlights shows.
+    highlights: highlights.filter((highlight) => highlight.text !== ""),
     // The articles of other feeds that tell the same story.
     sameStory,
     article: {
@@ -429,176 +431,174 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           </div>
         )}
 
-        <PageContainer width="reading">
-          <header className={classes.header}>
-            <Title order={1} className={classes.title} ref={title}>
-              {shownTitle}
-            </Title>
-            <Group gap="sm" mt="md" wrap="nowrap">
-              {article.feed != null && (
-                <Link
-                  to={routes.feeds.detail(article.feed.id)}
-                  className={classes.feed}
-                >
-                  <FeedAvatar feed={article.feed} size="xs" />
-                  <Text size="sm" fw={650} truncate>
-                    {article.feed.title}
+        <div
+          className={classes.body}
+          // Room is made in the margin for the comments on its passages.
+          data-commented={loaderData.highlights.length > 0 || undefined}
+        >
+          <PageContainer width="reading">
+            <header className={classes.header}>
+              <Title order={1} className={classes.title} ref={title}>
+                {shownTitle}
+              </Title>
+              <Group gap="sm" mt="md" wrap="nowrap">
+                {article.feed != null && (
+                  <Link
+                    to={routes.feeds.detail(article.feed.id)}
+                    className={classes.feed}
+                  >
+                    <FeedAvatar feed={article.feed} size="xs" />
+                    <Text size="sm" fw={650} truncate>
+                      {article.feed.title}
+                    </Text>
+                  </Link>
+                )}
+                {article.publishedAt != null && (
+                  <Text
+                    size="sm"
+                    c="dimmed"
+                    component="time"
+                    dateTime={article.publishedAt.toISOString()}
+                    style={{ flex: "none" }}
+                  >
+                    {format.dateTime(article.publishedAt, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </Text>
-                </Link>
-              )}
-              {article.publishedAt != null && (
-                <Text
-                  size="sm"
-                  c="dimmed"
-                  component="time"
-                  dateTime={article.publishedAt.toISOString()}
-                  style={{ flex: "none" }}
-                >
-                  {format.dateTime(article.publishedAt, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                )}
+              </Group>
+              {translated && (
+                <Text size="xs" c="dimmed" mt="xs">
+                  {translate("pages.articles.detail.translated")}
+                  <RedoButton
+                    label={translate("pages.articles.detail.retranslate")}
+                    pending={translating.state !== "idle"}
+                    onClick={() =>
+                      void translating.submit(
+                        { intent: "translate" },
+                        { method: "post" },
+                      )
+                    }
+                  />
                 </Text>
               )}
-            </Group>
-            {translated && (
-              <Text size="xs" c="dimmed" mt="xs">
-                {translate("pages.articles.detail.translated")}
-                <RedoButton
-                  label={translate("pages.articles.detail.retranslate")}
-                  pending={translating.state !== "idle"}
-                  onClick={() =>
-                    void translating.submit(
-                      { intent: "translate" },
-                      { method: "post" },
-                    )
-                  }
-                />
-              </Text>
+            </header>
+
+            {failure != null && !failure.ok && (
+              <Alert
+                color="red"
+                variant="light"
+                mb="lg"
+                icon={<IconAlertCircle size={18} />}
+              >
+                {failure.failure.message}
+              </Alert>
             )}
-          </header>
 
-          {failure != null && !failure.ok && (
-            <Alert
-              color="red"
-              variant="light"
-              mb="lg"
-              icon={<IconAlertCircle size={18} />}
-            >
-              {failure.failure.message}
-            </Alert>
-          )}
-
-          {article.embed != null && (
-            <div
-              className={classes.embed}
-              style={{ aspectRatio: article.embed.aspectRatio ?? 16 / 9 }}
-            >
-              <iframe
-                src={article.embed.url}
-                title={article.title}
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer"
-                // Someone else's page: it runs its own script, and can open
-                // links beside this page, but cannot lead this page away.
-                sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-              />
-            </div>
-          )}
-
-          {summary != null && !summaryHidden && (
-            <section className={classes.summary}>
-              <h2 className={classes.summaryTitle}>
-                <IconSparkles size={15} />
-                {translate("pages.articles.detail.summary")}
-                <RedoButton
-                  label={translate("pages.articles.detail.resummarize")}
-                  pending={summarizing.state !== "idle"}
-                  onClick={() =>
-                    void summarizing.submit(
-                      { intent: "summarize" },
-                      { method: "post" },
-                    )
-                  }
+            {article.embed != null && (
+              <div
+                className={classes.embed}
+                style={{ aspectRatio: article.embed.aspectRatio ?? 16 / 9 }}
+              >
+                <iframe
+                  src={article.embed.url}
+                  title={article.title}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer"
+                  // Someone else's page: it runs its own script, and can open
+                  // links beside this page, but cannot lead this page away.
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 />
-              </h2>
-              <Markdown codeCopyLabels={codeCopyLabels}>{summary}</Markdown>
-            </section>
-          )}
+              </div>
+            )}
 
-          {loaderData.sameStory.length > 0 && (
-            <section className={classes.summary}>
-              <h2 className={classes.summaryTitle}>
-                <IconFiles size={14} />
-                {translate("pages.articles.detail.sameStory")}
-              </h2>
-              <ul className={classes.sameStory}>
-                {loaderData.sameStory.map((other) => (
-                  <li key={other.id}>
-                    <Link to={routes.articles.detail(other.id)}>
-                      {other.title}
-                    </Link>
-                    {other.feedTitle != null && (
-                      <Text span size="xs" c="dimmed" ml={6}>
-                        {other.feedTitle}
-                      </Text>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+            {summary != null && !summaryHidden && (
+              <section className={classes.summary}>
+                <h2 className={classes.summaryTitle}>
+                  <IconSparkles size={15} />
+                  {translate("pages.articles.detail.summary")}
+                  <RedoButton
+                    label={translate("pages.articles.detail.resummarize")}
+                    pending={summarizing.state !== "idle"}
+                    onClick={() =>
+                      void summarizing.submit(
+                        { intent: "summarize" },
+                        { method: "post" },
+                      )
+                    }
+                  />
+                </h2>
+                <Markdown codeCopyLabels={codeCopyLabels}>{summary}</Markdown>
+              </section>
+            )}
 
-          {content != null ? (
-            <>
+            {loaderData.sameStory.length > 0 && (
+              <section className={classes.summary}>
+                <h2 className={classes.summaryTitle}>
+                  <IconFiles size={14} />
+                  {translate("pages.articles.detail.sameStory")}
+                </h2>
+                <ul className={classes.sameStory}>
+                  {loaderData.sameStory.map((other) => (
+                    <li key={other.id}>
+                      <Link to={routes.articles.detail(other.id)}>
+                        {other.title}
+                      </Link>
+                      {other.feedTitle != null && (
+                        <Text span size="xs" c="dimmed" ml={6}>
+                          {other.feedTitle}
+                        </Text>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {content != null ? (
               <HighlightArea
                 articleId={article.id}
-                highlights={loaderData.highlights.filter(
-                  (highlight) => highlight.text !== "",
-                )}
+                highlights={loaderData.highlights}
               >
                 <Markdown codeCopyLabels={codeCopyLabels}>
                   {translated ? translation.content : content}
                 </Markdown>
               </HighlightArea>
-              <HighlightList
-                articleId={article.id}
-                highlights={loaderData.highlights}
+            ) : awaitingContent ? (
+              <EmptyState
+                mt="xl"
+                icon={<Loader size="sm" />}
+                title={translate("pages.articles.detail.fetching")}
+                description={translate(
+                  "pages.articles.detail.fetchingDescription",
+                )}
               />
-            </>
-          ) : awaitingContent ? (
-            <EmptyState
-              mt="xl"
-              icon={<Loader size="sm" />}
-              title={translate("pages.articles.detail.fetching")}
-              description={translate(
-                "pages.articles.detail.fetchingDescription",
-              )}
-            />
-          ) : (
-            <EmptyState
-              mt="xl"
-              icon={<IconFileOff size={28} />}
-              title={translate("pages.articles.detail.noContent")}
-              description={translate(
-                "pages.articles.detail.noContentDescription",
-              )}
-            >
-              <EmptyState.Actions>
-                <Button
-                  component="a"
-                  href={article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  rightSection={<IconExternalLink size={16} />}
-                >
-                  {original}
-                </Button>
-              </EmptyState.Actions>
-            </EmptyState>
-          )}
-        </PageContainer>
+            ) : (
+              <EmptyState
+                mt="xl"
+                icon={<IconFileOff size={28} />}
+                title={translate("pages.articles.detail.noContent")}
+                description={translate(
+                  "pages.articles.detail.noContentDescription",
+                )}
+              >
+                <EmptyState.Actions>
+                  <Button
+                    component="a"
+                    href={article.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    rightSection={<IconExternalLink size={16} />}
+                  >
+                    {original}
+                  </Button>
+                </EmptyState.Actions>
+              </EmptyState>
+            )}
+          </PageContainer>
+        </div>
       </article>
       {openChat != null && (
         <aside className={classes.chat}>

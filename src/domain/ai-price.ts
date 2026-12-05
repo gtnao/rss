@@ -14,6 +14,10 @@ export type ModelPrice = z.infer<typeof modelPriceSchema>;
 // model's name begins: the longest beginning that fits is taken. They
 // change, and the reader can set their own.
 const listedPrices: [prefix: string, price: ModelPrice][] = [
+  [
+    "openai:text-embedding-3-small",
+    { input: 0.02, cachedInput: 0.02, output: 0 },
+  ],
   ["openai:gpt-5-nano", { input: 0.05, cachedInput: 0.005, output: 0.4 }],
   ["openai:gpt-5-mini", { input: 0.25, cachedInput: 0.025, output: 2 }],
   ["openai:gpt-5", { input: 1.25, cachedInput: 0.125, output: 10 }],

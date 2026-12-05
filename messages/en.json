@@ -110,13 +110,15 @@
         "resummarize": "Summarize again",
         "sameStory": "Other tellings of this story",
         "highlights": {
-          "title": "Highlights and notes",
           "add": "Highlight",
-          "addNote": "Add a note",
-          "editNote": "Edit the note",
-          "remove": "Remove",
-          "note": "Note",
-          "hint": "Select a passage above to highlight it"
+          "remove": "Remove the highlight",
+          "comment": "Comment",
+          "comments": "Comments",
+          "commentsOn": "Comments on “{passage}”",
+          "noComments": "No comments yet",
+          "write": "Add a comment",
+          "send": "Send",
+          "removeComment": "Delete the comment"
         }
       },
       "addFeed": "Add feed",
@@ -234,7 +236,7 @@
         "newFeedAutoTranslate": "Translate new articles into {language}",
         "newFeedAutoSummarize": "Summarize new articles",
         "fetchInterval": "Fetch feeds every",
-        "fetchIntervalDescription": "In steps of 30 minutes, from 30 to 1440. A feed can be given an interval of its own",
+        "fetchIntervalDescription": "In steps of {step, number} minutes, from {min, number} to {max, number}. The scheduled run (the cron trigger in wrangler.jsonc) comes every {step, number} minutes, so no finer. A feed can be given an interval of its own",
         "minutes": " min",
         "manage": "Each feed's own interval and state are under Manage feeds"
       },
@@ -311,7 +313,7 @@
         "window": "How new an article must be to be judged",
         "windowDescription": "Articles that arrived earlier are not judged",
         "batch": "Articles judged per run",
-        "batchDescription": "One run every 30 minutes",
+        "batchDescription": "How many in one scheduled run. Runs come every {minutes, number} minutes: that is the cron trigger in wrangler.jsonc, and cannot be changed from here",
         "articles": " articles",
         "minScore": "Score to be recommended",
         "minScoreDescription": "Out of 0–3. 2 lists more, 3 only the best",
@@ -626,7 +628,9 @@
         "summary": "Summaries",
         "recommendation": "Recommendations",
         "interests": "Interests",
-        "translation": "Translation"
+        "translation": "Translation",
+        "digest": "Digest",
+        "stories": "Story grouping"
       },
       "otherModels": "Others",
       "inputTokens": "In",
@@ -642,7 +646,8 @@
       "count": "Count",
       "cost": "Estimated cost",
       "costDetail": "Tokens and characters times the prices set",
-      "costDetailUnpriced": "Leaves out {count, plural, one {# model} other {# models}} with no price set"
+      "costDetailUnpriced": "Leaves out {count, plural, one {# model} other {# models}} with no price set",
+      "otherPurposes": "Others"
     },
     "search": {
       "title": "Search",
@@ -669,7 +674,7 @@
       "title": "Highlights",
       "export": "Export as Markdown",
       "empty": "No highlights yet",
-      "emptyDescription": "Select a passage in an article to highlight it and note something of it"
+      "emptyDescription": "Select a passage in an article to highlight it and comment on it"
     }
   },
   "errors": {

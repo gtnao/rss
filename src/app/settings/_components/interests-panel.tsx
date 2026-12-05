@@ -8,6 +8,7 @@ import {
   recommendationMinScoreRange,
   recommendationWindowRange,
   type Settings,
+  scheduleIntervalMinutes,
   settingInterestsLength,
 } from "@/domain/settings";
 import { SettingNumber, SettingSwitch, SettingText } from "./setting-fields";
@@ -148,7 +149,9 @@ export function InterestsPanel({ settings, available }: Props) {
         </SettingRow>
         <SettingRow
           label={translate("batch")}
-          description={translate("batchDescription")}
+          description={translate("batchDescription", {
+            minutes: scheduleIntervalMinutes,
+          })}
         >
           <SettingNumber
             name="recommendationBatchSize"

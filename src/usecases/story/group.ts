@@ -10,6 +10,7 @@ import {
 import type { TextEmbedder } from "@/ports/text-embedder";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
+import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
   deps: { textEmbedder: TextEmbedder };
@@ -53,6 +54,13 @@ export async function groupStories({ deps, input }: Args): Promise<Result> {
   if (embedded == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  await recordUsage({
+    purpose: "stories",
+    provider: embedded.provider,
+    model: embedded.model,
+    automatic: true,
+    tokens: { inputTokens: embedded.inputTokens, outputTokens: 0 },
+  });
   const known = (
     await db.articleVector.findMany({
       select: {
@@ -89,7 +97,7 @@ export async function groupStories({ deps, input }: Args): Promise<Result> {
   );
   let groupedCount = 0;
   for (const [index, article] of fresh.entries()) {
-    const encoded = encodeVector(embedded[index] ?? []);
+    const encoded = encodeVector(embedded.vectors[index] ?? []);
     const vector = decodeVector(encoded);
     const feedIds = feedsOf.get(article.id) ?? [];
     // The closest article of another feed: a feed does not tell a story

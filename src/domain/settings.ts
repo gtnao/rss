@@ -19,7 +19,14 @@ export const interestLearnIntervalRange = { min: 1, max: 30 };
 export const recommendationWindowRange = { min: 1, max: 30 };
 export const recommendationBatchRange = { min: 5, max: 100 };
 export const recommendationMinScoreRange = { min: 2, max: 3 };
-export const feedFetchIntervalRange = { min: 30, max: 1_440, step: 30 };
+// How often the scheduled work runs, in minutes: the Worker's cron trigger
+// in wrangler.jsonc, which this is kept in step with.
+export const scheduleIntervalMinutes = 30;
+export const feedFetchIntervalRange = {
+  min: scheduleIntervalMinutes,
+  max: 1_440,
+  step: scheduleIntervalMinutes,
+};
 export const listLinesRange = { min: 1, max: 8 };
 // How a list lays its articles out: a row each with its excerpt and picture,
 // a line each, or cards led by their pictures.
@@ -162,7 +169,10 @@ export const settingsSchema = z.object({
   recommendationMinScore: ranged(recommendationMinScoreRange, 2),
   // How many minutes pass before a feed is fetched again on schedule. The
   // schedule itself runs every half hour, so this is kept to its steps.
-  feedFetchIntervalMinutes: ranged(feedFetchIntervalRange, 30),
+  feedFetchIntervalMinutes: ranged(
+    feedFetchIntervalRange,
+    scheduleIntervalMinutes,
+  ),
   // How many lines of an article's excerpt, and of its summary, a list
   // shows.
   // How a list lays its articles out until the reader, looking at one,

@@ -137,6 +137,17 @@
 .reading {
   flex: 1;
   min-width: 0;
+  /* What is inside is laid out by how wide the article's column is, which
+     the conversation beside it narrows. */
+  container: reading / inline-size;
+}
+
+/* With comments on its passages and room for them, the article stands to
+   the left of the middle, and the comments in the margin it leaves. */
+.body[data-commented] {
+  @container reading (min-width: 66rem) {
+    padding-right: 18rem;
+  }
 }
 
 /* On a narrow screen there is no room beside the article: the conversation

@@ -1,15 +1,15 @@
-// How long a marked passage, and a note, can be.
+// How long a marked passage, and a comment on one, can be.
 export const highlightTextLength = { max: 2_000 };
-export const highlightNoteLength = { max: 2_000 };
+export const highlightCommentLength = { max: 2_000 };
 
 export type HighlightedArticle = {
   title: string;
   url: string;
-  highlights: { text: string; note: string }[];
+  highlights: { text: string; comments: { text: string }[] }[];
 };
 
 // The highlights as Markdown, to be kept elsewhere: each article under its
-// title, its passages as quotations with their notes below them.
+// title, its passages as quotations with the comments on them below.
 export function highlightsMarkdown(articles: HighlightedArticle[]): string {
   return articles
     .map((article) =>
@@ -25,7 +25,7 @@ export function highlightsMarkdown(articles: HighlightedArticle[]): string {
                     .map((line) => `> ${line}`)
                     .join("\n"),
                 ]),
-            ...(highlight.note === "" ? [] : [highlight.note]),
+            ...highlight.comments.map((comment) => comment.text),
           ].join("\n\n"),
         ),
       ].join("\n\n"),

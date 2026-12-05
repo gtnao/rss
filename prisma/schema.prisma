@@ -326,18 +326,31 @@ model ArticleVector {
   @@map("article_vectors")
 }
 
-// A passage of an article the reader marked, with what they noted of it. One
-// with no passage is a note on the article as a whole.
+// A passage of an article the reader marked, which they can comment on as
+// often as they like. One with no passage holds comments on the article as
+// a whole.
 model ArticleHighlight {
-  id        String   @id @default(uuid(7))
-  articleId String   @map("article_id")
-  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
-  // The passage, as it was selected. Empty for a note on the article.
+  id        String             @id @default(uuid(7))
+  articleId String             @map("article_id")
+  article   Article            @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  // The passage, as it was selected. Empty for the article as a whole.
   text      String
-  note      String   @default("")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  comments  HighlightComment[]
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
 
   @@index([articleId])
   @@map("article_highlights")
+}
+
+// Something the reader wrote of a marked passage.
+model HighlightComment {
+  id          String           @id @default(uuid(7))
+  highlightId String           @map("highlight_id")
+  highlight   ArticleHighlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  text        String
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  @@index([highlightId])
+  @@map("highlight_comments")
 }

@@ -68,9 +68,11 @@ export default function HighlightsPage({ loaderData }: Route.ComponentProps) {
                         {highlight.text}
                       </blockquote>
                     )}
-                    {highlight.note !== "" && (
-                      <p className={classes.note}>{highlight.note}</p>
-                    )}
+                    {highlight.comments.map((comment) => (
+                      <p key={comment.id} className={classes.note}>
+                        {comment.text}
+                      </p>
+                    ))}
                   </li>
                 ))}
               </ul>

@@ -49,7 +49,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 
-  .quote + & {
+  .quote ~ & {
     padding-left: calc(var(--mantine-spacing-sm) + 3px);
     color: var(--mantine-color-dimmed);
   }

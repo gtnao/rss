@@ -1,23 +1,19 @@
-import { highlightNoteLength, highlightTextLength } from "@/domain/highlight";
+import { highlightTextLength } from "@/domain/highlight";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
-type Args = {
-  // The passage marked, which is empty for a note on the article, and what
-  // is noted of it.
-  input: { articleId: string; text: string; note: string };
-};
+type Args = { input: { articleId: string; text: string } };
 
 type Result = UsecaseResult<
   { kind: "notFound" } | { kind: "empty" },
   { highlightId: string }
 >;
 
-// Marks a passage of the article, or notes something of the article.
+// Marks a passage of the article. Marking the same passage again gives the
+// mark there is.
 export async function addHighlight({ input }: Args): Promise<Result> {
   const text = input.text.trim().slice(0, highlightTextLength.max);
-  const note = input.note.trim().slice(0, highlightNoteLength.max);
-  if (text === "" && note === "") {
+  if (text === "") {
     return { ok: false, failure: { kind: "empty" } };
   }
   const db = getPrisma();
@@ -28,9 +24,15 @@ export async function addHighlight({ input }: Args): Promise<Result> {
   if (article == null) {
     return { ok: false, failure: { kind: "notFound" } };
   }
-  const highlight = await db.articleHighlight.create({
-    data: { articleId: article.id, text, note },
+  const marked = await db.articleHighlight.findFirst({
+    where: { articleId: article.id, text },
     select: { id: true },
   });
+  const highlight =
+    marked ??
+    (await db.articleHighlight.create({
+      data: { articleId: article.id, text },
+      select: { id: true },
+    }));
   return { ok: true, highlightId: highlight.id };
 }

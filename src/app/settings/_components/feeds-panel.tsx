@@ -66,7 +66,9 @@ export function FeedsPanel({ settings, available }: Props) {
       >
         <SettingRow
           label={translate("feeds.fetchInterval")}
-          description={translate("feeds.fetchIntervalDescription")}
+          description={translate("feeds.fetchIntervalDescription", {
+            ...feedFetchIntervalRange,
+          })}
         >
           <SettingNumber
             name="feedFetchIntervalMinutes"
