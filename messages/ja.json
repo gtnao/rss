@@ -23,7 +23,7 @@
     "clips": "クリップ",
     "outOfFolder": "フォルダの外へ",
     "recommended": "おすすめ",
-    "usage": "利用状況"
+    "usage": "AI 利用状況"
   },
   "actions": {
     "add": "追加",
@@ -356,7 +356,7 @@
       }
     },
     "usage": {
-      "title": "利用状況",
+      "title": "AI 利用状況",
       "description": "AI と翻訳をどれだけ使ったかの記録です。記録を始める前の分は含みません",
       "period": "期間",
       "days": "{count, number} 日",
