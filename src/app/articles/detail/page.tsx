@@ -238,7 +238,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   };
   const chatting = useFetcher<{ ok: boolean; chatId?: string }>();
   // The conversation beside the article is named in the address: it is
-  // still there after a reload, and going back closes it.
+  // still there after a reload.
   const [, setSearchParams] = useSearchParams();
   const showChat = useCallback(
     (chatId: string | null) =>
@@ -252,14 +252,19 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           }
           return next;
         },
-        // The article stays where it is being read.
-        { preventScrollReset: true },
+        // The article stays where it is being read, and going back still
+        // leaves it: opening and closing are not steps to go back through.
+        { preventScrollReset: true, replace: true },
       ),
     [setSearchParams],
   );
+  // A conversation just started is shown, once: what started it stays known
+  // after it is closed, and is not to open it again.
   const createdChatId = chatting.data?.chatId;
+  const shownCreatedChatId = useRef<string>(undefined);
   useEffect(() => {
-    if (createdChatId != null) {
+    if (createdChatId != null && shownCreatedChatId.current !== createdChatId) {
+      shownCreatedChatId.current = createdChatId;
       showChat(createdChatId);
     }
   }, [createdChatId, showChat]);
