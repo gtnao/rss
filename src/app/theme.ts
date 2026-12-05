@@ -53,6 +53,7 @@ export const baseVariables = {
     "--app-chart-2": "#f47230",
     "--app-chart-3": "#00b894",
     "--app-chart-4": "#f2a600",
+    "--app-chart-5": "#ee7fac",
   },
   dark: {
     "--app-color-sidebar": "var(--mantine-color-dark-8)",
@@ -65,5 +66,6 @@ export const baseVariables = {
     "--app-chart-2": "#e76624",
     "--app-chart-3": "#00a888",
     "--app-chart-4": "#d28e05",
+    "--app-chart-5": "#e24d8b",
   },
 };

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseAiModel } from "./ai-model";
 import { chatToolSettingsSchema } from "./chat-tool";
+import { translationEngines } from "./translation";
 
 export const settingInstructionsLength = { max: 2_000 };
 export const settingInterestsLength = { max: 3_000 };
@@ -45,6 +46,10 @@ export const settingsSchema = z.object({
   // The models asked.
   chatModel: model,
   summaryModel: model,
+  // What translates articles: the translation service, or a model, and
+  // then which.
+  translationEngine: z.enum(translationEngines).catch("google"),
+  translationModel: model,
   // Added to what the assistant, and the summarizer, are told: how the
   // reader wants to be answered.
   chatInstructions: instructions,

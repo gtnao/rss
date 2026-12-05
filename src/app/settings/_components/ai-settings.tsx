@@ -18,11 +18,14 @@ import {
   type Settings,
   settingInstructionsLength,
 } from "@/domain/settings";
+import { translationEngines } from "@/domain/translation";
 
 type AiSettings = Pick<
   Settings,
   | "chatModel"
   | "summaryModel"
+  | "translationEngine"
+  | "translationModel"
   | "chatInstructions"
   | "summaryInstructions"
   | "dailyAutoTranslations"
@@ -83,7 +86,9 @@ export function AiSettingsForm({ settings, providers, usedToday }: Props) {
       ? []
       : [{ group: translate("chosenBefore"), items: [chosen] }]),
   ];
-  const modelField = (key: "chatModel" | "summaryModel") => (
+  const modelField = (
+    key: "chatModel" | "summaryModel" | "translationModel",
+  ) => (
     <Select
       label={translate(key)}
       description={translate(`${key}Description`)}
@@ -144,6 +149,24 @@ export function AiSettingsForm({ settings, providers, usedToday }: Props) {
           set("summaryInstructions", event.currentTarget.value)
         }
       />
+      <Select
+        label={translate("translationEngine")}
+        description={translate("translationEngineDescription")}
+        allowDeselect={false}
+        data={translationEngines.map((engine) => ({
+          value: engine,
+          label: translate(`translationEngines.${engine}`),
+        }))}
+        value={draft.translationEngine}
+        onChange={(value) =>
+          set(
+            "translationEngine",
+            translationEngines.find((engine) => engine === value) ?? "google",
+          )
+        }
+        maw={420}
+      />
+      {draft.translationEngine === "ai" && modelField("translationModel")}
       <div>
         <Text fw={600} size="sm">
           {translate("automation")}

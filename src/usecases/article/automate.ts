@@ -112,6 +112,7 @@ export async function automateArticle({ deps, input }: Args): Promise<Result> {
             articleId: article.id,
             language: input.language,
             automatic: true,
+            settings: input.settings,
           },
         })
       : await summarizeArticle({

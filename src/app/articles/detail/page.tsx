@@ -193,11 +193,16 @@ export async function action({ params, request }: Route.ActionArgs) {
     // An article that was only a clip is gone with it.
     return kept ? { ok: true as const } : redirect(routes.clips.list);
   }
+  const settings = await readSettings(getPrisma());
   const result =
     input.intent === "translate"
       ? await translateArticle({
-          deps: { articleContentStore, translator: getTranslator() },
-          input: { articleId, language: locale, automatic: false },
+          deps: {
+            articleContentStore,
+            translator: getTranslator(),
+            aiProviders: getAiProviders(),
+          },
+          input: { articleId, language: locale, automatic: false, settings },
         })
       : await summarizeArticle({
           deps: {
@@ -209,7 +214,7 @@ export async function action({ params, request }: Route.ActionArgs) {
             articleId,
             language: locale,
             automatic: false,
-            settings: await readSettings(getPrisma()),
+            settings,
           },
         });
   if (result.ok) {

@@ -1,3 +1,5 @@
+import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
+import type { Settings } from "@/domain/settings";
 import { htmlToMarkdown, markdownToHtml } from "@/lib/html-markdown";
 import {
   htmlToText,
@@ -11,17 +13,23 @@ import type { UsecaseResult } from "@/usecases/_helpers/result";
 import { recordUsage } from "@/usecases/_helpers/usage";
 
 type Args = {
-  deps: { articleContentStore: ArticleContentStore; translator: Translator };
+  deps: {
+    articleContentStore: ArticleContentStore;
+    translator: Translator;
+    // The providers that can be asked here.
+    aiProviders: AiProvider[];
+  };
   input: {
     articleId: string;
     language: string;
     // Done without being asked for, not by the reader's hand.
     automatic: boolean;
+    settings: Pick<Settings, "translationEngine" | "translationModel">;
   };
 };
 
-// Whose translator the app asks.
-const translationProvider = "google";
+// The translation service the app asks when no model translates.
+const translationService = "google";
 
 type Result = UsecaseResult<
   { kind: "notFound" } | { kind: "noContent" } | { kind: "unavailable" }
@@ -31,6 +39,14 @@ type Result = UsecaseResult<
 // translates again and writes over what was there.
 export async function translateArticle({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
+  // The model that translates, or null where the service does.
+  const model =
+    input.settings.translationEngine === "ai"
+      ? resolveAiModel(input.settings.translationModel, deps.aiProviders)
+      : null;
+  if (input.settings.translationEngine === "ai" && model == null) {
+    return { ok: false, failure: { kind: "unavailable" } };
+  }
   const article = await db.article.findUnique({
     where: { id: input.articleId },
     select: { id: true, title: true },
@@ -50,19 +66,21 @@ export async function translateArticle({ deps, input }: Args): Promise<Result> {
   const translated = await deps.translator.translate({
     htmls,
     language: input.language,
+    model,
   });
   if (translated == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
   await recordUsage({
     purpose: "translation",
-    provider: translationProvider,
-    model: "",
+    provider: model?.provider ?? translationService,
+    model: model?.name ?? "",
+    ...(translated.usage == null ? {} : { tokens: translated.usage }),
     automatic: input.automatic,
-    // What was sent, markup included, which is what is charged.
+    // What was sent, markup included, which is what the service charges by.
     characters: htmls.reduce((total, html) => total + html.length, 0),
   });
-  const [title = "", ...segments] = translated;
+  const [title = "", ...segments] = translated.htmls;
   await deps.articleContentStore.putTranslation({
     articleId: article.id,
     markdown: htmlToMarkdown(body.assemble(segments).innerHTML),

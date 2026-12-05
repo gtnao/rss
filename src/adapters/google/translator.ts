@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { segmentBatches } from "@/domain/translation";
 import type { Translator } from "@/ports/translator";
 
 type Config = { apiKey: string; timeoutMs: number };
@@ -6,8 +7,7 @@ type Config = { apiKey: string; timeoutMs: number };
 const endpoint = "https://translation.googleapis.com/language/translate/v2";
 
 // What one request carries. Google takes more, but answers slower for it.
-const maxSegments = 100;
-const maxCharacters = 10_000;
+const batchLimit = { segments: 100, characters: 10_000 };
 
 const responseSchema = z.object({
   data: z.object({
@@ -47,7 +47,9 @@ export function createGoogleTranslator(config: Config): Translator {
   return {
     async translate({ htmls, language }) {
       const results = await Promise.all(
-        batches(htmls).map((batch) => request(batch, language)),
+        segmentBatches(htmls, batchLimit).map((batch) =>
+          request(batch, language),
+        ),
       );
       const translated: string[] = [];
       for (const result of results) {
@@ -56,29 +58,7 @@ export function createGoogleTranslator(config: Config): Translator {
         }
         translated.push(...result);
       }
-      return translated;
+      return { htmls: translated, usage: null };
     },
   };
-}
-
-function batches(htmls: string[]): string[][] {
-  const result: string[][] = [];
-  let batch: string[] = [];
-  let characters = 0;
-  for (const html of htmls) {
-    if (
-      batch.length > 0 &&
-      (batch.length >= maxSegments || characters + html.length > maxCharacters)
-    ) {
-      result.push(batch);
-      batch = [];
-      characters = 0;
-    }
-    batch.push(html);
-    characters += html.length;
-  }
-  if (batch.length > 0) {
-    result.push(batch);
-  }
-  return result;
 }

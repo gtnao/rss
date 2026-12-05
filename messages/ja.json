@@ -221,7 +221,15 @@
         "dailyAutoTranslations": "自動翻訳",
         "dailyAutoSummaries": "自動要約",
         "usedToday": "今日は {used, number} 本",
-        "saved": "保存しました"
+        "saved": "保存しました",
+        "translationEngine": "翻訳の方法",
+        "translationEngineDescription": "Google 翻訳は速く安定しています。AI は文脈に沿った自然な訳になりますが、遅く、トークンを使います",
+        "translationEngines": {
+          "google": "Google 翻訳",
+          "ai": "AI"
+        },
+        "translationModel": "翻訳のモデル",
+        "translationModelDescription": "変えたあとは、記事の「翻訳し直す」でやり直せます"
       },
       "font": "フォント",
       "fontDescription": "アプリ全体の文字に使います。端末にないフォントはこのアプリが配信し、表示に必要な文字の分だけ読み込みます",
@@ -426,11 +434,11 @@
       "tokens": "トークン",
       "tokensDetail": "入力 {input} / 出力 {output}",
       "requests": "AI の呼び出し",
-      "requestsDetail": "チャットは返信 1 回を 1 と数えます",
+      "requestsDetail": "チャットは返信 1 回を 1 と数えます。AI での翻訳も含みます",
       "translations": "翻訳した記事",
       "translationsDetail": "うち自動 {automatic}",
       "characters": "翻訳した文字数",
-      "charactersDetail": "Google 翻訳に送った文字数",
+      "charactersDetail": "翻訳に送った文字数",
       "tokensByDay": "日ごとのトークン",
       "breakdown": "内訳",
       "breakdowns": {
@@ -455,7 +463,8 @@
       "automatic": "自動",
       "charactersByDay": "日ごとの翻訳文字数",
       "noTokens": "この期間に AI の利用はありません",
-      "noTranslations": "この期間に翻訳はありません"
+      "noTranslations": "この期間に翻訳はありません",
+      "count": "回数"
     }
   },
   "errors": {

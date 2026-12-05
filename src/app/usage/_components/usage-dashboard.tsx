@@ -11,7 +11,7 @@ import {
 import { IconChartBar } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
-import { modelPurposes, type UsagePurpose } from "@/domain/usage";
+import { type UsagePurpose, usagePurposes } from "@/domain/usage";
 import type { Usage } from "@/queries/usage";
 import classes from "./usage-dashboard.module.css";
 
@@ -28,6 +28,7 @@ const seriesColors = [
   "var(--app-chart-2)",
   "var(--app-chart-3)",
   "var(--app-chart-4)",
+  "var(--app-chart-5)",
 ];
 // As many models as have a color of their own. The rest are shown together.
 const namedModels = seriesColors.length - 1;
@@ -52,13 +53,16 @@ export function UsageDashboard({ usage }: Props) {
   const translation = usage.byPurpose.find(
     (each) => each.purpose === "translation",
   );
-  const models = usage.byPurpose.filter(
-    (each) => each.purpose !== "translation",
+  // In the order the purposes are always shown in.
+  const purposes = usagePurposes.flatMap(
+    (purpose) => usage.byPurpose.find((each) => each.purpose === purpose) ?? [],
   );
+  // What was asked of models: a translation by the service names none.
+  const modelsShown = usage.byModel.filter((each) => each.model !== "");
   const total = {
-    requests: models.reduce((sum, each) => sum + each.requests, 0),
-    inputTokens: models.reduce((sum, each) => sum + each.inputTokens, 0),
-    outputTokens: models.reduce((sum, each) => sum + each.outputTokens, 0),
+    requests: modelsShown.reduce((sum, each) => sum + each.requests, 0),
+    inputTokens: modelsShown.reduce((sum, each) => sum + each.inputTokens, 0),
+    outputTokens: modelsShown.reduce((sum, each) => sum + each.outputTokens, 0),
   };
   if (total.requests === 0 && translation == null) {
     return (
@@ -73,7 +77,6 @@ export function UsageDashboard({ usage }: Props) {
 
   const purposeLabel = (purpose: string) =>
     translate(`purposes.${purpose as UsagePurpose}`);
-  const modelsShown = usage.byModel.filter((each) => each.model !== "");
   const named = modelsShown.slice(0, namedModels);
   const others = modelsShown.slice(namedModels);
   // The series of the chart of tokens, with how each reads a day's counts.
@@ -83,7 +86,7 @@ export function UsageDashboard({ usage }: Props) {
     of: (counts: Usage["days"][number]["counts"]) => number;
   }[] =
     breakdown === "purpose"
-      ? modelPurposes.map((purpose) => ({
+      ? usagePurposes.map((purpose) => ({
           name: purpose,
           label: purposeLabel(purpose),
           of: (counts) => tokensOf(counts[`purpose:${purpose}`]),
@@ -118,7 +121,7 @@ export function UsageDashboard({ usage }: Props) {
             name: direction,
             label: translate(direction),
             of: (counts) =>
-              modelPurposes.reduce(
+              usagePurposes.reduce(
                 (sum, purpose) =>
                   sum + (counts[`purpose:${purpose}`]?.[direction] ?? 0),
                 0,
@@ -202,7 +205,7 @@ export function UsageDashboard({ usage }: Props) {
             series={series.map((each, index) => ({
               name: each.name,
               label: each.label,
-              color: seriesColors[index] ?? "var(--app-chart-4)",
+              color: seriesColors[index] ?? "var(--app-chart-5)",
             }))}
             // A gap in the page's own color tells the parts of a bar apart.
             barProps={{
@@ -220,14 +223,14 @@ export function UsageDashboard({ usage }: Props) {
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{translate("purpose")}</Table.Th>
-                  <Table.Th ta="right">{translate("requests")}</Table.Th>
+                  <Table.Th ta="right">{translate("count")}</Table.Th>
                   <Table.Th ta="right">{translate("automatic")}</Table.Th>
                   <Table.Th ta="right">{translate("inputTokens")}</Table.Th>
                   <Table.Th ta="right">{translate("outputTokens")}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {models.map((each) => (
+                {purposes.map((each) => (
                   <Table.Tr key={each.purpose}>
                     <Table.Td>{purposeLabel(each.purpose)}</Table.Td>
                     <Table.Td ta="right">{number(each.requests)}</Table.Td>
