@@ -95,3 +95,15 @@
     aspect-ratio: 16 / 10;
   }
 }
+
+.mark {
+  flex: none;
+  color: var(--app-color-accent-text);
+}
+
+/* Where the next page is loaded from as it comes into view. */
+.more {
+  display: flex;
+  justify-content: center;
+  padding: var(--mantine-spacing-xl);
+}

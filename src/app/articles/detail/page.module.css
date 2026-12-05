@@ -78,3 +78,24 @@
     }
   }
 }
+
+/* Set apart from the article it was made from. */
+.summary {
+  margin-bottom: calc(var(--mantine-spacing-xl) * 1.5);
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-color-sidebar);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.summaryTitle {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin: 0 0 var(--mantine-spacing-xs);
+  color: var(--app-color-accent-text);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

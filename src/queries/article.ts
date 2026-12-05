@@ -1,16 +1,32 @@
 import type { Database } from "@/prisma/client";
 
-const pageSize = 100;
+const pageSize = 30;
 
 // The feed an article is shown as coming from: the first that listed it.
 const feedSelect = { id: true, title: true, iconUrl: true } as const;
 
-export async function listArticles(db: Database, input: { feedId?: string }) {
-  return db.article.findMany({
+export type ArticleFilter =
+  | { kind: "all" }
+  | { kind: "feed"; feedId: string }
+  | { kind: "favorite" }
+  | { kind: "readLater" };
+
+// A page of articles, newest first. The cursor is the id of the last article
+// of the page before; null asks for the first page.
+export async function listArticles(
+  db: Database,
+  input: { filter: ArticleFilter; cursor: string | null },
+) {
+  const { filter } = input;
+  const found = await db.article.findMany({
     where:
-      input.feedId == null
-        ? {}
-        : { entries: { some: { feedId: input.feedId } } },
+      filter.kind === "feed"
+        ? { entries: { some: { feedId: filter.feedId } } }
+        : filter.kind === "favorite"
+          ? { favorite: { isNot: null } }
+          : filter.kind === "readLater"
+            ? { readLater: { isNot: null } }
+            : {},
     select: {
       id: true,
       url: true,
@@ -19,11 +35,32 @@ export async function listArticles(db: Database, input: { feedId?: string }) {
       imageUrl: true,
       publishedAt: true,
       entries: { select: { feed: { select: feedSelect } }, take: 1 },
+      favorite: { select: { id: true } },
+      readLater: { select: { id: true } },
     },
     orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
-    take: pageSize,
+    ...(input.cursor == null ? {} : { cursor: { id: input.cursor }, skip: 1 }),
+    // One more than is shown, to learn whether there is a page after.
+    take: pageSize + 1,
   });
+  const articles = found.slice(0, pageSize).map((article) => ({
+    id: article.id,
+    url: article.url,
+    title: article.title,
+    excerpt: article.excerpt,
+    imageUrl: article.imageUrl,
+    publishedAt: article.publishedAt,
+    feed: article.entries[0]?.feed ?? null,
+    favorite: article.favorite != null,
+    readLater: article.readLater != null,
+  }));
+  return {
+    articles,
+    nextCursor: found.length > pageSize ? (articles.at(-1)?.id ?? null) : null,
+  };
 }
+
+export type ArticlePage = Awaited<ReturnType<typeof listArticles>>;
 
 export async function findArticle(db: Database, input: { id: string }) {
   return db.article.findUnique({
@@ -36,6 +73,10 @@ export async function findArticle(db: Database, input: { id: string }) {
       publishedAt: true,
       createdAt: true,
       entries: { select: { feed: { select: feedSelect } }, take: 1 },
+      favorite: { select: { id: true } },
+      readLater: { select: { id: true } },
+      translation: { select: { title: true } },
+      summary: { select: { text: true } },
     },
   });
 }

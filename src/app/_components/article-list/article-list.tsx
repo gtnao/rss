@@ -1,29 +1,34 @@
-import { Link } from "react-router";
-import { useFormatter } from "use-intl";
+import { Loader } from "@mantine/core";
+import { IconBookmarkFilled, IconStarFilled } from "@tabler/icons-react";
+import { Link, useLocation } from "react-router";
+import { useFormatter, useTranslations } from "use-intl";
 import { routes } from "@/app/_helpers/routes";
 import { RemoteImage } from "@/components/remote-image";
+import type { ArticlePage } from "@/queries/article";
 import classes from "./article-list.module.css";
+import { usePagedArticles } from "./use-paged-articles";
 
 type Props = {
-  articles: {
-    id: string;
-    title: string;
-    excerpt: string | null;
-    imageUrl: string | null;
-    publishedAt: Date | null;
-    entries: { feed: { title: string } }[];
-  }[];
+  // The first page. The rest is loaded as the list is scrolled.
+  page: ArticlePage;
   // Left out where every article is from the same feed.
   showFeed?: boolean;
 };
 
-export function ArticleList({ articles, showFeed = true }: Props) {
+export function ArticleList(props: Props) {
+  // A list starts over wherever it is navigated to, the same page included.
+  const { key } = useLocation();
+  return <PagedList key={key} {...props} />;
+}
+
+function PagedList({ page, showFeed = true }: Props) {
   const format = useFormatter();
+  const translate = useTranslations();
+  const { articles, hasMore, end } = usePagedArticles(page);
   return (
-    <ul className={classes.list}>
-      {articles.map((article) => {
-        const feed = showFeed ? article.entries[0]?.feed : undefined;
-        return (
+    <>
+      <ul className={classes.list}>
+        {articles.map((article) => (
           <li key={article.id}>
             <Link
               to={routes.articles.detail(article.id)}
@@ -31,8 +36,8 @@ export function ArticleList({ articles, showFeed = true }: Props) {
             >
               <div className={classes.body}>
                 <div className={classes.meta}>
-                  {feed != null && (
-                    <span className={classes.feed}>{feed.title}</span>
+                  {showFeed && article.feed != null && (
+                    <span className={classes.feed}>{article.feed.title}</span>
                   )}
                   {article.publishedAt != null && (
                     <time dateTime={article.publishedAt.toISOString()}>
@@ -43,6 +48,20 @@ export function ArticleList({ articles, showFeed = true }: Props) {
                         minute: "2-digit",
                       })}
                     </time>
+                  )}
+                  {article.favorite && (
+                    <IconStarFilled
+                      size={12}
+                      className={classes.mark}
+                      aria-label={translate("models.article.marks.favorite")}
+                    />
+                  )}
+                  {article.readLater && (
+                    <IconBookmarkFilled
+                      size={12}
+                      className={classes.mark}
+                      aria-label={translate("models.article.marks.readLater")}
+                    />
                   )}
                 </div>
                 <h2 className={classes.title}>{article.title}</h2>
@@ -55,8 +74,13 @@ export function ArticleList({ articles, showFeed = true }: Props) {
               )}
             </Link>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      {hasMore && (
+        <div ref={end} className={classes.more}>
+          <Loader size="sm" />
+        </div>
+      )}
+    </>
   );
 }

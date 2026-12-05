@@ -35,20 +35,24 @@ model FeedEntry {
 }
 
 // Holds only what was collected from the web. What the reader did with an
-// article (read it, later clip it) lives in its own table, so that fetching
-// never touches it.
+// article (read it, marked it) and what was made from it (a translation, a
+// summary) each live in their own table, so that fetching never touches them.
 model Article {
-  id          String       @id @default(uuid(7))
-  url         String       @unique
+  id          String              @id @default(uuid(7))
+  url         String              @unique
   title       String
   excerpt     String?
   // The picture its page offers for links to it.
-  imageUrl    String?      @map("image_url")
-  publishedAt DateTime?    @map("published_at")
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @updatedAt @map("updated_at")
+  imageUrl    String?             @map("image_url")
+  publishedAt DateTime?           @map("published_at")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
   entries     FeedEntry[]
   read        ArticleRead?
+  favorite    ArticleFavorite?
+  readLater   ArticleReadLater?
+  translation ArticleTranslation?
+  summary     ArticleSummary?
 
   @@index([publishedAt])
   @@map("articles")
@@ -61,4 +65,45 @@ model ArticleRead {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("article_reads")
+}
+
+model ArticleFavorite {
+  id        String   @id @default(uuid(7))
+  articleId String   @unique @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("article_favorites")
+}
+
+model ArticleReadLater {
+  id        String   @id @default(uuid(7))
+  articleId String   @unique @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("article_read_laters")
+}
+
+// The article in the reader's language. The translated text is kept with the
+// article's content, apart from the database.
+model ArticleTranslation {
+  id        String   @id @default(uuid(7))
+  articleId String   @unique @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  title     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("article_translations")
+}
+
+model ArticleSummary {
+  id        String   @id @default(uuid(7))
+  articleId String   @unique @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  // Markdown.
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("article_summaries")
 }

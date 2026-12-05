@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Alert,
   Button,
   EmptyState,
   Group,
@@ -9,13 +10,20 @@ import {
   Tooltip,
 } from "@mantine/core";
 import {
+  IconAlertCircle,
   IconArrowLeft,
   IconExternalLink,
   IconFileOff,
+  IconSparkles,
 } from "@tabler/icons-react";
-import { data, Link, useNavigate } from "react-router";
+import { useState } from "react";
+import { data, Link, useFetcher, useNavigate } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
+import {
+  type ActionFailure,
+  actionFailure,
+} from "@/app/_helpers/action-result";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { routes } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
@@ -25,8 +33,17 @@ import { PageContainer } from "@/components/page-container";
 import { RemoteImage } from "@/components/remote-image";
 import { StickyBar } from "@/components/sticky-bar";
 import { getArticleContentStore } from "@/di/article-content-store";
+import { getSummarizer } from "@/di/summarizer";
+import { getTranslator } from "@/di/translator";
+import { locale } from "@/i18n/config";
+import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle } from "@/queries/article";
+import { markArticle } from "@/usecases/article/mark";
+import { summarizeArticle } from "@/usecases/article/summarize";
+import { translateArticle } from "@/usecases/article/translate";
+import { ArticleActions } from "./_components/article-actions";
+import { actionSchema } from "./_helpers/action-schema";
 import type { Route } from "./+types/page";
 import classes from "./page.module.css";
 
@@ -47,9 +64,13 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (article == null) {
     throw data(null, { status: 404 });
   }
-  const content = await getArticleContentStore().get({
-    articleId: article.id,
-  });
+  const store = getArticleContentStore();
+  const [content, translatedContent] = await Promise.all([
+    store.get({ articleId: article.id }),
+    article.translation == null
+      ? null
+      : store.getTranslation({ articleId: article.id }),
+  ]);
   return {
     article: {
       url: article.url,
@@ -57,20 +78,96 @@ export async function loader({ params }: Route.LoaderArgs) {
       imageUrl: article.imageUrl,
       publishedAt: article.publishedAt,
       feed: article.entries[0]?.feed ?? null,
+      favorite: article.favorite != null,
+      readLater: article.readLater != null,
     },
     content,
+    translation:
+      article.translation == null || translatedContent == null
+        ? null
+        : { title: article.translation.title, content: translatedContent },
+    summary: article.summary?.text ?? null,
     awaitingContent:
       content == null &&
       Date.now() - article.createdAt.getTime() < fetchWindowMs,
   };
 }
 
+export async function action({ params, request }: Route.ActionArgs) {
+  const translate = getTranslations();
+  const parsed = actionSchema.safeParse(
+    Object.fromEntries(await request.formData()),
+  );
+  if (!parsed.success) {
+    return actionFailure(translate("validation.invalid"));
+  }
+  const articleId = params.articleId;
+  const input = parsed.data;
+  if (input.intent === "mark") {
+    const result = await markArticle({
+      input: { articleId, mark: input.mark, marked: input.marked },
+    });
+    if (!result.ok) {
+      throw data(null, { status: 404 });
+    }
+    return { ok: true as const };
+  }
+  const articleContentStore = getArticleContentStore();
+  const result =
+    input.intent === "translate"
+      ? await translateArticle({
+          deps: { articleContentStore, translator: getTranslator() },
+          input: { articleId, language: locale },
+        })
+      : await summarizeArticle({
+          deps: { articleContentStore, summarizer: getSummarizer() },
+          input: { articleId, language: locale },
+        });
+  if (result.ok) {
+    return { ok: true as const };
+  }
+  switch (result.failure.kind) {
+    case "notFound":
+      throw data(null, { status: 404 });
+    case "noContent":
+      return actionFailure(translate("errors.articleNoContent"));
+    case "unavailable":
+      return actionFailure(
+        translate(
+          input.intent === "translate"
+            ? "errors.translationUnavailable"
+            : "errors.summaryUnavailable",
+        ),
+      );
+  }
+}
+
+type ActionData = { ok: true } | ActionFailure;
+
 export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
   const format = useFormatter();
   const navigate = useNavigate();
-  const { article, content, awaitingContent } = loaderData;
+  const { article, content, translation, summary, awaitingContent } =
+    loaderData;
   useRefreshWhile(awaitingContent);
+  const favorite = useMark("favorite", article.favorite);
+  const readLater = useMark("readLater", article.readLater);
+  const translating = useFetcher<ActionData>();
+  const summarizing = useFetcher<ActionData>();
+  // Once there is a translation it is what is read, until the original is
+  // asked for.
+  const [originalShown, setOriginalShown] = useState(false);
+  const [summaryHidden, setSummaryHidden] = useState(false);
+  const translated = translation != null && !originalShown;
+  const shownTitle = translated ? translation.title : article.title;
+  const failure = [translating.data, summarizing.data].find(
+    (result) => result != null && !result.ok,
+  );
+  const codeCopyLabels = {
+    copy: translate("actions.copy"),
+    copied: translate("actions.copied"),
+  };
   const [title, titlePast] = useScrolledPast<HTMLHeadingElement>();
   const original = translate("pages.articles.detail.openOriginal");
   return (
@@ -101,19 +198,34 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           data-shown={titlePast || undefined}
           aria-hidden
         >
-          {article.title}
+          {shownTitle}
         </Text>
-        <Button
-          component="a"
-          href={article.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="default"
-          size="xs"
-          rightSection={<IconExternalLink size={14} />}
-        >
-          {original}
-        </Button>
+        <ArticleActions
+          url={article.url}
+          favorite={favorite}
+          readLater={readLater}
+          hasContent={content != null}
+          translation={{
+            shown: translation == null ? null : translated,
+            pending: translating.state !== "idle",
+            request: () =>
+              void translating.submit(
+                { intent: "translate" },
+                { method: "post" },
+              ),
+            show: (shown) => setOriginalShown(!shown),
+          }}
+          summary={{
+            shown: summary == null ? null : !summaryHidden,
+            pending: summarizing.state !== "idle",
+            request: () =>
+              void summarizing.submit(
+                { intent: "summarize" },
+                { method: "post" },
+              ),
+            show: (shown) => setSummaryHidden(!shown),
+          }}
+        />
       </StickyBar>
 
       {article.imageUrl != null && (
@@ -128,7 +240,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
       <PageContainer width="reading">
         <header className={classes.header}>
           <Title order={1} className={classes.title} ref={title}>
-            {article.title}
+            {shownTitle}
           </Title>
           <Group gap="sm" mt="md" wrap="nowrap">
             {article.feed != null && (
@@ -157,16 +269,37 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
               </Text>
             )}
           </Group>
+          {translated && (
+            <Text size="xs" c="dimmed" mt="xs">
+              {translate("pages.articles.detail.translated")}
+            </Text>
+          )}
         </header>
 
-        {content != null ? (
-          <Markdown
-            codeCopyLabels={{
-              copy: translate("actions.copy"),
-              copied: translate("actions.copied"),
-            }}
+        {failure != null && !failure.ok && (
+          <Alert
+            color="red"
+            variant="light"
+            mb="lg"
+            icon={<IconAlertCircle size={18} />}
           >
-            {content}
+            {failure.failure.message}
+          </Alert>
+        )}
+
+        {summary != null && !summaryHidden && (
+          <section className={classes.summary}>
+            <h2 className={classes.summaryTitle}>
+              <IconSparkles size={15} />
+              {translate("pages.articles.detail.summary")}
+            </h2>
+            <Markdown codeCopyLabels={codeCopyLabels}>{summary}</Markdown>
+          </section>
+        )}
+
+        {content != null ? (
+          <Markdown codeCopyLabels={codeCopyLabels}>
+            {translated ? translation.content : content}
           </Markdown>
         ) : awaitingContent ? (
           <EmptyState
@@ -200,4 +333,19 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
       </PageContainer>
     </article>
   );
+}
+
+// A mark on the article, shown as set from the click, before the server has
+// answered.
+function useMark(mark: "favorite" | "readLater", marked: boolean) {
+  const fetcher = useFetcher<ActionData>();
+  const pending = fetcher.formData?.get("marked");
+  return {
+    on: pending == null ? marked : pending === "true",
+    set: (on: boolean) =>
+      void fetcher.submit(
+        { intent: "mark", mark, marked: String(on) },
+        { method: "post" },
+      ),
+  };
 }

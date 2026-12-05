@@ -1,6 +1,8 @@
 export const routes = {
   articles: {
     list: "/",
+    favorites: "/favorites",
+    readLater: "/read-later",
     detail: (id: string) => `/articles/${encodeURIComponent(id)}`,
   },
   settings: "/settings",
@@ -9,3 +11,14 @@ export const routes = {
     detail: (id: string) => `/feeds/${encodeURIComponent(id)}`,
   },
 };
+
+// Where the page of a list after the cursor is loaded from: the list's own
+// address, which for the index page has to be named as such.
+export function nextPageHref(path: string, cursor: string): string {
+  const query = new URLSearchParams({ cursor });
+  return path === "/" ? `/?index&${query}` : `${path}?${query}`;
+}
+
+export function cursorOf(request: Request): string | null {
+  return new URL(request.url).searchParams.get("cursor");
+}

@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl";
 import { ArticleList } from "@/app/_components/article-list";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
 import { pageTitle } from "@/app/_helpers/page-title";
+import { cursorOf } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -22,13 +23,16 @@ export function meta({ loaderData }: Route.MetaArgs) {
     : [{ title: pageTitle(loaderData.feed.title) }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const db = getPrisma();
   const feed = await findFeed(db, { id: params.feedId });
   if (feed == null) {
     throw data(null, { status: 404 });
   }
-  const articles = await listArticles(db, { feedId: feed.id });
+  const page = await listArticles(db, {
+    filter: { kind: "feed", feedId: feed.id },
+    cursor: cursorOf(request),
+  });
   return {
     feed: {
       title: feed.title,
@@ -36,16 +40,16 @@ export async function loader({ params }: Route.LoaderArgs) {
       iconUrl: feed.iconUrl,
       articleCount: feed._count.entries,
     },
-    articles,
+    page,
     awaitingFirstFetch:
-      articles.length === 0 &&
+      page.articles.length === 0 &&
       Date.now() - feed.createdAt.getTime() < firstFetchWindowMs,
   };
 }
 
 export default function FeedPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
-  const { feed, articles, awaitingFirstFetch } = loaderData;
+  const { feed, page, awaitingFirstFetch } = loaderData;
   useRefreshWhile(awaitingFirstFetch);
   return (
     <PageContainer>
@@ -76,8 +80,8 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
           </Group>
         }
       />
-      {articles.length > 0 ? (
-        <ArticleList articles={articles} showFeed={false} />
+      {page.articles.length > 0 ? (
+        <ArticleList page={page} showFeed={false} />
       ) : awaitingFirstFetch ? (
         <EmptyState
           mt="xl"

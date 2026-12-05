@@ -7,10 +7,12 @@ import {
   Tooltip,
 } from "@mantine/core";
 import {
+  IconBookmark,
   IconInbox,
   IconPlus,
   IconRss,
   IconSettings,
+  IconStar,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
@@ -41,6 +43,16 @@ export function Navigation({ feeds }: Props) {
         to={routes.articles.list}
         icon={<IconInbox size={18} />}
         label={translate("navigation.allArticles")}
+      />
+      <Item
+        to={routes.articles.favorites}
+        icon={<IconStar size={18} />}
+        label={translate("navigation.favorites")}
+      />
+      <Item
+        to={routes.articles.readLater}
+        icon={<IconBookmark size={18} />}
+        label={translate("navigation.readLater")}
       />
 
       <Group justify="space-between" pl="sm" pr={4} mt="lg" mb={4}>

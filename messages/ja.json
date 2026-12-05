@@ -11,7 +11,9 @@
     "toggleColorScheme": "ライトとダークを切り替える",
     "noFeeds": "フィードはまだありません",
     "back": "戻る",
-    "settings": "設定"
+    "settings": "設定",
+    "favorites": "お気に入り",
+    "readLater": "あとで読む"
   },
   "actions": {
     "add": "追加",
@@ -31,6 +33,13 @@
       "fields": {
         "url": "URL"
       }
+    },
+    "article": {
+      "name": "記事",
+      "marks": {
+        "favorite": "お気に入り",
+        "readLater": "あとで読む"
+      }
     }
   },
   "pages": {
@@ -43,9 +52,31 @@
         "fetching": "本文を取得しています",
         "fetchingDescription": "数秒かかります。取得できると自動で表示されます",
         "noContent": "本文を取得できませんでした",
-        "noContentDescription": "元の記事を開いて読んでください"
+        "noContentDescription": "元の記事を開いて読んでください",
+        "addFavorite": "お気に入りに追加",
+        "removeFavorite": "お気に入りから外す",
+        "addReadLater": "あとで読むに追加",
+        "removeReadLater": "あとで読むから外す",
+        "translate": "日本語に翻訳",
+        "showOriginal": "原文を表示",
+        "showTranslation": "翻訳を表示",
+        "summarize": "要約する",
+        "showSummary": "要約を表示",
+        "hideSummary": "要約を隠す",
+        "summary": "要約",
+        "translated": "機械翻訳です"
       },
-      "addFeed": "フィードを追加"
+      "addFeed": "フィードを追加",
+      "favorite": {
+        "title": "お気に入り",
+        "empty": "お気に入りはまだありません",
+        "emptyDescription": "記事を開いて星を押すと、ここに並びます"
+      },
+      "readLater": {
+        "title": "あとで読む",
+        "empty": "あとで読む記事はありません",
+        "emptyDescription": "記事を開いてブックマークを押すと、ここに並びます"
+      }
     },
     "feeds": {
       "new": {
@@ -71,6 +102,9 @@
     "unexpected": "予期しないエラーが発生しました。時間をおいて、もう一度お試しください",
     "feedAlreadyRegistered": "このフィードは登録済みです",
     "feedUnreachable": "この URL にアクセスできませんでした",
-    "feedNotFeed": "この URL は RSS か Atom のフィードではありません"
+    "feedNotFeed": "この URL は RSS か Atom のフィードではありません",
+    "articleNoContent": "本文がないため実行できません",
+    "translationUnavailable": "翻訳できませんでした。時間をおいて、もう一度お試しください",
+    "summaryUnavailable": "要約できませんでした。時間をおいて、もう一度お試しください"
   }
 }

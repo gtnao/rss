@@ -1,0 +1,42 @@
+import { createOpenAI } from "@ai-sdk/openai";
+import { generateText } from "ai";
+import type { Summarizer } from "@/ports/summarizer";
+
+type Config = {
+  apiKey: string;
+  model: string;
+  timeoutMs: number;
+  // How much of an article is read. The rest is left out.
+  maxCharacters: number;
+};
+
+export function createOpenAISummarizer(config: Config): Summarizer {
+  const openai = createOpenAI({ apiKey: config.apiKey });
+  return {
+    async summarize({ title, markdown, language }) {
+      const languageName =
+        new Intl.DisplayNames(["en"], { type: "language" }).of(language) ??
+        language;
+      try {
+        const { text } = await generateText({
+          model: openai(config.model),
+          system: [
+            "You summarize an article for a reader deciding whether to read it in full.",
+            `Write in ${languageName}, whatever language the article is in.`,
+            "Answer with one sentence that says what the article is about, then a Markdown list of three to five points, each one sentence: what it claims, shows or concludes, with the specifics (names, numbers, versions) it gives.",
+            "Say only what the article says. No heading, no preamble, no closing remark.",
+          ].join("\n"),
+          prompt: `# ${title}\n\n${markdown.slice(0, config.maxCharacters)}`,
+          providerOptions: { openai: { reasoningEffort: "low" } },
+          abortSignal: AbortSignal.timeout(config.timeoutMs),
+          maxRetries: 1,
+        });
+        const summary = text.trim();
+        return summary === "" ? null : summary;
+      } catch (error) {
+        console.error("openai summarize", error);
+        return null;
+      }
+    },
+  };
+}

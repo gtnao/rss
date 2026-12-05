@@ -8,6 +8,8 @@ import {
 export default [
   layout("layout.tsx", [
     index("articles/page.tsx"),
+    route("favorites", "articles/favorites/page.tsx"),
+    route("read-later", "articles/read-later/page.tsx"),
     route("articles/:articleId", "articles/detail/page.tsx"),
     route("settings", "settings/page.tsx"),
     route("feeds/new", "feeds/new/page.tsx"),
