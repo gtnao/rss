@@ -37,6 +37,8 @@ type Props = {
   clipUnreadCount: number;
   // Of the unread articles that suit the reader's interests.
   recommendedCount: number;
+  // Whether there is a model to ask.
+  aiAvailable: boolean;
 };
 
 export function Navigation({
@@ -45,6 +47,7 @@ export function Navigation({
   unreadCount,
   clipUnreadCount,
   recommendedCount,
+  aiAvailable,
 }: Props) {
   const translate = useTranslations();
   return (
@@ -70,11 +73,14 @@ export function Navigation({
           icon={<IconSearch size={18} />}
           label={translate("navigation.search")}
         />
-        <Item
-          to={routes.digests}
-          icon={<IconNews size={18} />}
-          label={translate("navigation.digests")}
-        />
+        {/* Written by a model: not offered where there is none. */}
+        {aiAvailable && (
+          <Item
+            to={routes.digests}
+            icon={<IconNews size={18} />}
+            label={translate("navigation.digests")}
+          />
+        )}
         {/* Only once there is something to recommend: a reader who has the
           app make no recommendations never sees it. */}
         {recommendedCount > 0 && (

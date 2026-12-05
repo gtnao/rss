@@ -4,6 +4,7 @@ import { KeyboardShortcutHelp } from "@/app/_components/keyboard-shortcuts";
 import { Navigation } from "@/app/_components/navigation";
 import { readPreferences } from "@/app/_helpers/preferences";
 import { SidebarLayout } from "@/components/sidebar-layout";
+import { getAiProviders } from "@/di/ai-providers";
 import { feedLabel } from "@/domain/feed";
 import { translationLanguageOf } from "@/domain/settings";
 import { getPrisma } from "@/prisma/client";
@@ -42,6 +43,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     unreadCount: unread.total,
     clipUnreadCount: unread.clipped,
     recommendedCount: unread.recommended,
+    // Whether there is a model to ask: what only one can do is not offered
+    // without.
+    aiAvailable: getAiProviders().length > 0,
     keyboardShortcuts: preferences.keyboardShortcuts,
     // How much of each article a list shows.
     translationLanguage: translationLanguageOf(settings),
@@ -70,6 +74,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           unreadCount={loaderData.unreadCount}
           clipUnreadCount={loaderData.clipUnreadCount}
           recommendedCount={loaderData.recommendedCount}
+          aiAvailable={loaderData.aiAvailable}
         />
       }
       locationKey={location.key}

@@ -333,7 +333,7 @@
         "tools": {
           "searchArticles": {
             "label": "Search articles",
-            "description": "Find collected articles by title and excerpt"
+            "description": "Finds collected articles by their titles and text"
           },
           "getArticle": {
             "label": "Read an article",

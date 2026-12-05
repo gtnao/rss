@@ -333,7 +333,7 @@
         "tools": {
           "searchArticles": {
             "label": "記事の検索",
-            "description": "集めた記事をタイトルと抜粋から探す"
+            "description": "集めた記事をタイトルと本文から探す"
           },
           "getArticle": {
             "label": "記事を読む",
