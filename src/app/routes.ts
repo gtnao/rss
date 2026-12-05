@@ -24,6 +24,7 @@ export default [
     route("folders", "folders/route.ts"),
     route("folders/:folderId", "folders/detail/page.tsx"),
     route("feeds", "feeds/page.tsx"),
+    route("feeds/opml", "feeds/opml/route.ts"),
     route("feeds/refresh", "feeds/refresh/route.ts"),
     route("feeds/new", "feeds/new/page.tsx"),
     route("feeds/:feedId", "feeds/detail/page.tsx"),

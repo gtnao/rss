@@ -36,6 +36,8 @@ export const routes = {
     // Every feed with how it has fared of late.
     manage: "/feeds",
     new: "/feeds/new",
+    // The feeds as a list other readers take, to download and to send.
+    opml: "/feeds/opml",
     // Where every feed is asked to be fetched now.
     refresh: "/feeds/refresh",
     detail: (id: string) => `/feeds/${encodeURIComponent(id)}`,

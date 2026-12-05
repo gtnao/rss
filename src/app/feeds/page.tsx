@@ -12,6 +12,7 @@ import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { listFeedHealth } from "@/queries/feed";
 import { FeedIntervalSelect } from "./_components/feed-interval-select";
+import { OpmlActions } from "./_components/opml-actions";
 import type { Route } from "./+types/page";
 
 export function meta() {
@@ -56,6 +57,7 @@ export default function FeedsPage({ loaderData }: Route.ComponentProps) {
       <PageHeader
         title={translate("title")}
         description={translate("description", { days: feedHistoryDays })}
+        actions={<OpmlActions />}
       />
       <Table.ScrollContainer minWidth={760}>
         <Table verticalSpacing="sm" styles={{ th: { whiteSpace: "nowrap" } }}>

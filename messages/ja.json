@@ -187,7 +187,13 @@
         "opened": "開いた割合",
         "interval": "更新の間隔",
         "suggested": "投稿頻度からの目安: {interval}",
-        "apply": "適用"
+        "apply": "適用",
+        "opml": {
+          "import": "OPML を取り込む",
+          "export": "OPML を書き出す",
+          "imported": "{added, number} 件を追加しました（{skipped, number} 件は購読済みなどで省略）。記事はこれから取得します",
+          "failed": "OPML として読み取れませんでした"
+        }
       }
     },
     "settings": {

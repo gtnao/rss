@@ -4,6 +4,7 @@ import { getArticleContentStore } from "@/di/article-content-store";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getArticleSource } from "@/di/article-source";
 import { getFeedSource } from "@/di/feed-source";
+import { getSiteIconSource } from "@/di/site-icon-source";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator, hasTranslationService } from "@/di/translator";
 import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
@@ -41,6 +42,7 @@ export const queueHandlers: Record<
       deps: {
         feedSource: getFeedSource(),
         articleFetchQueue: getArticleFetchQueue(),
+        siteIconSource: getSiteIconSource(),
       },
       input: { ...job.data, itemLimit: settings.feedItemLimit },
     });

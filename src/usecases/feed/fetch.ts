@@ -4,13 +4,19 @@ import {
   articleTitle,
   normalizeArticleUrl,
 } from "@/domain/article";
+import { normalizeFeedUrl } from "@/domain/feed";
 import type { ArticleFetchQueue } from "@/ports/article-fetch-queue";
 import type { FeedSource, FetchedFeedItem } from "@/ports/feed-source";
+import type { SiteIconSource } from "@/ports/site-icon-source";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
-  deps: { feedSource: FeedSource; articleFetchQueue: ArticleFetchQueue };
+  deps: {
+    feedSource: FeedSource;
+    articleFetchQueue: ArticleFetchQueue;
+    siteIconSource: SiteIconSource;
+  };
   // older: instead of the feed's newest entries, the next ones down its list
   // that it has not been taken from yet.
   // itemLimit: how many entries one fetch takes, which bounds the work it
@@ -29,7 +35,13 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
   const db = getPrisma();
   const feed = await db.feed.findUnique({
     where: { id: input.feedId },
-    select: { id: true, url: true, linkPattern: true },
+    select: {
+      id: true,
+      url: true,
+      linkPattern: true,
+      siteUrl: true,
+      iconUrl: true,
+    },
   });
   if (feed == null) {
     return { ok: false, failure: { kind: "notFound" } };
@@ -105,9 +117,19 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
     });
   }
   // Last: a feed read as of a time has all it listed then.
+  // A feed followed without being read first (from a list of subscriptions)
+  // has its site and picture found now.
+  const siteUrl =
+    feed.siteUrl ??
+    (fetched.feed.siteUrl == null
+      ? null
+      : normalizeFeedUrl(fetched.feed.siteUrl));
+  const iconUrl =
+    feed.iconUrl ??
+    (siteUrl == null ? null : await deps.siteIconSource.find({ siteUrl }));
   await db.feed.update({
     where: { id: feed.id },
-    data: { fetchedAt: new Date(), fetchFailure: null },
+    data: { fetchedAt: new Date(), fetchFailure: null, siteUrl, iconUrl },
   });
   return { ok: true, addedArticleCount: added.length };
 }

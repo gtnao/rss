@@ -187,7 +187,13 @@
         "opened": "Opened",
         "interval": "Fetched every",
         "suggested": "Suits how often it posts: {interval}",
-        "apply": "Apply"
+        "apply": "Apply",
+        "opml": {
+          "import": "Import OPML",
+          "export": "Export OPML",
+          "imported": "Added {added, number} (skipped {skipped, number} already followed or unusable). Their articles are being fetched",
+          "failed": "That could not be read as OPML"
+        }
       }
     },
     "settings": {
