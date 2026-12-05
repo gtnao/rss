@@ -24,9 +24,7 @@ import {
   IconStarFilled,
 } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
-import { Link } from "react-router";
 import { useTranslations } from "use-intl";
-import { routes } from "@/app/_helpers/routes";
 
 type Toggle = { on: boolean; set: (on: boolean) => void };
 
@@ -54,6 +52,8 @@ type Props = {
   // The conversations about the article, and how a new one is begun.
   chats: { id: string; title: string | null }[];
   onNewChat: () => void;
+  // Opens a conversation had before, beside the article.
+  onOpenChat: (chatId: string) => void;
   // Without content there is nothing to translate or summarize.
   hasContent: boolean;
 };
@@ -175,8 +175,7 @@ export function ArticleActions(props: Props) {
             {props.chats.map((chat) => (
               <Menu.Item
                 key={chat.id}
-                component={Link}
-                to={routes.chats.detail(chat.id)}
+                onClick={() => props.onOpenChat(chat.id)}
               >
                 <Text span inherit truncate display="block">
                   {chat.title ?? translate("untitledChat")}

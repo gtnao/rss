@@ -27,6 +27,9 @@ const actionSchema = z.discriminatedUnion("intent", [
     intent: z.literal("create"),
     // The article the conversation is to be about.
     articleId: z.uuid().optional(),
+    // Present to be told the conversation instead of being led to its
+    // page: for one opened where the reader already is.
+    stay: z.literal("true").optional(),
   }),
   z.object({ intent: z.literal("delete"), chatId: z.uuid() }),
 ]);
@@ -56,7 +59,9 @@ export async function action({ request }: Route.ActionArgs) {
   if (!result.ok) {
     throw data(null, { status: 404 });
   }
-  return redirect(routes.chats.detail(result.chatId));
+  return parsed.data.stay === "true"
+    ? { ok: true as const, chatId: result.chatId }
+    : redirect(routes.chats.detail(result.chatId));
 }
 
 export default function ChatsPage({ loaderData }: Route.ComponentProps) {

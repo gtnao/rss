@@ -95,7 +95,11 @@
         "addClip": "クリップする",
         "removeClip": "クリップから外す",
         "deleteClip": "クリップを削除",
-        "deleteClipDescription": "この記事はクリップとしてだけ保存されています。削除すると、本文、翻訳、要約も消えます。"
+        "deleteClipDescription": "この記事はクリップとしてだけ保存されています。削除すると、本文、翻訳、要約も消えます。",
+        "chatPanel": {
+          "full": "チャットだけを開く",
+          "close": "チャットを閉じる"
+        }
       },
       "addFeed": "フィードを追加",
       "favorite": {

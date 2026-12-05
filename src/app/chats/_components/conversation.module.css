@@ -1,0 +1,96 @@
+/* A column with the composer at its bottom however little has been said. */
+.conversation {
+  display: flex;
+  flex-direction: column;
+
+  /* The page: as tall as the screen below the app's header, and growing
+     with what is said. */
+  &[data-variant="page"] {
+    min-height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+  }
+
+  /* A box beside something else: as tall as the box, with what is said
+     scrolling inside. */
+  &[data-variant="panel"] {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.scroller {
+  flex: 1;
+
+  [data-variant="panel"] > & {
+    min-height: 0;
+    overflow-y: auto;
+    /* Scrolled to its end, it does not go on to scroll the page behind. */
+    overscroll-behavior: contain;
+  }
+}
+
+.boxed {
+  padding: var(--mantine-spacing-md);
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  margin-top: 12vh;
+
+  [data-variant="panel"] & {
+    margin-top: var(--mantine-spacing-md);
+  }
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  align-items: flex-start;
+}
+
+.suggestion {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--mantine-radius-xl);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--app-color-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+  }
+}
+
+/* What the page scrolls to, clear of the composer. */
+.end {
+  height: 1px;
+  scroll-margin-bottom: 8rem;
+}
+
+.composer {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+    calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--mantine-color-body) 75%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+.composerInner {
+  max-width: var(--app-width-reading);
+  margin-inline: auto;
+}

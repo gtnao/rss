@@ -114,3 +114,54 @@
     border: 0;
   }
 }
+
+/* The article, and beside it the conversation about it when one is open. */
+.split {
+  display: flex;
+  align-items: flex-start;
+}
+
+.reading {
+  flex: 1;
+  min-width: 0;
+}
+
+/* On a narrow screen there is no room beside the article: the conversation
+   comes up over its lower part, and the article is back whole when it is
+   closed. */
+.chat {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  height: 78dvh;
+  border-top: 1px solid var(--app-color-border);
+  border-radius: var(--mantine-radius-lg) var(--mantine-radius-lg) 0 0;
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xl);
+
+  /* Beside the article, as tall as the screen, staying while it scrolls. */
+  @media (min-width: 64em) {
+    position: sticky;
+    top: var(--app-shell-header-offset, 0rem);
+    z-index: auto;
+    flex: none;
+    width: clamp(20rem, 32vw, 30rem);
+    height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+    border-top: 0;
+    border-left: 1px solid var(--app-color-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.chatBar {
+  display: flex;
+  flex: none;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  height: var(--app-height-bar);
+  padding-inline: var(--mantine-spacing-md) var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--app-color-border);
+}

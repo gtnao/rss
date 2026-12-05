@@ -1,9 +1,15 @@
+// Names, in an article's address, the conversation open beside it.
+export const articleChatParam = "chat";
+
 export const routes = {
   articles: {
     list: "/",
     favorites: "/favorites",
     readLater: "/read-later",
     detail: (id: string) => `/articles/${encodeURIComponent(id)}`,
+    // The article with a conversation about it open beside it.
+    chat: (id: string, chatId: string) =>
+      `/articles/${encodeURIComponent(id)}?${articleChatParam}=${encodeURIComponent(chatId)}`,
     // Where articles are marked read apart from their own pages.
     reads: "/articles/reads",
   },
