@@ -317,6 +317,38 @@
           "markArticle": {
             "label": "Mark an article",
             "description": "Change read, favorite and read later"
+          },
+          "markAllRead": {
+            "label": "Mark all as read",
+            "description": "Mark the unread articles of a feed, a folder or everything as read"
+          },
+          "summarizeArticle": {
+            "label": "Summarize an article",
+            "description": "Summarize an article and keep the summary. Uses AI tokens"
+          },
+          "updateFeed": {
+            "label": "Change a feed",
+            "description": "Change its name, pause it, and switch automatic translation and summaries"
+          },
+          "moveFeed": {
+            "label": "Move a feed",
+            "description": "Put a feed in a folder, or take it out"
+          },
+          "removeFeed": {
+            "label": "Delete a feed",
+            "description": "Delete a feed and the articles found only in it. Cannot be undone"
+          },
+          "createFolder": {
+            "label": "Create a folder",
+            "description": "Make a new folder"
+          },
+          "renameFolder": {
+            "label": "Rename a folder",
+            "description": "Give a folder another name"
+          },
+          "deleteFolder": {
+            "label": "Delete a folder",
+            "description": "Delete only the folder. Its feeds stay"
           }
         }
       },
@@ -381,6 +413,38 @@
           "markArticle": {
             "plain": "Mark an article",
             "detailed": "Changed a mark: {detail}"
+          },
+          "markAllRead": {
+            "plain": "Mark all as read",
+            "detailed": "Mark as read: {detail}"
+          },
+          "summarizeArticle": {
+            "plain": "Summarize an article",
+            "detailed": "Summarize: {detail}"
+          },
+          "updateFeed": {
+            "plain": "Change a feed",
+            "detailed": "Change feed: {detail}"
+          },
+          "moveFeed": {
+            "plain": "Move a feed",
+            "detailed": "Move feed: {detail}"
+          },
+          "removeFeed": {
+            "plain": "Delete a feed",
+            "detailed": "Delete feed: {detail}"
+          },
+          "createFolder": {
+            "plain": "Create a folder",
+            "detailed": "Create folder: {detail}"
+          },
+          "renameFolder": {
+            "plain": "Rename a folder",
+            "detailed": "Rename folder: {detail}"
+          },
+          "deleteFolder": {
+            "plain": "Delete a folder",
+            "detailed": "Delete folder: {detail}"
           }
         },
         "general": {

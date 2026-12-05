@@ -112,3 +112,11 @@
   display: flex;
   gap: var(--mantine-spacing-xs);
 }
+
+/* What exactly would be set, as the assistant gave it. */
+.approvalChanges {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}

@@ -7,9 +7,17 @@ export const chatToolNames = [
   "getArticle",
   "listFeeds",
   "webSearch",
+  "summarizeArticle",
   "addFeed",
+  "updateFeed",
+  "moveFeed",
+  "removeFeed",
+  "createFolder",
+  "renameFolder",
+  "deleteFolder",
   "clipArticle",
   "markArticle",
+  "markAllRead",
 ] as const;
 export type ChatToolName = (typeof chatToolNames)[number];
 
@@ -32,9 +40,17 @@ const defaults: Record<ChatToolName, ChatToolPermission> = {
   getArticle: "allow",
   listFeeds: "allow",
   webSearch: "allow",
+  summarizeArticle: "allow",
   addFeed: "ask",
+  updateFeed: "ask",
+  moveFeed: "ask",
+  removeFeed: "ask",
+  createFolder: "ask",
+  renameFolder: "ask",
+  deleteFolder: "ask",
   clipArticle: "ask",
   markArticle: "ask",
+  markAllRead: "ask",
 };
 
 const permission = (name: ChatToolName) =>
@@ -46,9 +62,17 @@ export const chatToolSettingsSchema = z
     getArticle: permission("getArticle"),
     listFeeds: permission("listFeeds"),
     webSearch: z.enum(["allow", "off"]).catch("allow"),
+    summarizeArticle: permission("summarizeArticle"),
     addFeed: permission("addFeed"),
+    updateFeed: permission("updateFeed"),
+    moveFeed: permission("moveFeed"),
+    removeFeed: permission("removeFeed"),
+    createFolder: permission("createFolder"),
+    renameFolder: permission("renameFolder"),
+    deleteFolder: permission("deleteFolder"),
     clipArticle: permission("clipArticle"),
     markArticle: permission("markArticle"),
+    markAllRead: permission("markAllRead"),
   })
   .catch(defaults as never);
 

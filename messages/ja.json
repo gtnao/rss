@@ -317,6 +317,38 @@
           "markArticle": {
             "label": "記事に印を付ける",
             "description": "既読、お気に入り、あとで読むを変更する"
+          },
+          "markAllRead": {
+            "label": "一括で既読にする",
+            "description": "フィード、フォルダ、または全体の未読記事を既読にする"
+          },
+          "summarizeArticle": {
+            "label": "記事の要約",
+            "description": "記事を要約して保存する。AI のトークンを使います"
+          },
+          "updateFeed": {
+            "label": "フィードの設定変更",
+            "description": "名前、更新の停止、自動翻訳・自動要約を変更する"
+          },
+          "moveFeed": {
+            "label": "フィードの移動",
+            "description": "フィードをフォルダに入れる、または出す"
+          },
+          "removeFeed": {
+            "label": "フィードの削除",
+            "description": "フィードと、そのフィードだけに載っている記事を削除する。元に戻せません"
+          },
+          "createFolder": {
+            "label": "フォルダの作成",
+            "description": "新しいフォルダを作る"
+          },
+          "renameFolder": {
+            "label": "フォルダ名の変更",
+            "description": "フォルダの名前を変える"
+          },
+          "deleteFolder": {
+            "label": "フォルダの削除",
+            "description": "フォルダだけを削除する。中のフィードは残ります"
           }
         }
       },
@@ -381,6 +413,38 @@
           "markArticle": {
             "plain": "記事に印を付ける",
             "detailed": "印を変更: {detail}"
+          },
+          "markAllRead": {
+            "plain": "すべて既読にする",
+            "detailed": "既読にする: {detail}"
+          },
+          "summarizeArticle": {
+            "plain": "記事を要約",
+            "detailed": "要約: {detail}"
+          },
+          "updateFeed": {
+            "plain": "フィードの設定を変更",
+            "detailed": "フィードの設定を変更: {detail}"
+          },
+          "moveFeed": {
+            "plain": "フィードを移動",
+            "detailed": "フィードを移動: {detail}"
+          },
+          "removeFeed": {
+            "plain": "フィードを削除",
+            "detailed": "フィードを削除: {detail}"
+          },
+          "createFolder": {
+            "plain": "フォルダを作成",
+            "detailed": "フォルダを作成: {detail}"
+          },
+          "renameFolder": {
+            "plain": "フォルダ名を変更",
+            "detailed": "フォルダ名を変更: {detail}"
+          },
+          "deleteFolder": {
+            "plain": "フォルダを削除",
+            "detailed": "フォルダを削除: {detail}"
           }
         },
         "general": {

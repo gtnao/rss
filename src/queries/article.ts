@@ -208,14 +208,43 @@ export async function countUnreadArticles(db: Database) {
 // searched: it is kept apart from the database.
 export async function searchArticles(
   db: Database,
-  input: { query: string; limit: number },
+  input: {
+    query: string;
+    limit: number;
+    // Narrows what is searched. Each left out, or null, narrows nothing.
+    feedId?: string | null;
+    folderId?: string | null;
+    unreadOnly?: boolean | null;
+    mark?: "favorite" | "readLater" | null;
+    // Only what was published in the last so many days.
+    days?: number | null;
+  },
 ) {
   const words = input.query.split(/\s+/).filter((word) => word !== "");
   const found = await db.article.findMany({
     where: {
-      AND: words.map((word) => ({
-        OR: [{ title: { contains: word } }, { excerpt: { contains: word } }],
-      })),
+      AND: [
+        ...words.map((word) => ({
+          OR: [{ title: { contains: word } }, { excerpt: { contains: word } }],
+        })),
+        ...(input.feedId == null
+          ? []
+          : [{ entries: { some: { feedId: input.feedId } } }]),
+        ...(input.folderId == null
+          ? []
+          : [{ entries: { some: { feed: { folderId: input.folderId } } } }]),
+        ...(input.unreadOnly === true ? [{ read: { is: null } }] : []),
+        ...(input.mark == null ? [] : [{ [input.mark]: { isNot: null } }]),
+        ...(input.days == null
+          ? []
+          : [
+              {
+                publishedAt: {
+                  gte: new Date(Date.now() - input.days * 24 * 60 * 60 * 1_000),
+                },
+              },
+            ]),
+      ],
     },
     select: {
       id: true,
@@ -223,6 +252,7 @@ export async function searchArticles(
       title: true,
       excerpt: true,
       publishedAt: true,
+      read: { select: { id: true } },
       entries: { select: { feed: { select: feedSelect } }, take: 1 },
     },
     orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
@@ -234,6 +264,7 @@ export async function searchArticles(
     title: article.title,
     excerpt: article.excerpt,
     publishedAt: article.publishedAt,
+    read: article.read != null,
     feedTitle: shownFeed(article.entries[0]?.feed)?.title ?? null,
   }));
 }

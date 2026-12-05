@@ -1,20 +1,37 @@
 import { z } from "zod";
+import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getArticleFetchQueue } from "@/di/article-fetch-queue";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
 import { getFeedSource } from "@/di/feed-source";
 import { getSiteIconSource } from "@/di/site-icon-source";
+import { getSummarizer } from "@/di/summarizer";
 import { chatLookupLength } from "@/domain/chat";
 import { feedLabel } from "@/domain/feed";
+import { summaryLanguageOf } from "@/domain/settings";
 import type { ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
-import { findArticle, searchArticles } from "@/queries/article";
+import {
+  countUnreadArticles,
+  findArticle,
+  searchArticles,
+} from "@/queries/article";
 import { listFeedSources } from "@/queries/feed";
 import { readSettings } from "@/queries/setting";
 import { clipArticle } from "@/usecases/article/clip";
 import { markArticle } from "@/usecases/article/mark";
 import { markArticlesRead } from "@/usecases/article/read";
+import { markAllArticlesRead } from "@/usecases/article/read-all";
+import { summarizeArticle } from "@/usecases/article/summarize";
+import { automateFeed } from "@/usecases/feed/automate";
+import { deleteFeed } from "@/usecases/feed/delete";
+import { moveFeed } from "@/usecases/feed/move";
+import { pauseFeed } from "@/usecases/feed/pause";
 import { registerFeed } from "@/usecases/feed/register";
+import { renameFeed } from "@/usecases/feed/rename";
+import { createFolder } from "@/usecases/folder/create";
+import { deleteFolder } from "@/usecases/folder/delete";
+import { renameFolder } from "@/usecases/folder/rename";
 
 const searchLimit = 12;
 // How many of a page's lists of links, and of the links of each, the
@@ -24,18 +41,35 @@ const shownLinks = 4;
 
 // What the assistant can do in the app: look up the reader's articles and
 // feeds as the app itself reads them, and act for the reader as the app's
-// own pages do. Nothing here deletes anything.
+// own pages do.
 export function chatTools(): ChatTool[] {
   const db = getPrisma();
   return [
     chatTool({
       name: "searchArticles",
       description:
-        "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles.",
+        "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles. Can be narrowed to a feed, a folder, the unread, a mark, or the last days: null narrows nothing.",
       input: z.object({
         query: z.string().describe("Words separated by spaces. May be empty."),
+        feedId: z.string().nullable().describe("Only this feed's articles."),
+        folderId: z
+          .string()
+          .nullable()
+          .describe("Only the articles of this folder's feeds."),
+        unreadOnly: z.boolean().nullable(),
+        mark: z
+          .enum(["favorite", "readLater"])
+          .nullable()
+          .describe("Only the articles carrying this mark."),
+        days: z
+          .number()
+          .int()
+          .min(1)
+          .max(365)
+          .nullable()
+          .describe("Only what was published in the last so many days."),
       }),
-      run: ({ query }) => searchArticles(db, { query, limit: searchLimit }),
+      run: (input) => searchArticles(db, { ...input, limit: searchLimit }),
     }),
     chatTool({
       name: "getArticle",
@@ -59,17 +93,31 @@ export function chatTools(): ChatTool[] {
     chatTool({
       name: "listFeeds",
       description:
-        "List the feeds the reader follows, with their folders. Use it before recommending feeds, to leave out what is followed already, and to answer what the reader follows.",
+        "List the feeds the reader follows and the folders they are kept in, with how many unread articles each feed has. Use it before recommending feeds, to leave out what is followed already, to answer what the reader follows, and before rearranging anything.",
       input: z.object({}),
       async run() {
-        const feeds = await listFeedSources(db);
-        return feeds.map((feed) => ({
-          id: feed.id,
-          title: feedLabel(feed),
-          url: feed.url,
-          folder: feed.folder?.name ?? null,
-          paused: feed.pausedAt != null,
-        }));
+        const [feeds, folders, unread] = await Promise.all([
+          listFeedSources(db),
+          db.folder.findMany({
+            select: { id: true, name: true },
+            orderBy: [{ position: "asc" }, { id: "asc" }],
+          }),
+          countUnreadArticles(db),
+        ]);
+        return {
+          folders,
+          feeds: feeds.map((feed) => ({
+            id: feed.id,
+            title: feedLabel(feed),
+            url: feed.url,
+            folderId: feed.folder?.id ?? null,
+            folder: feed.folder?.name ?? null,
+            paused: feed.pausedAt != null,
+            autoTranslate: feed.autoTranslate,
+            autoSummarize: feed.autoSummarize,
+            unread: unread.byFeed[feed.id] ?? 0,
+          })),
+        };
       },
     }),
     chatTool({
@@ -164,7 +212,209 @@ export function chatTools(): ChatTool[] {
         return { marked: { articleId, title: article.title, mark, on } };
       },
     }),
+    chatTool({
+      name: "markAllRead",
+      description:
+        "Mark every unread article read: of one feed, of one folder's feeds, or all of them when both ids are null. Only when the reader asked for it or agreed to it.",
+      input: z.object({
+        feedId: z.string().nullable(),
+        folderId: z.string().nullable(),
+      }),
+      subject: ({ feedId, folderId }) => scopeName({ feedId, folderId }),
+      async run({ feedId, folderId }) {
+        const subject = await scopeName({ feedId, folderId });
+        const { count } = await markAllArticlesRead({
+          input: { feedId, folderId },
+        });
+        return { subject, markedRead: count };
+      },
+    }),
+    chatTool({
+      name: "summarizeArticle",
+      description:
+        "Have one of the reader's articles summarized, and keep the summary with the article where the reader sees it. Returns the summary kept already when there is one. To answer a question about an article, read it with getArticle instead.",
+      input: z.object({ articleId: z.string().describe("The article's id.") }),
+      subject: async ({ articleId }) =>
+        (await findArticle(db, { id: articleId }))?.title ?? null,
+      async run({ articleId }) {
+        const article = await findArticle(db, { id: articleId });
+        if (article == null) {
+          return { error: "No such article." };
+        }
+        if (article.summary == null) {
+          const settings = await readSettings(db);
+          const result = await summarizeArticle({
+            deps: {
+              articleContentStore: getArticleContentStore(),
+              summarizer: getSummarizer(),
+              aiProviders: getAiProviders(),
+            },
+            input: {
+              articleId,
+              language: summaryLanguageOf(settings),
+              automatic: false,
+              settings,
+            },
+          });
+          if (!result.ok) {
+            return { error: result.failure.kind };
+          }
+        }
+        const summary = await db.articleSummary.findUnique({
+          where: { articleId },
+          select: { text: true },
+        });
+        return { subject: article.title, summary: summary?.text ?? null };
+      },
+    }),
+    chatTool({
+      name: "updateFeed",
+      description:
+        "Change how one of the reader's feeds is kept: its name, whether it is paused (not fetched on schedule), and whether its new articles are translated or summarized as they arrive. Null leaves a thing as it is. Only when the reader asked for it or agreed to it.",
+      input: z.object({
+        feedId: z.string(),
+        name: z
+          .string()
+          .nullable()
+          .describe("The name to show. Empty gives back the feed's own title."),
+        paused: z.boolean().nullable(),
+        autoTranslate: z.boolean().nullable(),
+        autoSummarize: z.boolean().nullable(),
+      }),
+      subject: ({ feedId }) => feedName(feedId),
+      async run({ feedId, name, paused, autoTranslate, autoSummarize }) {
+        const subject = await feedName(feedId);
+        if (subject == null) {
+          return { error: "No such feed." };
+        }
+        if (name != null) {
+          await renameFeed({ input: { feedId, name } });
+        }
+        if (paused != null) {
+          await pauseFeed({ input: { feedId, paused } });
+        }
+        if (autoTranslate != null) {
+          await automateFeed({
+            input: { feedId, kind: "translate", on: autoTranslate },
+          });
+        }
+        if (autoSummarize != null) {
+          await automateFeed({
+            input: { feedId, kind: "summarize", on: autoSummarize },
+          });
+        }
+        return { subject, updated: true };
+      },
+    }),
+    chatTool({
+      name: "moveFeed",
+      description:
+        "Put one of the reader's feeds in a folder, or take it out of its folder with a null folderId. Make the folder first with createFolder when there is none. Only when the reader asked for it or agreed to it.",
+      input: z.object({ feedId: z.string(), folderId: z.string().nullable() }),
+      subject: async ({ feedId, folderId }) => {
+        const [feed, folder] = await Promise.all([
+          feedName(feedId),
+          folderId == null ? null : folderName(folderId),
+        ]);
+        return feed == null ? null : `${feed} → ${folder ?? "—"}`;
+      },
+      async run({ feedId, folderId }) {
+        const result = await moveFeed({ input: { feedId, folderId } });
+        return result.ok
+          ? { subject: await feedName(feedId), moved: true }
+          : { error: "No such feed or folder." };
+      },
+    }),
+    chatTool({
+      name: "removeFeed",
+      description:
+        "Stop following one of the reader's feeds and delete it, with the articles only it listed. Articles the reader marked or clipped stay. This cannot be undone: to keep its articles, pause it with updateFeed instead. Only when the reader asked for exactly this.",
+      input: z.object({ feedId: z.string() }),
+      subject: ({ feedId }) => feedName(feedId),
+      async run({ feedId }) {
+        const subject = await feedName(feedId);
+        const result = await deleteFeed({
+          deps: { articleContentStore: getArticleContentStore() },
+          input: { feedId },
+        });
+        return result.ok
+          ? { subject, deletedArticles: result.deletedArticleCount }
+          : { error: "No such feed." };
+      },
+    }),
+    chatTool({
+      name: "createFolder",
+      description:
+        "Make a folder to keep feeds in. Returns its id, to move feeds into it. Only when the reader asked for it or agreed to it.",
+      input: z.object({ name: z.string() }),
+      subject: async ({ name }) => name,
+      async run({ name }) {
+        const result = await createFolder({ input: { name, feedId: null } });
+        return result.ok
+          ? { subject: name, folderId: result.folderId }
+          : { error: result.failure.kind };
+      },
+    }),
+    chatTool({
+      name: "renameFolder",
+      description:
+        "Give one of the reader's folders another name. Only when the reader asked for it or agreed to it.",
+      input: z.object({ folderId: z.string(), name: z.string() }),
+      subject: async ({ folderId, name }) => {
+        const folder = await folderName(folderId);
+        return folder == null ? null : `${folder} → ${name}`;
+      },
+      async run({ folderId, name }) {
+        const result = await renameFolder({ input: { folderId, name } });
+        return result.ok
+          ? { subject: name, renamed: true }
+          : { error: result.failure.kind };
+      },
+    }),
+    chatTool({
+      name: "deleteFolder",
+      description:
+        "Delete one of the reader's folders. Its feeds and their articles stay, in no folder. Only when the reader asked for it or agreed to it.",
+      input: z.object({ folderId: z.string() }),
+      subject: ({ folderId }) => folderName(folderId),
+      async run({ folderId }) {
+        const subject = await folderName(folderId);
+        if (subject == null) {
+          return { error: "No such folder." };
+        }
+        await deleteFolder({ input: { folderId } });
+        return { subject, deleted: true };
+      },
+    }),
   ];
+
+  async function feedName(feedId: string): Promise<string | null> {
+    const feed = await db.feed.findUnique({
+      where: { id: feedId },
+      select: { title: true, name: true },
+    });
+    return feed == null ? null : feedLabel(feed);
+  }
+
+  async function folderName(folderId: string): Promise<string | null> {
+    const folder = await db.folder.findUnique({
+      where: { id: folderId },
+      select: { name: true },
+    });
+    return folder?.name ?? null;
+  }
+
+  // The name of what a marking of all covers. Null for all there is.
+  async function scopeName(scope: {
+    feedId: string | null;
+    folderId: string | null;
+  }): Promise<string | null> {
+    return scope.feedId != null
+      ? feedName(scope.feedId)
+      : scope.folderId != null
+        ? folderName(scope.folderId)
+        : null;
+  }
 }
 
 // A tool whose input is checked against its schema before it runs: what the

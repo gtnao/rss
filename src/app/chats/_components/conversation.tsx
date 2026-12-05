@@ -34,8 +34,16 @@ type Props = {
 // The parts of a reply that record a change made in the app.
 const actingTools = new Set([
   "tool-addFeed",
+  "tool-updateFeed",
+  "tool-moveFeed",
+  "tool-removeFeed",
+  "tool-createFolder",
+  "tool-renameFolder",
+  "tool-deleteFolder",
   "tool-clipArticle",
   "tool-markArticle",
+  "tool-markAllRead",
+  "tool-summarizeArticle",
 ]);
 
 // A conversation with the assistant: what was said, and where to say more.

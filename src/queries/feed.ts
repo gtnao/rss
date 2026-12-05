@@ -23,7 +23,9 @@ export async function listFeedSources(db: Database) {
       name: true,
       url: true,
       pausedAt: true,
-      folder: { select: { name: true } },
+      autoTranslate: true,
+      autoSummarize: true,
+      folder: { select: { id: true, name: true } },
     },
     orderBy: [{ position: "asc" }, { id: "asc" }],
   });

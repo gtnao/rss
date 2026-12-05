@@ -52,76 +52,80 @@ export function Navigation({
         </Text>
       </Group>
 
-      <Item
-        to={routes.articles.list}
-        icon={<IconInbox size={18} />}
-        label={translate("navigation.allArticles")}
-        count={unreadCount}
-      />
-      {/* Only once there is something to recommend: a reader who has the
-          app make no recommendations never sees it. */}
-      {recommendedCount > 0 && (
-        <Item
-          to={routes.articles.recommended}
-          icon={<IconThumbUp size={18} />}
-          label={translate("navigation.recommended")}
-          count={recommendedCount}
-        />
-      )}
-      <Item
-        to={routes.articles.favorites}
-        icon={<IconStar size={18} />}
-        label={translate("navigation.favorites")}
-      />
-      <Item
-        to={routes.articles.readLater}
-        icon={<IconBookmark size={18} />}
-        label={translate("navigation.readLater")}
-      />
-      <Item
-        to={routes.clips.list}
-        icon={<IconPaperclip size={18} />}
-        label={translate("navigation.clips")}
-        count={clipUnreadCount}
-      />
-      <Item
-        to={routes.chats.list}
-        icon={<IconMessages size={18} />}
-        label={translate("navigation.chats")}
-      />
-      <Item
-        to={routes.usage}
-        icon={<IconChartBar size={18} />}
-        label={translate("navigation.usage")}
-      />
-
-      <Group gap={2} pl="sm" pr={4} mt="lg" mb={4} wrap="nowrap">
-        <Text
-          fz="xs"
-          fw={700}
-          c="dimmed"
-          tt="uppercase"
-          lts="0.04em"
-          style={{ flex: 1 }}
-        >
-          {translate("navigation.feeds")}
-        </Text>
-        <RefreshFeedsButton />
-        <NewFolderButton />
-        <Tooltip label={translate("navigation.addFeed")}>
-          <ActionIcon
-            component={Link}
-            to={routes.feeds.new}
-            variant="subtle"
-            color="gray"
-            size="sm"
-            aria-label={translate("navigation.addFeed")}
-          >
-            <IconPlus size={15} />
-          </ActionIcon>
-        </Tooltip>
-      </Group>
+      {/* All of it scrolls as one, so that on a short screen the feeds are
+          not left a sliver under the rest. Their heading stays in view. */}
       <ScrollArea flex={1} mx={-4} px={4} type="hover">
+        <Item
+          to={routes.articles.list}
+          icon={<IconInbox size={18} />}
+          label={translate("navigation.allArticles")}
+          count={unreadCount}
+        />
+        {/* Only once there is something to recommend: a reader who has the
+          app make no recommendations never sees it. */}
+        {recommendedCount > 0 && (
+          <Item
+            to={routes.articles.recommended}
+            icon={<IconThumbUp size={18} />}
+            label={translate("navigation.recommended")}
+            count={recommendedCount}
+          />
+        )}
+        <Item
+          to={routes.articles.favorites}
+          icon={<IconStar size={18} />}
+          label={translate("navigation.favorites")}
+        />
+        <Item
+          to={routes.articles.readLater}
+          icon={<IconBookmark size={18} />}
+          label={translate("navigation.readLater")}
+        />
+        <Item
+          to={routes.clips.list}
+          icon={<IconPaperclip size={18} />}
+          label={translate("navigation.clips")}
+          count={clipUnreadCount}
+        />
+        <Item
+          to={routes.chats.list}
+          icon={<IconMessages size={18} />}
+          label={translate("navigation.chats")}
+        />
+
+        <Group
+          className={classes.feedsHeader}
+          gap={2}
+          pl="sm"
+          pr={4}
+          wrap="nowrap"
+        >
+          <Text
+            fz="xs"
+            fw={700}
+            c="dimmed"
+            tt="uppercase"
+            lts="0.04em"
+            style={{ flex: 1 }}
+          >
+            {translate("navigation.feeds")}
+          </Text>
+          <RefreshFeedsButton />
+          <NewFolderButton />
+          <Tooltip label={translate("navigation.addFeed")}>
+            <ActionIcon
+              component={Link}
+              to={routes.feeds.new}
+              variant="subtle"
+              color="gray"
+              size="sm"
+              aria-label={translate("navigation.addFeed")}
+            >
+              <IconPlus size={15} />
+            </ActionIcon>
+          </Tooltip>
+        </Group>
+
         {feeds.length === 0 && folders.length === 0 ? (
           <Text fz="sm" c="dimmed" px="sm" py="xs">
             {translate("navigation.noFeeds")}
@@ -139,6 +143,18 @@ export function Navigation({
             label={translate("navigation.settings")}
           />
         </div>
+        <Tooltip label={translate("navigation.usage")}>
+          <ActionIcon
+            component={Link}
+            to={routes.usage}
+            variant="subtle"
+            color="gray"
+            size="lg"
+            aria-label={translate("navigation.usage")}
+          >
+            <IconChartBar size={18} />
+          </ActionIcon>
+        </Tooltip>
         <ColorSchemeToggle />
       </Group>
     </div>

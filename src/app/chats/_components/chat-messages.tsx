@@ -1,11 +1,19 @@
 import { Button, Loader } from "@mantine/core";
 import {
+  IconAdjustments,
   IconBookmark,
+  IconChecks,
   IconFileText,
+  IconFolderPlus,
+  IconFolderSymlink,
+  IconFolderX,
   IconPaperclip,
+  IconPencil,
   IconPlus,
   IconRss,
   IconSearch,
+  IconSparkles,
+  IconTrash,
   IconWorldSearch,
 } from "@tabler/icons-react";
 import type { UIMessage } from "ai";
@@ -95,6 +103,11 @@ export function ChatMessages({ messages, busy, onDecide }: Props) {
                                   { title: lookup.marking.title },
                                 ),
                         })}
+                        {lookup.changes !== "" && (
+                          <code className={classes.approvalChanges}>
+                            {lookup.changes}
+                          </code>
+                        )}
                       </span>
                     </div>
                     <div className={classes.approvalActions}>
@@ -155,6 +168,9 @@ type Lookup = {
   toolCallId: string;
   // Where its use waits, or waited, on the reader.
   approval: ReturnType<typeof toolApprovalOf>;
+  // What it was asked to set, for the tools that set several things: as
+  // the model gave it, without what it left alone.
+  changes: string;
   // The mark it was asked to change, on which article.
   marking: {
     mark: "favorite" | "readLater" | "read";
@@ -162,6 +178,21 @@ type Lookup = {
     title: string;
   } | null;
 };
+
+// What a tool that changes several things was asked to change.
+function changesOf(type: string, input: unknown): string {
+  if (
+    type !== "tool-updateFeed" ||
+    input == null ||
+    typeof input !== "object"
+  ) {
+    return "";
+  }
+  return Object.entries(input)
+    .filter(([key, value]) => key !== "feedId" && value != null)
+    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+    .join(", ");
+}
 
 // Whether the reader allowed a tool, when that is what the message says.
 function decisionOf(message: UIMessage): boolean | null {
@@ -193,7 +224,27 @@ const lookupIcons = {
   addFeed: IconPlus,
   clipArticle: IconPaperclip,
   markArticle: IconBookmark,
+  markAllRead: IconChecks,
+  summarizeArticle: IconSparkles,
+  updateFeed: IconAdjustments,
+  moveFeed: IconFolderSymlink,
+  removeFeed: IconTrash,
+  createFolder: IconFolderPlus,
+  renameFolder: IconPencil,
+  deleteFolder: IconFolderX,
 };
+
+// The tools named by what they act on, as their answers tell it.
+const subjectTools = new Set<string>([
+  "markAllRead",
+  "summarizeArticle",
+  "updateFeed",
+  "moveFeed",
+  "removeFeed",
+  "createFolder",
+  "renameFolder",
+  "deleteFolder",
+]);
 
 // Whether the end of the conversation itself shows that the reply is under
 // way: text being written, or something being looked up. While it does not
@@ -226,8 +277,11 @@ function lookupOf(part: UIMessage["parts"][number]): Lookup | null {
   const mark = (["favorite", "readLater", "read"] as const).find(
     (each) => each === input?.mark,
   );
+  const subject = typeof output?.subject === "string" ? output.subject : "";
   return {
     ...found,
+    detail: found.detail === "" ? subject : found.detail,
+    changes: changesOf(part.type, input),
     toolCallId: toolCallId ?? "",
     approval: toolApprovalOf(output),
     marking:
@@ -298,8 +352,14 @@ function toolUseOf(
         detail: text(record.output?.marked?.title),
         done,
       };
-    default:
-      return null;
+    default: {
+      const tool = part.type.slice("tool-".length);
+      const subject = (record.output as { subject?: unknown } | undefined)
+        ?.subject;
+      return subjectTools.has(tool)
+        ? { tool: tool as LookupTool, detail: text(subject), done }
+        : null;
+    }
   }
 }
 

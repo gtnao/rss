@@ -161,3 +161,13 @@
     }
   }
 }
+
+/* The heading of the feeds, which stays at the top while they scroll. */
+.feedsHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: var(--mantine-spacing-md);
+  padding-block: 0.375rem;
+  background: var(--app-color-sidebar);
+}
