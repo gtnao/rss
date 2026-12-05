@@ -1,3 +1,4 @@
+import { createAnthropicSummarizer } from "@/adapters/anthropic/summarizer";
 import { createOpenAISummarizer } from "@/adapters/openai/summarizer";
 import type { AiProvider } from "@/domain/ai-model";
 import type { Summarizer } from "@/ports/summarizer";
@@ -20,10 +21,13 @@ function of(provider: AiProvider): Summarizer | null {
     return made;
   }
   const apiKey = aiProviderKey(provider);
-  if (apiKey == null || provider !== "openai") {
+  if (apiKey == null) {
     return null;
   }
-  const summarizer = createOpenAISummarizer({ apiKey, ...config });
+  const summarizer =
+    provider === "openai"
+      ? createOpenAISummarizer({ apiKey, ...config })
+      : createAnthropicSummarizer({ apiKey, ...config });
   summarizers.set(provider, summarizer);
   return summarizer;
 }

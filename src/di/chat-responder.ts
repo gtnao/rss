@@ -1,4 +1,5 @@
 import { waitUntil } from "cloudflare:workers";
+import { createAnthropicChatResponder } from "@/adapters/anthropic/chat-responder";
 import { createOpenAIChatResponder } from "@/adapters/openai/chat-responder";
 import type { AiProvider } from "@/domain/ai-model";
 import type { ChatResponder } from "@/ports/chat-responder";
@@ -28,10 +29,13 @@ function of(provider: AiProvider): ChatResponder | null {
     return made;
   }
   const apiKey = aiProviderKey(provider);
-  if (apiKey == null || provider !== "openai") {
+  if (apiKey == null) {
     return null;
   }
-  const responder = createOpenAIChatResponder({ apiKey, ...config });
+  const responder =
+    provider === "openai"
+      ? createOpenAIChatResponder({ apiKey, ...config })
+      : createAnthropicChatResponder({ apiKey, ...config });
   responders.set(provider, responder);
   return responder;
 }

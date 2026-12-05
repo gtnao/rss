@@ -182,10 +182,10 @@
       },
       "ai": {
         "title": "AI",
-        "description": "チャットと要約に使うモデルと、頼み方を決めます。翻訳は Google 翻訳を使います",
+        "description": "チャットと要約に使うモデルと、頼み方を決めます。モデルを選ばない場合、OpenAI のキーがあれば gpt-5-mini、Anthropic だけなら claude-opus-5-5 を使います。翻訳は Google 翻訳を使います",
         "noProvider": "AI のキーが設定されていません。OPENAI_API_KEY か ANTHROPIC_API_KEY をシークレットに登録すると使えます",
         "providers": "使えるプロバイダ: {names}",
-        "modelAutomatic": "おまかせ（小型で速いモデル）",
+        "modelAutomatic": "おまかせ",
         "chosenBefore": "以前の選択",
         "chatModel": "チャットのモデル",
         "chatModelDescription": "賢いモデルほど返答は良くなり、遅く高くなります",

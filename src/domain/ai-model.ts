@@ -6,11 +6,10 @@ export type AiProvider = (typeof aiProviders)[number];
 // A model of a provider, as the provider names it.
 export type AiModel = { provider: AiProvider; name: string };
 
-// The model of each provider that is asked until the reader chooses one:
-// its small, quick one.
+// The model of each provider that is asked until the reader chooses one.
 const defaultModelNames: Record<AiProvider, string> = {
   openai: "gpt-5-mini",
-  anthropic: "claude-haiku-5-5",
+  anthropic: "claude-opus-5-5",
 };
 
 // As a model is kept in the settings: openai:gpt-5-mini.
