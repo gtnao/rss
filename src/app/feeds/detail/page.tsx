@@ -1,21 +1,38 @@
-import { Anchor, EmptyState, Group, Loader } from "@mantine/core";
+import { Anchor, Badge, EmptyState, Group, Loader } from "@mantine/core";
 import { IconChecks, IconExternalLink, IconInbox } from "@tabler/icons-react";
-import { data, type ShouldRevalidateFunctionArgs } from "react-router";
-import { useTranslations } from "use-intl";
+import { useEffect, useState } from "react";
+import {
+  data,
+  redirect,
+  type ShouldRevalidateFunctionArgs,
+  useFetcher,
+} from "react-router";
+import { useFormatter, useTranslations } from "use-intl";
 import {
   ArticleList,
   ArticleListControls,
 } from "@/app/_components/article-list";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
+import { actionFailure } from "@/app/_helpers/action-result";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { readPreferences } from "@/app/_helpers/preferences";
-import { cursorOf } from "@/app/_helpers/routes";
+import { cursorOf, routes } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
+import { getArticleContentStore } from "@/di/article-content-store";
+import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
+import { feedLabel } from "@/domain/feed";
+import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { listArticles } from "@/queries/article";
 import { findFeed } from "@/queries/feed";
+import { deleteFeed } from "@/usecases/feed/delete";
+import { pauseFeed } from "@/usecases/feed/pause";
+import { refreshFeed } from "@/usecases/feed/refresh";
+import { renameFeed } from "@/usecases/feed/rename";
+import { FeedMenu } from "./_components/feed-menu";
+import { actionSchema } from "./_helpers/action-schema";
 import type { Route } from "./+types/page";
 
 // How long after a feed is added its first fetch is still expected.
@@ -24,7 +41,7 @@ const firstFetchWindowMs = 60_000;
 export function meta({ loaderData }: Route.MetaArgs) {
   return loaderData == null
     ? []
-    : [{ title: pageTitle(loaderData.feed.title) }];
+    : [{ title: pageTitle(loaderData.feed.label) }];
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -42,17 +59,56 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   return {
     feed: {
       id: feed.id,
+      label: feedLabel(feed),
       title: feed.title,
+      name: feed.name,
+      paused: feed.pausedAt != null,
+      fetchedAt: feed.fetchedAt,
+      fetchFailure: feed.fetchFailure,
       siteUrl: feed.siteUrl,
       iconUrl: feed.iconUrl,
       articleCount: feed._count.entries,
     },
     page,
     preferences,
+    // What times are told relative to, the same on the server and in the
+    // browser.
+    now: new Date(),
     awaitingFirstFetch:
       feed._count.entries === 0 &&
       Date.now() - feed.createdAt.getTime() < firstFetchWindowMs,
   };
+}
+
+export async function action({ params, request }: Route.ActionArgs) {
+  const parsed = actionSchema.safeParse(
+    Object.fromEntries(await request.formData()),
+  );
+  if (!parsed.success) {
+    return actionFailure(getTranslations()("validation.invalid"));
+  }
+  const feedId = params.feedId;
+  const input = parsed.data;
+  const result =
+    input.intent === "refresh"
+      ? await refreshFeed({
+          deps: { feedFetchQueue: getFeedFetchQueue() },
+          input: { feedId },
+        })
+      : input.intent === "rename"
+        ? await renameFeed({ input: { feedId, name: input.name } })
+        : input.intent === "pause"
+          ? await pauseFeed({ input: { feedId, paused: input.paused } })
+          : await deleteFeed({
+              deps: { articleContentStore: getArticleContentStore() },
+              input: { feedId },
+            });
+  if (!result.ok) {
+    throw data(null, { status: 404 });
+  }
+  return input.intent === "delete"
+    ? redirect(routes.articles.list)
+    : { ok: true as const };
 }
 
 // A list is not loaded again for the articles scrolled past in it: they are
@@ -69,13 +125,20 @@ export function shouldRevalidate({
 
 export default function FeedPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
+  const format = useFormatter();
   const { feed, page, preferences, awaitingFirstFetch } = loaderData;
-  useRefreshWhile(awaitingFirstFetch);
+  const refresh = useRefresh(feed.fetchedAt, feed.fetchFailure);
+  useRefreshWhile(awaitingFirstFetch || refresh.awaiting);
   return (
     <PageContainer>
       <PageHeader
-        leading={<FeedAvatar feed={feed} size="lg" />}
-        title={feed.title}
+        leading={
+          <FeedAvatar
+            feed={{ title: feed.label, iconUrl: feed.iconUrl }}
+            size="lg"
+          />
+        }
+        title={feed.label}
         description={
           <Group gap="md">
             <span>
@@ -83,6 +146,23 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
                 count: feed.articleCount,
               })}
             </span>
+            {feed.paused ? (
+              <Badge variant="light" color="gray" size="sm">
+                {translate("pages.feeds.detail.paused")}
+              </Badge>
+            ) : feed.fetchFailure != null ? (
+              <Badge variant="light" color="red" size="sm">
+                {translate("pages.feeds.detail.fetchFailed")}
+              </Badge>
+            ) : (
+              feed.fetchedAt != null && (
+                <span>
+                  {translate("pages.feeds.detail.fetchedAt", {
+                    time: format.relativeTime(feed.fetchedAt, loaderData.now),
+                  })}
+                </span>
+              )
+            )}
             {feed.siteUrl != null && (
               <Anchor
                 href={feed.siteUrl}
@@ -100,10 +180,17 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
           </Group>
         }
         actions={
-          <ArticleListControls
-            unreadOnly={preferences.unreadOnly}
-            feedId={feed.id}
-          />
+          <Group gap="xs" wrap="nowrap">
+            <ArticleListControls
+              unreadOnly={preferences.unreadOnly}
+              feedId={feed.id}
+            />
+            <FeedMenu
+              feed={feed}
+              refreshing={refresh.awaiting}
+              onRefresh={refresh.start}
+            />
+          </Group>
         }
       />
       {page.articles.length > 0 ? (
@@ -139,4 +226,29 @@ export default function FeedPage({ loaderData }: Route.ComponentProps) {
       )}
     </PageContainer>
   );
+}
+
+// How long a fetch asked for is waited on before the page stops looking.
+const refreshWindowMs = 30_000;
+
+// Has the feed fetched now, and tells while the outcome is awaited: until the
+// feed's fetch time or failure changes from what it was when asked.
+function useRefresh(fetchedAt: Date | null, fetchFailure: string | null) {
+  const { submit } = useFetcher();
+  const seen = `${fetchedAt?.getTime() ?? ""}:${fetchFailure ?? ""}`;
+  const [asked, setAsked] = useState<string | null>(null);
+  useEffect(() => {
+    if (asked == null) {
+      return;
+    }
+    const timer = setTimeout(() => setAsked(null), refreshWindowMs);
+    return () => clearTimeout(timer);
+  }, [asked]);
+  return {
+    awaiting: asked != null && asked === seen,
+    start: () => {
+      setAsked(seen);
+      void submit({ intent: "refresh" }, { method: "post" });
+    },
+  };
 }

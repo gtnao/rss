@@ -20,8 +20,20 @@ export function createR2ArticleContentStore(
     putTranslation: ({ articleId, markdown }) =>
       put(translationKey(articleId), markdown),
     getTranslation: ({ articleId }) => get(translationKey(articleId)),
+    async delete({ articleIds }) {
+      const keys = articleIds.flatMap((id) => [
+        contentKey(id),
+        translationKey(id),
+      ]);
+      for (let start = 0; start < keys.length; start += maxDeletedKeys) {
+        await config.bucket.delete(keys.slice(start, start + maxDeletedKeys));
+      }
+    },
   };
 }
+
+// As many as R2 deletes in one call.
+const maxDeletedKeys = 1000;
 
 function contentKey(articleId: string) {
   return `articles/${articleId}/content.md`;

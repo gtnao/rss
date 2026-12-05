@@ -6,8 +6,10 @@ type Args = { deps: { feedFetchQueue: FeedFetchQueue } };
 
 type Result = UsecaseResult<never, { feedCount: number }>;
 
+// Has every feed fetched, but for those paused.
 export async function enqueueFeeds({ deps }: Args): Promise<Result> {
   const feeds = await getPrisma().feed.findMany({
+    where: { pausedAt: null },
     select: { id: true },
     orderBy: { id: "asc" },
   });

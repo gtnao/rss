@@ -21,9 +21,15 @@ import { ColorSchemeToggle } from "@/app/_components/color-scheme-toggle";
 import { FeedAvatar } from "@/app/_components/feed-avatar";
 import { routes } from "@/app/_helpers/routes";
 import classes from "./navigation.module.css";
+import { RefreshFeedsButton } from "./refresh-feeds-button";
 
 type Props = {
-  feeds: { id: string; title: string; iconUrl: string | null }[];
+  feeds: {
+    id: string;
+    title: string;
+    iconUrl: string | null;
+    paused: boolean;
+  }[];
   unread: { total: number; byFeed: Record<string, number> };
 };
 
@@ -57,10 +63,18 @@ export function Navigation({ feeds, unread }: Props) {
         label={translate("navigation.readLater")}
       />
 
-      <Group justify="space-between" pl="sm" pr={4} mt="lg" mb={4}>
-        <Text fz="xs" fw={700} c="dimmed" tt="uppercase" lts="0.04em">
+      <Group gap={2} pl="sm" pr={4} mt="lg" mb={4} wrap="nowrap">
+        <Text
+          fz="xs"
+          fw={700}
+          c="dimmed"
+          tt="uppercase"
+          lts="0.04em"
+          style={{ flex: 1 }}
+        >
           {translate("navigation.feeds")}
         </Text>
+        <RefreshFeedsButton />
         <Tooltip label={translate("navigation.addFeed")}>
           <ActionIcon
             component={Link}
@@ -87,6 +101,7 @@ export function Navigation({ feeds, unread }: Props) {
               icon={<FeedAvatar feed={feed} size="xs" />}
               label={feed.title}
               count={unread.byFeed[feed.id] ?? 0}
+              muted={feed.paused}
             />
           ))
         )}
@@ -112,6 +127,8 @@ function Item(props: {
   label: string;
   // How many unread articles it leads to. Not shown when none.
   count?: number;
+  // Shown as set aside, as a paused feed is.
+  muted?: boolean;
 }) {
   const { pathname } = useLocation();
   const format = useFormatter();
@@ -120,6 +137,7 @@ function Item(props: {
       to={props.to}
       className={classes.item}
       data-active={pathname === props.to || undefined}
+      data-muted={props.muted || undefined}
       aria-current={pathname === props.to ? "page" : undefined}
     >
       <span className={classes.icon}>{props.icon}</span>

@@ -9,14 +9,24 @@ datasource db {
 }
 
 model Feed {
-  id        String      @id @default(uuid(7))
-  url       String      @unique
-  title     String
-  siteUrl   String?     @map("site_url")
-  iconUrl   String?     @map("icon_url")
-  createdAt DateTime    @default(now()) @map("created_at")
-  updatedAt DateTime    @updatedAt @map("updated_at")
-  entries   FeedEntry[]
+  id           String      @id @default(uuid(7))
+  url          String      @unique
+  // As the feed names itself.
+  title        String
+  // As the reader named it, shown in place of the title.
+  name         String?
+  siteUrl      String?     @map("site_url")
+  iconUrl      String?     @map("icon_url")
+  // Set while the feed is not fetched on schedule. Its articles stay.
+  pausedAt     DateTime?   @map("paused_at")
+  // When the feed was last read.
+  fetchedAt    DateTime?   @map("fetched_at")
+  // Why the latest attempt to read it failed (unreachable, notFeed). Null
+  // when it succeeded or none was made.
+  fetchFailure String?     @map("fetch_failure")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+  entries      FeedEntry[]
 
   @@map("feeds")
 }

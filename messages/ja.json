@@ -13,14 +13,18 @@
     "back": "戻る",
     "settings": "設定",
     "favorites": "お気に入り",
-    "readLater": "あとで読む"
+    "readLater": "あとで読む",
+    "refreshFeeds": "すべてのフィードを更新",
+    "refreshingFeeds": "{count, number} 件のフィードの更新を始めました"
   },
   "actions": {
     "add": "追加",
     "cancel": "キャンセル",
     "copy": "コピー",
     "copied": "コピーしました",
-    "undo": "取り消す"
+    "undo": "取り消す",
+    "save": "保存",
+    "delete": "削除"
   },
   "validation": {
     "required": "入力してください",
@@ -32,7 +36,8 @@
     "feed": {
       "name": "フィード",
       "fields": {
-        "url": "URL"
+        "url": "URL",
+        "name": "名前"
       }
     },
     "article": {
@@ -91,7 +96,21 @@
         "fetching": "記事を取得しています",
         "fetchingDescription": "数秒かかります。取得できると自動で表示されます",
         "articleCount": "{count, number} 件の記事",
-        "openSite": "サイトを開く"
+        "openSite": "サイトを開く",
+        "paused": "停止中",
+        "fetchFailed": "取得に失敗",
+        "fetchedAt": "{time}に更新",
+        "menu": {
+          "open": "フィードの操作",
+          "refresh": "今すぐ更新",
+          "rename": "名前を変更",
+          "renameDescription": "空にすると、フィード自身の名前に戻ります",
+          "pause": "更新を停止",
+          "resume": "更新を再開",
+          "delete": "削除",
+          "deleteTitle": "フィードを削除しますか",
+          "deleteDescription": "このフィードと、このフィードだけに載っている記事を削除します。お気に入りとあとで読むに入れた記事は残ります。記事を残したまま止めるには「更新を停止」を使ってください。"
+        }
       }
     },
     "settings": {

@@ -1,0 +1,17 @@
+import { z } from "zod";
+import { feedNameLength } from "@/domain/feed";
+
+// What the feed page asks of its action.
+export const actionSchema = z.discriminatedUnion("intent", [
+  z.object({ intent: z.literal("refresh") }),
+  z.object({
+    intent: z.literal("rename"),
+    // Empty gives the feed back its own title.
+    name: z.string().trim().max(feedNameLength.max),
+  }),
+  z.object({
+    intent: z.literal("pause"),
+    paused: z.enum(["true", "false"]).transform((value) => value === "true"),
+  }),
+  z.object({ intent: z.literal("delete") }),
+]);

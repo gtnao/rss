@@ -33,6 +33,10 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
   }
   const fetched = await deps.feedSource.fetch({ url: feed.url });
   if (!fetched.ok) {
+    await db.feed.update({
+      where: { id: feed.id },
+      data: { fetchFailure: fetched.reason },
+    });
     return { ok: false, failure: { kind: fetched.reason } };
   }
   const items = distinctItems(fetched.feed.items);
@@ -80,6 +84,11 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
       data: missing.map((articleId) => ({ feedId: feed.id, articleId })),
     });
   }
+  // Last: a feed read as of a time has all it listed then.
+  await db.feed.update({
+    where: { id: feed.id },
+    data: { fetchedAt: new Date(), fetchFailure: null },
+  });
   return { ok: true, addedArticleCount: added.length };
 }
 

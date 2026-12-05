@@ -2,6 +2,7 @@ import { Outlet, useLocation, useMatches } from "react-router";
 import { useTranslations } from "use-intl";
 import { Navigation } from "@/app/_components/navigation";
 import { SidebarLayout } from "@/components/sidebar-layout";
+import { feedLabel } from "@/domain/feed";
 import { getPrisma } from "@/prisma/client";
 import { countUnreadArticles } from "@/queries/article";
 import { listFeeds } from "@/queries/feed";
@@ -13,7 +14,15 @@ export async function loader() {
     listFeeds(db),
     countUnreadArticles(db),
   ]);
-  return { feeds, unread };
+  return {
+    feeds: feeds.map((feed) => ({
+      id: feed.id,
+      title: feedLabel(feed),
+      iconUrl: feed.iconUrl,
+      paused: feed.pausedAt != null,
+    })),
+    unread,
+  };
 }
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {

@@ -1,9 +1,28 @@
+import { feedLabel } from "@/domain/feed";
 import type { Database } from "@/prisma/client";
 
 const pageSize = 30;
 
 // The feed an article is shown as coming from: the first that listed it.
-const feedSelect = { id: true, title: true, iconUrl: true } as const;
+const feedSelect = {
+  id: true,
+  title: true,
+  name: true,
+  iconUrl: true,
+} as const;
+
+type SelectedFeed = {
+  id: string;
+  title: string;
+  name: string | null;
+  iconUrl: string | null;
+};
+
+function shownFeed(feed: SelectedFeed | undefined) {
+  return feed == null
+    ? null
+    : { id: feed.id, title: feedLabel(feed), iconUrl: feed.iconUrl };
+}
 
 export type ArticleFilter =
   | { kind: "all" }
@@ -58,7 +77,7 @@ export async function listArticles(
     excerpt: article.excerpt,
     imageUrl: article.imageUrl,
     publishedAt: article.publishedAt,
-    feed: article.entries[0]?.feed ?? null,
+    feed: shownFeed(article.entries[0]?.feed),
     favorite: article.favorite != null,
     readLater: article.readLater != null,
     read: article.read != null,

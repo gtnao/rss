@@ -11,6 +11,8 @@ export const routes = {
   settings: "/settings",
   feeds: {
     new: "/feeds/new",
+    // Where every feed is asked to be fetched now.
+    refresh: "/feeds/refresh",
     detail: (id: string) => `/feeds/${encodeURIComponent(id)}`,
   },
 };
