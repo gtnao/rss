@@ -1,4 +1,5 @@
 import { feedLabel } from "@/domain/feed";
+import { recommendedFrom } from "@/domain/interest";
 import { summaryLead } from "@/domain/summary";
 import type { Database } from "@/prisma/client";
 import { readSettings } from "./setting";
@@ -34,7 +35,10 @@ export type ArticleFilter =
   | { kind: "favorite" }
   | { kind: "readLater" }
   // Those the reader clipped, the latest clipped first.
-  | { kind: "clip" };
+  | { kind: "clip" }
+  // The unread ones that suit the reader's interests, the best suited
+  // first.
+  | { kind: "recommended" };
 
 // A page of articles, newest first. The cursor is the id of the last article
 // of the page before; null asks for the first page.
@@ -63,6 +67,13 @@ export async function listArticles(
       excerpt: lead ?? article.excerpt,
       // The excerpt is how the article's summary opens, not its own words.
       summarized: lead != null,
+      // Why the article suits the reader, where it was found to.
+      recommendation:
+        article.recommendation != null &&
+        article.recommendation.score >= recommendedFrom &&
+        article.recommendation.reason !== ""
+          ? article.recommendation.reason
+          : null,
       imageUrl: article.imageUrl,
       publishedAt: article.publishedAt,
       feed: shownFeed(article.entries[0]?.feed),
@@ -89,7 +100,12 @@ export async function listArticles(
                 ? { readLater: { isNot: null } }
                 : filter.kind === "clip"
                   ? { clip: { isNot: null } }
-                  : {}),
+                  : filter.kind === "recommended"
+                    ? {
+                        recommendation: { score: { gte: recommendedFrom } },
+                        read: { is: null },
+                      }
+                    : {}),
         ...(input.unreadOnly === true ? { read: { is: null } } : {}),
       },
       select: {
@@ -105,11 +121,21 @@ export async function listArticles(
         read: { select: { id: true } },
         translation: { select: { title: true } },
         summary: { select: { text: true } },
+        recommendation: { select: { score: true, reason: true } },
       },
       orderBy:
         filter.kind === "clip"
           ? [{ clip: { createdAt: "desc" } }, { id: "desc" }]
-          : [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+          : filter.kind === "recommended"
+            ? [
+                { recommendation: { score: "desc" } },
+                { publishedAt: { sort: "desc", nulls: "last" } },
+                { id: "desc" },
+              ]
+            : [
+                { publishedAt: { sort: "desc", nulls: "last" } },
+                { id: "desc" },
+              ],
       ...(input.cursor == null
         ? {}
         : { cursor: { id: input.cursor }, skip: 1 }),
@@ -148,9 +174,15 @@ export async function findArticle(db: Database, input: { id: string }) {
 // article two feeds list counts for each, and once in all.
 export async function countUnreadArticles(db: Database) {
   const unread = { read: { is: null } };
-  const [total, clipped, byFeed] = await Promise.all([
+  const [total, clipped, recommended, byFeed] = await Promise.all([
     db.article.count({ where: unread }),
     db.article.count({ where: { ...unread, clip: { isNot: null } } }),
+    db.article.count({
+      where: {
+        ...unread,
+        recommendation: { score: { gte: recommendedFrom } },
+      },
+    }),
     db.feedEntry.groupBy({
       by: ["feedId"],
       where: { article: unread },
@@ -160,6 +192,7 @@ export async function countUnreadArticles(db: Database) {
   return {
     total,
     clipped,
+    recommended,
     byFeed: Object.fromEntries(
       byFeed.map((group) => [group.feedId, group._count._all]),
     ),

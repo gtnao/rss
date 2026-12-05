@@ -96,6 +96,7 @@ model Article {
   chats       Chat[]
   clip        ArticleClip?
   embed       ArticleEmbed?
+  recommendation ArticleRecommendation?
 
   @@index([publishedAt])
   @@map("articles")
@@ -247,4 +248,19 @@ model AutomationUsage {
 
   @@id([day, kind])
   @@map("automation_usages")
+}
+
+// How well an article suits what the reader is interested in, as the model
+// judged it once, with why.
+model ArticleRecommendation {
+  articleId String   @id @map("article_id")
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  // From 0 (nothing to them) to 3 (not to be missed).
+  score     Int
+  // One sentence, in the reader's language.
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([score])
+  @@map("article_recommendations")
 }

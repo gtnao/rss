@@ -1,0 +1,100 @@
+import { type AiProvider, resolveAiModel } from "@/domain/ai-model";
+import { interestProfile, recommendationScore } from "@/domain/interest";
+import type { Settings } from "@/domain/settings";
+import type { InterestAdvisor } from "@/ports/interest-advisor";
+import { getPrisma } from "@/prisma/client";
+import type { UsecaseResult } from "@/usecases/_helpers/result";
+
+type Args = {
+  deps: {
+    interestAdvisor: InterestAdvisor;
+    // The providers that can be asked here.
+    aiProviders: AiProvider[];
+  };
+  input: {
+    language: string;
+    settings: Pick<Settings, "summaryModel" | "interests" | "learnedInterests">;
+    now: Date;
+  };
+};
+
+type Result = UsecaseResult<
+  | { kind: "unavailable" }
+  // Nothing is known of the reader's interests yet.
+  | { kind: "noProfile" },
+  { ratedCount: number }
+>;
+
+// How many articles are judged at once. Run again, it judges the next.
+const batchSize = 40;
+// Older articles than this are not judged: the reader has moved on.
+const windowMs = 3 * 24 * 60 * 60 * 1_000;
+
+// Has the newest unread articles not yet judged scored against the reader's
+// interests. Each article is judged once: run again, it goes on with the
+// rest.
+export async function recommendArticles({
+  deps,
+  input,
+}: Args): Promise<Result> {
+  const db = getPrisma();
+  const profile = interestProfile(input.settings);
+  if (profile == null) {
+    return { ok: false, failure: { kind: "noProfile" } };
+  }
+  const model = resolveAiModel(input.settings.summaryModel, deps.aiProviders);
+  if (model == null) {
+    return { ok: false, failure: { kind: "unavailable" } };
+  }
+  const articles = await db.article.findMany({
+    where: {
+      read: { is: null },
+      recommendation: { is: null },
+      createdAt: { gt: new Date(input.now.getTime() - windowMs) },
+      // What a feed brought, not what the reader clipped themselves.
+      entries: { some: {} },
+    },
+    select: {
+      id: true,
+      title: true,
+      excerpt: true,
+      entries: { select: { feed: { select: { title: true } } }, take: 1 },
+    },
+    orderBy: { createdAt: "desc" },
+    take: batchSize,
+  });
+  if (articles.length === 0) {
+    return { ok: true, ratedCount: 0 };
+  }
+  const ratings = await deps.interestAdvisor.rate({
+    model,
+    language: input.language,
+    profile,
+    articles: articles.map((article) => ({
+      id: article.id,
+      title: article.title,
+      excerpt: article.excerpt,
+      feed: article.entries[0]?.feed.title ?? null,
+    })),
+  });
+  if (ratings == null) {
+    return { ok: false, failure: { kind: "unavailable" } };
+  }
+  const rated = new Map(ratings.map((rating) => [rating.id, rating]));
+  for (const article of articles) {
+    // One the model left out counts as nothing to the reader, so that it is
+    // not asked about again.
+    const rating = rated.get(article.id);
+    const score = Math.min(
+      recommendationScore.max,
+      Math.max(recommendationScore.min, Math.round(rating?.score ?? 0)),
+    );
+    const data = { score, reason: rating?.reason.trim() ?? "" };
+    await db.articleRecommendation.upsert({
+      where: { articleId: article.id },
+      create: { articleId: article.id, ...data },
+      update: data,
+    });
+  }
+  return { ok: true, ratedCount: articles.length };
+}

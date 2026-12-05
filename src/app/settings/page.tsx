@@ -5,6 +5,7 @@ import {
   IconPaperclip,
   IconRss,
   IconSparkles,
+  IconThumbUp,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
@@ -31,10 +32,12 @@ import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readAutomationUsage, readSettings } from "@/queries/setting";
 import { updateSettings } from "@/usecases/setting/update";
+import { followInterests } from "@/worker/interests";
 import { AiSettingsForm } from "./_components/ai-settings";
 import { ClipBookmarklet } from "./_components/clip-bookmarklet";
 import { FeedSettings } from "./_components/feed-settings";
 import { FontPicker } from "./_components/font-picker";
+import { InterestSettingsForm } from "./_components/interest-settings";
 import { ListSettings } from "./_components/list-settings";
 import { ReadingPreferences } from "./_components/reading-preferences";
 import { ThemePicker } from "./_components/theme-picker";
@@ -46,6 +49,7 @@ const categories = [
   "reading",
   "feeds",
   "ai",
+  "interests",
   "clipping",
 ] as const;
 type Category = (typeof categories)[number];
@@ -65,6 +69,7 @@ const formSchema = z.discriminatedUnion("intent", [
     intent: z.literal("font"),
     font: z.enum(fonts.map((font) => font.name)),
   }),
+  z.object({ intent: z.literal("followInterests") }),
   z.object({
     intent: z.literal("settings"),
     // Some of the settings, as JSON. Only what is named is changed.
@@ -136,6 +141,11 @@ export async function action({ request }: Route.ActionArgs) {
       },
     });
   }
+  if (parsed.data.intent === "followInterests") {
+    // At once, not when it is next due.
+    await followInterests({ force: true });
+    return { ok: true as const };
+  }
   let given: unknown;
   try {
     given = JSON.parse(parsed.data.settings);
@@ -165,6 +175,7 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
     reading: <IconKeyboard size={16} />,
     feeds: <IconRss size={16} />,
     ai: <IconSparkles size={16} />,
+    interests: <IconThumbUp size={16} />,
     clipping: <IconPaperclip size={16} />,
   };
   return (
@@ -228,6 +239,20 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
         <Tabs.Panel value="feeds">
           <Section title={translate("pages.settings.feeds.title")}>
             <FeedSettings settings={settings} />
+          </Section>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="interests">
+          <Section
+            title={translate("pages.settings.interests.title")}
+            description={translate("pages.settings.interests.description")}
+          >
+            <InterestSettingsForm
+              // What the app made out anew is shown in place of the draft.
+              key={settings.learnedInterests}
+              settings={settings}
+              available={loaderData.providers.length > 0}
+            />
           </Section>
         </Tabs.Panel>
 

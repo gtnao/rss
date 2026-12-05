@@ -3,6 +3,7 @@ import { createRequestHandler } from "react-router";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
 import { getPrisma } from "@/prisma/client";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
+import { followInterests } from "./interests";
 import { queueHandlers } from "./queues";
 
 const requestHandler = createRequestHandler(
@@ -24,6 +25,13 @@ export default {
 
   async scheduled() {
     await enqueueFeeds({ deps: { feedFetchQueue: getFeedFetchQueue() } });
+    // After the feeds are asked for, so that a failure here holds nothing
+    // up. What this fetch brings is judged the next time.
+    try {
+      await followInterests({ force: false });
+    } catch (error) {
+      console.error("interests", error);
+    }
   },
 
   async queue(batch) {

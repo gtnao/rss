@@ -3,6 +3,7 @@ import {
   IconBookmarkFilled,
   IconSparkles,
   IconStarFilled,
+  IconThumbUpFilled,
 } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
@@ -26,6 +27,9 @@ type Props = {
   listing?: string;
   // Articles scrolled past count as read.
   readOnScroll?: boolean;
+  // Says of each article why it suits the reader, where it was found to.
+  // Elsewhere such an article is only marked.
+  showRecommendation?: boolean;
 };
 
 // As many rows as a tall screen shows when a list opens.
@@ -43,6 +47,7 @@ function PagedList({
   page,
   showFeed = true,
   readOnScroll = false,
+  showRecommendation = false,
   listKey,
 }: Props & { listKey: string }) {
   const format = useFormatter();
@@ -95,6 +100,15 @@ function PagedList({
                       aria-label={translate("models.article.marks.readLater")}
                     />
                   )}
+                  {!showRecommendation && article.recommendation != null && (
+                    <IconThumbUpFilled
+                      size={12}
+                      className={classes.mark}
+                      aria-label={translate(
+                        "components.articleList.recommended",
+                      )}
+                    />
+                  )}
                 </div>
                 <h2 className={classes.title}>{article.title}</h2>
                 {article.excerpt != null && (
@@ -109,6 +123,12 @@ function PagedList({
                       />
                     )}
                     {article.excerpt}
+                  </p>
+                )}
+                {showRecommendation && article.recommendation != null && (
+                  <p className={classes.reason}>
+                    <IconThumbUpFilled size={13} aria-hidden />
+                    {article.recommendation}
                   </p>
                 )}
               </div>

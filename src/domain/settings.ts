@@ -2,6 +2,7 @@ import { z } from "zod";
 import { parseAiModel } from "./ai-model";
 
 export const settingInstructionsLength = { max: 2_000 };
+export const settingInterestsLength = { max: 3_000 };
 export const settingModelLength = { max: 100 };
 export const dailyAutomationLimit = { max: 1_000 };
 // As many as one query to D1 can ask about.
@@ -21,6 +22,7 @@ const instructions = z
   .trim()
   .max(settingInstructionsLength.max)
   .catch("");
+const interests = z.string().trim().max(settingInterestsLength.max).catch("");
 const dailyLimit = (fallback: number) =>
   z.number().int().min(0).max(dailyAutomationLimit.max).catch(fallback);
 
@@ -54,6 +56,15 @@ export const settingsSchema = z.object({
   // title as translated, and how its summary opens in place of its excerpt.
   listTranslatedTitles: z.boolean().catch(true),
   listSummaries: z.boolean().catch(true),
+  // What the reader is interested in: in their own words, and as the app
+  // has made out from what they open and keep. Both can be written over.
+  interests: interests,
+  learnedInterests: interests,
+  // The app goes on making out the reader's interests from use.
+  learnInterests: z.boolean().catch(true),
+  // New articles are judged against those interests, and the ones that
+  // suit them are listed.
+  recommendArticles: z.boolean().catch(true),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

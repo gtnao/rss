@@ -7,6 +7,7 @@ import {
   IconPlus,
   IconSettings,
   IconStar,
+  IconThumbUp,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
@@ -29,6 +30,8 @@ type Props = {
   unreadCount: number;
   // Of the articles the reader clipped.
   clipUnreadCount: number;
+  // Of the unread articles that suit the reader's interests.
+  recommendedCount: number;
 };
 
 export function Navigation({
@@ -36,6 +39,7 @@ export function Navigation({
   feeds,
   unreadCount,
   clipUnreadCount,
+  recommendedCount,
 }: Props) {
   const translate = useTranslations();
   return (
@@ -53,6 +57,16 @@ export function Navigation({
         label={translate("navigation.allArticles")}
         count={unreadCount}
       />
+      {/* Only once there is something to recommend: a reader who has the
+          app make no recommendations never sees it. */}
+      {recommendedCount > 0 && (
+        <Item
+          to={routes.articles.recommended}
+          icon={<IconThumbUp size={18} />}
+          label={translate("navigation.recommended")}
+          count={recommendedCount}
+        />
+      )}
       <Item
         to={routes.articles.favorites}
         icon={<IconStar size={18} />}

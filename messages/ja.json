@@ -21,7 +21,8 @@
     "collapseFolder": "フォルダを閉じる",
     "chats": "チャット",
     "clips": "クリップ",
-    "outOfFolder": "フォルダの外へ"
+    "outOfFolder": "フォルダの外へ",
+    "recommended": "おすすめ"
   },
   "actions": {
     "add": "追加",
@@ -113,6 +114,11 @@
         "title": "あとで読む",
         "empty": "あとで読む記事はありません",
         "emptyDescription": "記事を開いてブックマークを押すと、ここに並びます"
+      },
+      "recommended": {
+        "title": "おすすめ",
+        "empty": "おすすめはまだありません",
+        "emptyDescription": "設定の「興味」に関心のあることを書くか、記事を読んだりお気に入りに入れたりすると、合いそうな新着がここに並びます"
       }
     },
     "feeds": {
@@ -179,7 +185,8 @@
         "reading": "読み方",
         "feeds": "フィード",
         "ai": "AI",
-        "clipping": "クリップ"
+        "clipping": "クリップ",
+        "interests": "興味"
       },
       "feeds": {
         "title": "フィード",
@@ -226,6 +233,22 @@
         "translatedTitlesDescription": "翻訳済みの記事は、元のタイトルの代わりに日本語のタイトルを出します",
         "summaries": "要約を表示",
         "summariesDescription": "要約済みの記事は、抜粋の代わりに要約の最初の一文を出します"
+      },
+      "interests": {
+        "title": "興味とおすすめ",
+        "description": "あなたの関心に合いそうな新着記事を選んで「おすすめ」に並べます。判定には要約と同じモデルを使います",
+        "written": "関心のあること",
+        "writtenDescription": "読みたい分野や、逆に読みたくないものを自由に書いてください。下の「読んだ記事からの推定」より優先されます",
+        "writtenPlaceholder": "例: データ基盤とストリーム処理の実装寄りの記事。資金調達のニュースは不要",
+        "learned": "読んだ記事からの推定",
+        "learnedDescription": "開いた記事、お気に入り、あとで読むから、1 日 1 回アプリが書き直します。自分で直してもかまいません",
+        "learnedPlaceholder": "まだ推定がありません",
+        "learn": "読んだ記事から関心を推定する",
+        "learnDescription": "切ると、上の推定は書き換えられなくなります",
+        "recommend": "新着記事をおすすめに並べる",
+        "recommendDescription": "30 分ごとに、直近 3 日の未読記事を最大 40 件ずつ判定します",
+        "followNow": "今すぐ推定して判定",
+        "unavailable": "AI のキーが設定されていないため、推定と判定は行われません"
       }
     },
     "folders": {
@@ -332,7 +355,8 @@
       "markAllRead": "すべて既読にする",
       "markedAllRead": "{count, number} 件を既読にしました",
       "allRead": "未読の記事はありません",
-      "summarized": "要約"
+      "summarized": "要約",
+      "recommended": "おすすめ"
     }
   },
   "keyboardShortcuts": {

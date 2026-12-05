@@ -9,12 +9,20 @@ type Props = {
   title: string;
   actions?: ReactNode;
   page: ArticlePage;
+  // Says of each article why it suits the reader.
+  showRecommendation?: boolean;
   empty: { icon: ReactNode; title: string; description: string };
 };
 
 // The articles carrying one mark: the favorites, those kept for later, or
 // those clipped.
-export function MarkedArticlesPage({ title, actions, page, empty }: Props) {
+export function MarkedArticlesPage({
+  title,
+  actions,
+  page,
+  showRecommendation = false,
+  empty,
+}: Props) {
   return (
     <PageContainer>
       <PageHeader title={title} actions={actions} />
@@ -26,7 +34,7 @@ export function MarkedArticlesPage({ title, actions, page, empty }: Props) {
           description={empty.description}
         />
       ) : (
-        <ArticleList page={page} />
+        <ArticleList page={page} showRecommendation={showRecommendation} />
       )}
     </PageContainer>
   );

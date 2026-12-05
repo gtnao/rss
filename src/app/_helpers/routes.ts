@@ -6,6 +6,7 @@ export const routes = {
     list: "/",
     favorites: "/favorites",
     readLater: "/read-later",
+    recommended: "/recommended",
     detail: (id: string) => `/articles/${encodeURIComponent(id)}`,
     // The article with a conversation about it open beside it.
     chat: (id: string, chatId: string) =>

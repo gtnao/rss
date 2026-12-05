@@ -38,6 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     feeds: feedsIn(null),
     unreadCount: unread.total,
     clipUnreadCount: unread.clipped,
+    recommendedCount: unread.recommended,
     keyboardShortcuts: preferences.keyboardShortcuts,
   };
 }
@@ -58,6 +59,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           feeds={loaderData.feeds}
           unreadCount={loaderData.unreadCount}
           clipUnreadCount={loaderData.clipUnreadCount}
+          recommendedCount={loaderData.recommendedCount}
         />
       }
       locationKey={location.key}
