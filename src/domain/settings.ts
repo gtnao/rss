@@ -113,6 +113,9 @@ export const settingsSchema = z.object({
     .nullable()
     .catch(null),
   retainUnread: z.boolean().catch(true),
+  // New articles are matched with those of other feeds that tell the same
+  // story.
+  groupStories: z.boolean().catch(true),
   // A digest of what the feeds brought is written once a day, from this
   // hour of the day on.
   digestEnabled: z.boolean().catch(false),

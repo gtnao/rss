@@ -213,7 +213,6 @@
       "title": "設定",
       "theme": "テーマ",
       "themeDescription": "各テーマの左がライト、右がダークです。どちらで表示するかは、サイドバーの切り替えか OS の設定に従います",
-      "reading": "読み方",
       "readOnScroll": "スクロールで既読にする",
       "readOnScrollDescription": "一覧で画面の上へ通り過ぎた記事を、開かなくても既読にします",
       "clipping": "クリップ",
@@ -221,30 +220,26 @@
       "bookmarkletLabel": "RSS にクリップ",
       "shareDescription": "スマートフォンでは、ホーム画面に追加すると使えます。Android は共有メニューに RSS が出ます。iPhone は「ショートカット」アプリで、共有シートから URL を受け取り、下の URL の後ろに「URL エンコード」した入力をつなげて「URL を開く」ショートカットを作ると、共有メニューからクリップできます",
       "categories": {
-        "appearance": "表示",
         "reading": "読み方",
-        "feeds": "フィード",
+        "feeds": "フィードと記事",
         "ai": "AI",
-        "clipping": "クリップ",
-        "interests": "興味"
+        "interests": "おすすめ",
+        "general": "一般"
       },
       "feeds": {
-        "title": "フィード",
+        "title": "フィードの取得",
         "itemLimit": "1 回の取得で取り込む件数",
         "itemLimitDescription": "フィードに並ぶ新しい順に、この件数までを取り込みます（10〜100）。それより古いものは、フィードのメニューの「古い記事をさらに取得」で取れます",
-        "newFeed": "新しいフィードの初期設定",
-        "newFeedDescription": "フィードを追加するときの初期値です。追加画面でフィードごとに変えられ、チャットから追加したフィードにはこのまま使われます",
+        "newFeedDescription": "フィードを追加するときの初期値です。追加画面でフィードごとに変えられます",
         "newFeedAutoTranslate": "届いた記事を{language}に翻訳",
         "newFeedAutoSummarize": "届いた記事を要約",
         "fetchInterval": "フィードを取りに行く間隔",
-        "fetchIntervalDescription": "30 分きざみで、30〜1440 分。手動の更新はいつでもできます",
-        "minutes": " 分"
+        "fetchIntervalDescription": "30 分きざみで、30〜1440 分。フィードごとに別の間隔も決められます",
+        "minutes": " 分",
+        "manage": "フィードごとの間隔や状態はフィードの管理で"
       },
       "ai": {
-        "title": "AI",
-        "description": "チャット、要約、翻訳に使うモデルと、頼み方を決めます。モデルを「おまかせ」にすると、OpenAI のキーがあれば gpt-5-mini、Anthropic だけなら claude-opus-5-5 を使います",
-        "noProvider": "AI のキーが設定されていません。OPENAI_API_KEY か ANTHROPIC_API_KEY をシークレットに登録すると使えます",
-        "providers": "使えるプロバイダ: {names}",
+        "noProvider": "AI のキーが設定されていません。OPENAI_API_KEY か ANTHROPIC_API_KEY をシークレットに登録すると、チャット、要約、おすすめなどが使えるようになります",
         "modelAutomatic": "おまかせ（{model}）",
         "chosenBefore": "以前の選択",
         "chatModel": "チャットのモデル",
@@ -255,12 +250,8 @@
         "chatInstructionsDescription": "すべての会話に添える指示です（例: 結論から先に、敬語は不要）",
         "summaryInstructions": "要約への指示",
         "summaryInstructionsDescription": "すべての要約に添える指示です（例: 技術的な数値を必ず残す）",
-        "automation": "自動で行う上限（1 日あたり）",
-        "automationDescription": "フィードのメニューで自動翻訳・自動要約をオンにしたフィードの記事を、届いた順にこの本数まで処理します。0 で止まります。手動で行う翻訳と要約は数えず、止めません",
-        "dailyAutoTranslations": "自動翻訳",
-        "dailyAutoSummaries": "自動要約",
-        "usedToday": "今日は {used, number} 本",
-        "saved": "保存しました",
+        "dailyAutoTranslations": "自動翻訳の上限",
+        "dailyAutoSummaries": "自動要約の上限",
         "translationEngine": "翻訳の方法",
         "translationEngineDescription": "Google 翻訳は速く安定しています。AI は文脈に沿った自然な訳になりますが、遅く、トークンを使います",
         "translationEngines": {
@@ -272,7 +263,12 @@
         "translationLanguage": "翻訳先の言語",
         "translationLanguageDescription": "すでにこの言語で書かれた記事は翻訳しません。変える前に翻訳した記事は、翻訳し直すまで前の言語のままです",
         "summaryLanguage": "要約の言語",
-        "contentLanguageAutomatic": "アプリの言語に合わせる（{language}）"
+        "contentLanguageAutomatic": "アプリの言語に合わせる（{language}）",
+        "chat": "チャット",
+        "summary": "要約",
+        "translation": "翻訳",
+        "dailyLimitDescription": "自動をオンにしたフィードの記事を、届いた順に 1 日この本数まで処理します。0 で止まります。今日は {used, number} 本",
+        "perDay": " 本/日"
       },
       "font": "フォント",
       "fontDescription": "アプリ全体の文字に使います。端末にないフォントはこのアプリが配信し、表示に必要な文字の分だけ読み込みます",
@@ -296,8 +292,8 @@
         "layoutDescription": "最初の並べ方です。一覧の右上で、その場だけ切り替えられます"
       },
       "interests": {
-        "title": "興味とおすすめ",
-        "description": "あなたの関心に合いそうな新着記事を選んで「おすすめ」に並べます。判定には要約と同じモデルを使います",
+        "title": "あなたの関心",
+        "description": "関心に合いそうな新着記事を選んで「おすすめ」に並べます。判定には要約と同じモデルを使います",
         "written": "関心のあること",
         "writtenDescription": "読みたい分野や、逆に読みたくないものを自由に書いてください。下の「読んだ記事からの推定」より優先されます",
         "writtenPlaceholder": "例: データ基盤とストリーム処理の実装寄りの記事。資金調達のニュースは不要",
@@ -308,7 +304,7 @@
         "learnDescription": "切ると、上の推定は書き換えられなくなります",
         "recommend": "新着記事をおすすめに並べる",
         "recommendDescription": "フィードを取りに行くたびに、まだ判定していない未読記事を判定します",
-        "followNow": "今すぐ推定して判定",
+        "followNow": "今すぐ実行",
         "unavailable": "AI のキーが設定されていないため、推定と判定は行われません",
         "learnInterval": "推定し直す間隔",
         "days": " 日",
@@ -318,7 +314,11 @@
         "batchDescription": "30 分ごとの 1 回あたり",
         "articles": " 件",
         "minScore": "おすすめに並べる点数",
-        "minScoreDescription": "0〜3 点のうち。2 で広め、3 で厳選"
+        "minScoreDescription": "0〜3 点のうち。2 で広め、3 で厳選",
+        "followNowDescription": "定期実行を待たずに、いま推定して新着を判定します",
+        "follow": "推定して判定",
+        "learning": "関心の推定",
+        "recommending": "おすすめの判定"
       },
       "chatTools": {
         "title": "チャットのツール",
@@ -397,6 +397,68 @@
         "languageDescription": "画面の表示と、チャットの返答に使います",
         "timeZone": "タイムゾーン",
         "timeZoneDescription": "日付と時刻の表示と、1 日あたりの上限の区切りに使います"
+      },
+      "saved": "保存しました",
+      "keyboard": {
+        "title": "キーボード"
+      },
+      "mute": {
+        "title": "ミュート",
+        "description": "読みたくない記事を、届いた時点で目に入らないようにします",
+        "keywords": "ミュートする語",
+        "keywordsDescription": "タイトルかフィードの説明文にこの語を含む記事は取り込みません。大文字と小文字は区別しません",
+        "keywordsPlaceholder": "語を入力して Enter",
+        "topics": "ミュートする話題（AI が判定）",
+        "topicsDescription": "読みたくない話題を文章で書くと、新着記事を AI が判定して、当てはまるものを既読にします。おすすめの判定と同じタイミングで動きます",
+        "topicsUnavailable": "AI のキーが設定されていないため、話題でのミュートは動きません",
+        "topicsPlaceholder": "例: 資金調達や人事異動のニュース、セールの告知"
+      },
+      "articles": {
+        "title": "記事の保存",
+        "description": "お気に入り、あとで読む、クリップ、ハイライトのある記事は、期間にかかわらず残します",
+        "retention": "記事を保存する期間",
+        "retentionDescription": "期間を過ぎた記事を本文ごと削除します。フィードに残っていても取り込み直しません",
+        "keepForever": "ずっと保存する",
+        "keepDays": "{days, number} 日",
+        "retainUnread": "未読の記事は残す",
+        "retainUnreadDescription": "切ると、未読のまま期間を過ぎた記事も削除します",
+        "groupStories": "同じ話題の記事をまとめて示す",
+        "groupStoriesDescription": "別々のフィードに届いた同じ話題の記事を見つけて、一覧と記事ページに示します。判定に OpenAI の埋め込みを使います（ごく少額）",
+        "groupStoriesUnavailable": "OpenAI のキーが必要です。設定されていないため動きません"
+      },
+      "services": {
+        "title": "サービスの状態",
+        "description": "このアプリに設定されているキーです。キーはシークレットとして登録します（wrangler secret put <名前>）。画面からは変えられません",
+        "on": "有効",
+        "off": "未設定",
+        "uses": {
+          "openai": "チャット、要約、AI 翻訳、おすすめ、ダイジェスト、同じ話題の判定に使います。",
+          "anthropic": "チャット、要約、AI 翻訳、おすすめ、ダイジェストに使います。",
+          "googleTranslate": "翻訳に使います。未設定のときは AI で翻訳します。"
+        }
+      },
+      "digest": {
+        "title": "ダイジェスト",
+        "description": "直近 1 日に届いた記事を AI がまとめます。要約と同じモデルを使います",
+        "enabled": "毎日自動で書く",
+        "enabledDescription": "切っていても、ダイジェストのページからいつでも書かせられます",
+        "hour": "書き始める時刻",
+        "hourDescription": "この時刻以降、最初にフィードを取りに行くタイミングで書きます",
+        "oclock": " 時"
+      },
+      "prices": {
+        "title": "料金の目安",
+        "description": "AI 利用状況の推定コストに使う単価です。100 万トークンあたりの米ドルで、変えなければ提供元の公表価格（このアプリを作った時点）を使います",
+        "input": "入力",
+        "cachedInput": "キャッシュ",
+        "output": "出力",
+        "listed": "公表価格",
+        "yours": "自分で設定",
+        "unknown": "価格が不明です。入力すると推定コストに含めます",
+        "reset": "公表価格に戻す",
+        "translation": "Google 翻訳",
+        "translationDescription": "100 万文字あたりの米ドル（公表価格は {listed, number}）",
+        "noModels": "使うモデルが決まると、ここに単価が並びます"
       }
     },
     "folders": {

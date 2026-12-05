@@ -64,7 +64,7 @@ export default {
     }
     try {
       const textEmbedder = getTextEmbedder();
-      if (textEmbedder != null) {
+      if (textEmbedder != null && settings.groupStories) {
         await groupStories({
           deps: { textEmbedder },
           input: { now: new Date(), limit: 60 },

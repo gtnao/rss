@@ -1,0 +1,15 @@
+/* The categories stay on one line, which scrolls sideways where they do not
+   fit. */
+.categories {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.category {
+  flex: none;
+}

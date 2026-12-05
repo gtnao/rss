@@ -213,7 +213,6 @@
       "title": "Settings",
       "theme": "Theme",
       "themeDescription": "Each theme shows light on the left and dark on the right. Which one is used follows the switch in the sidebar or your system",
-      "reading": "Reading",
       "readOnScroll": "Mark as read on scroll",
       "readOnScrollDescription": "Articles that scroll past the top of a list are marked as read without being opened",
       "clipping": "Clips",
@@ -221,30 +220,26 @@
       "bookmarkletLabel": "Clip to RSS",
       "shareDescription": "On a phone, add the app to the home screen. On Android, RSS then appears in the share menu. On iPhone, make a shortcut in the Shortcuts app that takes a URL from the share sheet, URL-encodes it, appends it to the URL below and opens the result: it then clips from the share menu",
       "categories": {
-        "appearance": "Appearance",
         "reading": "Reading",
-        "feeds": "Feeds",
+        "feeds": "Feeds and articles",
         "ai": "AI",
-        "clipping": "Clips",
-        "interests": "Interests"
+        "interests": "For you",
+        "general": "General"
       },
       "feeds": {
-        "title": "Feeds",
+        "title": "Fetching feeds",
         "itemLimit": "Entries taken per fetch",
         "itemLimitDescription": "Up to this many of a feed's newest entries are taken in (10–100). Older ones can be had with \"Fetch older articles\" in the feed's menu",
-        "newFeed": "Defaults for new feeds",
-        "newFeedDescription": "What a feed starts with when added. Each can be changed when adding a feed; feeds added from a chat use these as they are",
+        "newFeedDescription": "What a new feed starts with. It can be changed for each feed as it is added",
         "newFeedAutoTranslate": "Translate new articles into {language}",
         "newFeedAutoSummarize": "Summarize new articles",
-        "fetchInterval": "How often feeds are fetched",
-        "fetchIntervalDescription": "In steps of 30 minutes, from 30 to 1440. A feed can always be refreshed by hand",
-        "minutes": " min"
+        "fetchInterval": "Fetch feeds every",
+        "fetchIntervalDescription": "In steps of 30 minutes, from 30 to 1440. A feed can be given an interval of its own",
+        "minutes": " min",
+        "manage": "Each feed's own interval and state are under Manage feeds"
       },
       "ai": {
-        "title": "AI",
-        "description": "The models used for chat, summaries and translation, and how they are asked. With a model left automatic, gpt-5-mini is used when there is an OpenAI key, and claude-opus-5-5 with only an Anthropic key",
-        "noProvider": "No AI key is set. Add OPENAI_API_KEY or ANTHROPIC_API_KEY as a secret to use these",
-        "providers": "Providers available: {names}",
+        "noProvider": "No AI key is set. Set OPENAI_API_KEY or ANTHROPIC_API_KEY as a secret to use chat, summaries, recommendations and the rest",
         "modelAutomatic": "Automatic ({model})",
         "chosenBefore": "Chosen before",
         "chatModel": "Chat model",
@@ -255,12 +250,8 @@
         "chatInstructionsDescription": "Added to every conversation (for example: conclusion first, keep it casual)",
         "summaryInstructions": "Instructions for summaries",
         "summaryInstructionsDescription": "Added to every summary (for example: always keep technical figures)",
-        "automation": "Daily limits for automatic work",
-        "automationDescription": "Articles of the feeds set to translate or summarize automatically are handled in the order they arrive, up to this many a day. 0 stops it. What you translate or summarize by hand is not counted or held back",
         "dailyAutoTranslations": "Automatic translations",
         "dailyAutoSummaries": "Automatic summaries",
-        "usedToday": "{used, number} today",
-        "saved": "Saved",
         "translationEngine": "Translate with",
         "translationEngineDescription": "Google Translate is fast and steady. AI reads more naturally and follows the context, but is slower and uses tokens",
         "translationEngines": {
@@ -272,7 +263,12 @@
         "translationLanguage": "Translate into",
         "translationLanguageDescription": "Articles already written in this language are not translated. Articles translated before a change stay in the earlier language until translated again",
         "summaryLanguage": "Summarize in",
-        "contentLanguageAutomatic": "Same as the app ({language})"
+        "contentLanguageAutomatic": "Same as the app ({language})",
+        "chat": "Chat",
+        "summary": "Summaries",
+        "translation": "Translation",
+        "dailyLimitDescription": "Articles of the feeds set to it are done as they arrive, up to this many a day. 0 stops it. Today: {used, number}",
+        "perDay": " a day"
       },
       "font": "Font",
       "fontDescription": "Used for all text in the app. Fonts your device lacks are served by the app, and only the characters shown are loaded",
@@ -296,8 +292,8 @@
         "layoutDescription": "The layout lists start with. It can be switched for the moment at the top right of a list"
       },
       "interests": {
-        "title": "Interests and recommendations",
-        "description": "New articles likely to suit you are picked and listed under Recommended. They are judged with the same model as summaries",
+        "title": "Your interests",
+        "description": "New articles that suit your interests are listed under For you. The model that writes summaries judges them",
         "written": "What you care about",
         "writtenDescription": "Write freely what you want to read, and what you do not. This counts for more than what is made out from your reading below",
         "writtenPlaceholder": "For example: hands-on articles about data platforms and stream processing. No funding news",
@@ -308,7 +304,7 @@
         "learnDescription": "When off, the text above is no longer rewritten",
         "recommend": "List new articles under Recommended",
         "recommendDescription": "Each time feeds are fetched, unread articles not yet judged are judged",
-        "followNow": "Make out and judge now",
+        "followNow": "Run now",
         "unavailable": "No AI key is set, so nothing is made out or judged",
         "learnInterval": "Make out again every",
         "days": " days",
@@ -318,7 +314,11 @@
         "batchDescription": "One run every 30 minutes",
         "articles": " articles",
         "minScore": "Score to be recommended",
-        "minScoreDescription": "Out of 0–3. 2 lists more, 3 only the best"
+        "minScoreDescription": "Out of 0–3. 2 lists more, 3 only the best",
+        "followNowDescription": "Makes out your interests and judges the new articles now, without waiting for the schedule",
+        "follow": "Run",
+        "learning": "Making out your interests",
+        "recommending": "Recommending"
       },
       "chatTools": {
         "title": "Chat tools",
@@ -397,6 +397,68 @@
         "languageDescription": "Used for the screens and for the assistant's replies",
         "timeZone": "Time zone",
         "timeZoneDescription": "Used to show dates and times, and to tell where a day's limits begin"
+      },
+      "saved": "Saved",
+      "keyboard": {
+        "title": "Keyboard"
+      },
+      "mute": {
+        "title": "Muting",
+        "description": "Keeps articles you do not want out of your way as they arrive",
+        "keywords": "Muted words",
+        "keywordsDescription": "Articles with one of these words in their title or description are not taken in. Case is ignored",
+        "keywordsPlaceholder": "Type a word and press Enter",
+        "topics": "Muted topics (judged by the AI)",
+        "topicsDescription": "Describe what you do not want to see. The AI judges new articles and marks those about it read, when it judges what to recommend",
+        "topicsUnavailable": "No AI key is set, so muting by topic does nothing",
+        "topicsPlaceholder": "E.g. funding and personnel news, sale announcements"
+      },
+      "articles": {
+        "title": "Keeping articles",
+        "description": "Favorites, articles kept for later, clips and articles with highlights are always kept",
+        "retention": "Keep articles for",
+        "retentionDescription": "Articles older than this are deleted with their text, and are not taken in again while a feed still lists them",
+        "keepForever": "Forever",
+        "keepDays": "{days, number} days",
+        "retainUnread": "Keep unread articles",
+        "retainUnreadDescription": "When off, articles still unread are deleted too once they are old enough",
+        "groupStories": "Tell which articles tell the same story",
+        "groupStoriesDescription": "Finds articles of different feeds that tell one story and says so in lists and on their pages. Uses OpenAI embeddings, at very little cost",
+        "groupStoriesUnavailable": "Needs an OpenAI key. None is set, so it does nothing"
+      },
+      "services": {
+        "title": "Services",
+        "description": "The keys this copy of the app was given. Keys are set as secrets (wrangler secret put <NAME>), not from here",
+        "on": "Available",
+        "off": "Not set",
+        "uses": {
+          "openai": "For chat, summaries, AI translation, recommendations, the digest and telling stories apart.",
+          "anthropic": "For chat, summaries, AI translation, recommendations and the digest.",
+          "googleTranslate": "For translation. Without it the AI translates."
+        }
+      },
+      "digest": {
+        "title": "Digest",
+        "description": "The AI tells in brief what arrived over the last day, with the model that writes summaries",
+        "enabled": "Write one every day",
+        "enabledDescription": "When off, the digest page can still have one written at any time",
+        "hour": "Written from",
+        "hourDescription": "At the first fetch of the feeds from this hour on",
+        "oclock": ":00"
+      },
+      "prices": {
+        "title": "Prices",
+        "description": "The prices behind the estimated cost on the usage page, in US dollars for a million tokens. Left alone, they are the providers' list prices as of when this app was written",
+        "input": "Input",
+        "cachedInput": "Cached",
+        "output": "Output",
+        "listed": "List price",
+        "yours": "Set by you",
+        "unknown": "No price is known. Enter one to count it in the estimate",
+        "reset": "Back to the list price",
+        "translation": "Google Translate",
+        "translationDescription": "US dollars for a million characters (listed at {listed, number})",
+        "noModels": "Prices show here once there is a model to ask"
       }
     },
     "folders": {

@@ -1,20 +1,15 @@
-import { Stack, Tabs, Text, Title } from "@mantine/core";
+import { Tabs } from "@mantine/core";
 import {
-  IconKeyboard,
-  IconPalette,
-  IconPaperclip,
+  IconAdjustments,
+  IconBook2,
   IconRss,
   IconSparkles,
   IconThumbUp,
 } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslations } from "use-intl";
 import { z } from "zod";
-import {
-  KeyboardShortcutList,
-  KeyboardShortcutSwitch,
-} from "@/app/_components/keyboard-shortcuts";
 import { actionFailure } from "@/app/_helpers/action-result";
 import { chosenFont, fontCookie } from "@/app/_helpers/fonts/cookie";
 import { findFont, fonts } from "@/app/_helpers/fonts/definitions";
@@ -24,35 +19,25 @@ import { chosenTheme, themeCookie } from "@/app/_helpers/themes/cookie";
 import { findTheme, themes } from "@/app/_helpers/themes/definitions";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
-import { getAiProviders } from "@/di/ai-providers";
+import { aiProviderKey, getAiProviders } from "@/di/ai-providers";
 import { getModelSource } from "@/di/model-source";
+import { hasTranslationService } from "@/di/translator";
 import { automationDay, settingsSchema } from "@/domain/settings";
 import { currentPlace, getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readAutomationUsage, readSettings } from "@/queries/setting";
 import { updateSettings } from "@/usecases/setting/update";
 import { followInterests } from "@/worker/interests";
-import { AiSettingsForm } from "./_components/ai-settings";
-import { ChatToolSettings } from "./_components/chat-tool-settings";
-import { ClipBookmarklet } from "./_components/clip-bookmarklet";
-import { FeedSettings } from "./_components/feed-settings";
-import { FontPicker } from "./_components/font-picker";
-import { InterestSettingsForm } from "./_components/interest-settings";
-import { ListSettings } from "./_components/list-settings";
-import { LocaleSettings } from "./_components/locale-settings";
-import { ReadingPreferences } from "./_components/reading-preferences";
-import { ThemePicker } from "./_components/theme-picker";
+import { AiPanel } from "./_components/ai-panel";
+import { FeedsPanel } from "./_components/feeds-panel";
+import { GeneralPanel } from "./_components/general-panel";
+import { InterestsPanel } from "./_components/interests-panel";
+import { ReadingPanel } from "./_components/reading-panel";
 import type { Route } from "./+types/page";
+import classes from "./page.module.css";
 
 // What the settings are sorted under, in the order shown.
-const categories = [
-  "appearance",
-  "reading",
-  "feeds",
-  "ai",
-  "interests",
-  "clipping",
-] as const;
+const categories = ["general", "reading", "feeds", "ai", "interests"] as const;
 type Category = (typeof categories)[number];
 // Names, in the address, the category shown.
 const categoryParam = "category";
@@ -115,6 +100,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     settings,
     usedToday,
     providers,
+    // Which of the services the app asks it has a key for.
+    services: {
+      openai: aiProviderKey("openai") != null,
+      anthropic: aiProviderKey("anthropic") != null,
+      googleTranslate: hasTranslationService(),
+    },
   };
 }
 
@@ -172,14 +163,22 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
   const translate = useTranslations();
   const [searchParams, setSearchParams] = useSearchParams();
   const category = categoryOf(searchParams.get(categoryParam));
-  const { settings } = loaderData;
+  const { settings, services } = loaderData;
+  // The category shown is brought into view where the categories scroll.
+  const tabs = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the category is what moves.
+  useEffect(() => {
+    tabs.current
+      ?.querySelector('[role="tab"][aria-selected="true"]')
+      ?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [category]);
+  const ai = loaderData.providers.length > 0;
   const icons: Record<Category, ReactNode> = {
-    appearance: <IconPalette size={16} />,
-    reading: <IconKeyboard size={16} />,
+    general: <IconAdjustments size={16} />,
+    reading: <IconBook2 size={16} />,
     feeds: <IconRss size={16} />,
     ai: <IconSparkles size={16} />,
     interests: <IconThumbUp size={16} />,
-    clipping: <IconPaperclip size={16} />,
   };
   return (
     <PageContainer>
@@ -193,8 +192,9 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           )
         }
         keepMounted={false}
+        classNames={{ list: classes.categories, tab: classes.category }}
       >
-        <Tabs.List mb="xl">
+        <Tabs.List mb="xl" ref={tabs}>
           {categories.map((name) => (
             <Tabs.Tab key={name} value={name} leftSection={icons[name]}>
               {translate(`pages.settings.categories.${name}`)}
@@ -202,121 +202,44 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
           ))}
         </Tabs.List>
 
-        <Tabs.Panel value="appearance">
-          <Stack gap="xl">
-            <Section title={translate("pages.settings.locale.title")}>
-              <LocaleSettings settings={settings} />
-            </Section>
-            <Section
-              title={translate("pages.settings.theme")}
-              description={translate("pages.settings.themeDescription")}
-            >
-              <ThemePicker themes={themes} chosen={loaderData.chosen} />
-            </Section>
-            <Section
-              title={translate("pages.settings.font")}
-              description={translate("pages.settings.fontDescription")}
-            >
-              <FontPicker fonts={fonts} chosen={loaderData.chosenFont} />
-            </Section>
-          </Stack>
+        <Tabs.Panel value="general">
+          <GeneralPanel
+            settings={settings}
+            themes={themes}
+            theme={loaderData.chosen}
+            fonts={fonts}
+            font={loaderData.chosenFont}
+          />
         </Tabs.Panel>
-
         <Tabs.Panel value="reading">
-          <Stack gap="xl">
-            <Section title={translate("pages.settings.reading")}>
-              <ReadingPreferences preferences={loaderData.preferences} />
-            </Section>
-            <Section
-              title={translate("pages.settings.list.title")}
-              description={translate("pages.settings.list.description")}
-            >
-              <ListSettings settings={settings} />
-            </Section>
-            <Section title={translate("keyboardShortcuts.title")}>
-              <Stack gap="md" maw={420}>
-                <KeyboardShortcutSwitch />
-                <KeyboardShortcutList />
-              </Stack>
-            </Section>
-          </Stack>
+          <ReadingPanel
+            preferences={loaderData.preferences}
+            settings={settings}
+          />
         </Tabs.Panel>
-
         <Tabs.Panel value="feeds">
-          <Section title={translate("pages.settings.feeds.title")}>
-            <FeedSettings settings={settings} />
-          </Section>
+          <FeedsPanel
+            settings={settings}
+            available={{ ai, stories: services.openai }}
+          />
         </Tabs.Panel>
-
-        <Tabs.Panel value="interests">
-          <Section
-            title={translate("pages.settings.interests.title")}
-            description={translate("pages.settings.interests.description")}
-          >
-            <InterestSettingsForm
-              // What the app made out anew is shown in place of the draft.
-              key={settings.learnedInterests}
-              settings={{
-                interests: settings.interests,
-                learnedInterests: settings.learnedInterests,
-                learnInterests: settings.learnInterests,
-                recommendArticles: settings.recommendArticles,
-              }}
-              numbers={settings}
-              available={loaderData.providers.length > 0}
-            />
-          </Section>
-        </Tabs.Panel>
-
         <Tabs.Panel value="ai">
-          <Stack gap="xl">
-            <Section
-              title={translate("pages.settings.ai.title")}
-              description={translate("pages.settings.ai.description")}
-            >
-              <AiSettingsForm
-                settings={settings}
-                providers={loaderData.providers}
-                usedToday={loaderData.usedToday}
-              />
-            </Section>
-            <Section
-              title={translate("pages.settings.chatTools.title")}
-              description={translate("pages.settings.chatTools.description")}
-            >
-              <ChatToolSettings settings={settings.chatTools} />
-            </Section>
-          </Stack>
+          <AiPanel
+            settings={settings}
+            available={services}
+            providers={loaderData.providers}
+            usedToday={loaderData.usedToday}
+          />
         </Tabs.Panel>
-
-        <Tabs.Panel value="clipping">
-          <Section title={translate("pages.settings.clipping")}>
-            <ClipBookmarklet />
-          </Section>
+        <Tabs.Panel value="interests">
+          <InterestsPanel
+            // What the app made out anew is shown in place of what was.
+            key={settings.learnedInterests}
+            settings={settings}
+            available={ai}
+          />
         </Tabs.Panel>
       </Tabs>
     </PageContainer>
-  );
-}
-
-function Section(props: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <Stack gap="md">
-      <div>
-        <Title order={2} size="h4">
-          {props.title}
-        </Title>
-        {props.description != null && (
-          <Text size="sm" c="dimmed">
-            {props.description}
-          </Text>
-        )}
-      </div>
-      {props.children}
-    </Stack>
   );
 }
