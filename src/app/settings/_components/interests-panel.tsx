@@ -5,10 +5,10 @@ import { useTranslations } from "use-intl";
 import {
   interestLearnIntervalRange,
   recommendationBatchRange,
+  recommendationIntervalRange,
   recommendationMinScoreRange,
   recommendationWindowRange,
   type Settings,
-  scheduleIntervalMinutes,
   settingInterestsLength,
 } from "@/domain/settings";
 import { SettingNumber, SettingSwitch, SettingText } from "./setting-fields";
@@ -24,6 +24,7 @@ type Props = {
     | "interestLearnIntervalDays"
     | "recommendationWindowDays"
     | "recommendationBatchSize"
+    | "recommendationIntervalMinutes"
     | "recommendationMinScore"
   >;
   // Whether there is a model to ask.
@@ -148,10 +149,22 @@ export function InterestsPanel({ settings, available }: Props) {
           />
         </SettingRow>
         <SettingRow
-          label={translate("batch")}
-          description={translate("batchDescription", {
-            minutes: scheduleIntervalMinutes,
+          label={translate("interval")}
+          description={translate("intervalDescription", {
+            ...recommendationIntervalRange,
           })}
+        >
+          <SettingNumber
+            name="recommendationIntervalMinutes"
+            label={translate("interval")}
+            value={settings.recommendationIntervalMinutes}
+            range={recommendationIntervalRange}
+            suffix={translate("minutes")}
+          />
+        </SettingRow>
+        <SettingRow
+          label={translate("batch")}
+          description={translate("batchDescription")}
         >
           <SettingNumber
             name="recommendationBatchSize"

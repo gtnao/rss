@@ -27,6 +27,8 @@ export const feedFetchIntervalRange = {
   max: 1_440,
   step: scheduleIntervalMinutes,
 };
+// How often articles are judged: on the schedule's steps, like the feeds.
+export const recommendationIntervalRange = feedFetchIntervalRange;
 export const listLinesRange = { min: 1, max: 8 };
 // How a list lays its articles out: a row each with its excerpt and picture,
 // a line each, or cards led by their pictures.
@@ -166,8 +168,13 @@ export const settingsSchema = z.object({
   interestLearnIntervalDays: ranged(interestLearnIntervalRange, 1),
   // How many days back an unread article is still judged.
   recommendationWindowDays: ranged(recommendationWindowRange, 3),
-  // How many articles are judged in one run. The runs follow the schedule
-  // the feeds are fetched on.
+  // How many minutes pass between two runs of judging. A model is asked
+  // only in a run that is due, whatever the schedule.
+  recommendationIntervalMinutes: ranged(
+    recommendationIntervalRange,
+    scheduleIntervalMinutes,
+  ),
+  // How many articles are judged in one run.
   recommendationBatchSize: ranged(recommendationBatchRange, 40),
   // The score, of 0 to 3, from which an article is listed as recommended.
   recommendationMinScore: ranged(recommendationMinScoreRange, 2),

@@ -21,21 +21,32 @@ type Args = {
       | "learnedInterests"
       | "recommendationWindowDays"
       | "recommendationBatchSize"
+      | "recommendationIntervalMinutes"
       | "recommendArticles"
       | "mutedTopics"
     >;
     now: Date;
+    // Judge now, whether or not a run is due.
+    force: boolean;
   };
 };
 
 type Result = UsecaseResult<
   | { kind: "unavailable" }
+  // The reader has runs come less often than the schedule.
+  | { kind: "notDue" }
   // Nothing is known of the reader's interests yet.
   | { kind: "noProfile" },
   { ratedCount: number }
 >;
 
 const dayMs = 24 * 60 * 60 * 1_000;
+// The setting that holds when articles were last judged. Not one the reader
+// sets.
+const ratedAtKey = "recommendationsRatedAt";
+// The schedule does not run to the second: a run due within this of now
+// counts as due.
+const slackMs = 10 * 60 * 1_000;
 
 // Has the newest unread articles not yet judged scored against the reader's
 // interests. Each article is judged once: run again, it goes on with the
@@ -59,6 +70,25 @@ export async function recommendArticles({
   if (model == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  const row = await db.setting.findUnique({
+    where: { key: ratedAtKey },
+    select: { value: true },
+  });
+  const ratedAt = row == null ? Number.NaN : Date.parse(JSON.parse(row.value));
+  if (
+    !input.force &&
+    !Number.isNaN(ratedAt) &&
+    input.now.getTime() - ratedAt <
+      input.settings.recommendationIntervalMinutes * 60_000 - slackMs
+  ) {
+    return { ok: false, failure: { kind: "notDue" } };
+  }
+  const stamp = { value: JSON.stringify(input.now.toISOString()) };
+  await db.setting.upsert({
+    where: { key: ratedAtKey },
+    create: { key: ratedAtKey, ...stamp },
+    update: stamp,
+  });
   // Older articles are not judged: the reader has moved on.
   const windowMs = input.settings.recommendationWindowDays * dayMs;
   const articles = await db.article.findMany({

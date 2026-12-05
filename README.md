@@ -52,7 +52,6 @@ API キーを登録した機能だけが有効になります。キーがなく�
 
 - [Cloudflare](https://dash.cloudflare.com/sign-up) のアカウント
   - Workers / D1 / R2 / Queues / Cron Triggers を使います。R2 は、ダッシュボードで一度有効化（支払い方法の登録）が必要です
-  - **Workers Paid プラン（月 5 ドル）を推奨します。** 無料プランは 1 リクエストあたりの CPU 時間が 10 ミリ秒までで、ページの描画がそれを超えるため、ときどき `Error 1102` で表示に失敗します
   - 料金と無料枠は Cloudflare の料金ページで確認してください
 - [Node.js](https://nodejs.org/) 26 以上と [pnpm](https://pnpm.io/) 12 以上
 - （任意）AI 機能を使う場合は、次のいずれかの API キー

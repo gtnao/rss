@@ -37,6 +37,7 @@ export async function followInterests(input: {
         language: settings.language,
         settings: await readSettings(db),
         now,
+        force: input.force,
       },
     });
   }
