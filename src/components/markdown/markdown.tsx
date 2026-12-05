@@ -1,36 +1,34 @@
 import { Typography } from "@mantine/core";
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { HighlightedCode } from "@/components/highlighted-code";
 
-type Props = { children: string };
+type Props = {
+  children: string;
+  codeCopyLabels: { copy: string; copied: string };
+};
 
-// Text written by someone else: raw HTML in it is shown as text, and
-// react-markdown drops addresses that would run script.
-const components: Components = {
-  a: ({ node: _, ...props }) => (
-    <a {...props} target="_blank" rel="noopener noreferrer" />
-  ),
-  img: ({ node: _, alt, ...props }) => (
-    <img
-      {...props}
-      alt={alt ?? ""}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      style={{ maxWidth: "100%", height: "auto" }}
-    />
-  ),
+type WrittenNode = {
+  type: string;
+  value?: string;
+  properties?: { className?: unknown };
+  children?: WrittenNode[];
 };
 
 const plugins = [remarkGfm];
 
 // Formatted in the browser only: parsing a long text takes more processor
 // time than the server is given for a request.
-export function Markdown({ children }: Props) {
+export function Markdown({ children, codeCopyLabels }: Props) {
   const inBrowser = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
+  );
+  const components = useMemo(
+    () => componentsWith(codeCopyLabels),
+    [codeCopyLabels],
   );
   if (!inBrowser) {
     return null;
@@ -42,6 +40,60 @@ export function Markdown({ children }: Props) {
       </ReactMarkdown>
     </Typography>
   );
+}
+
+// Text written by someone else: raw HTML in it is shown as text, and
+// react-markdown drops addresses that would run script.
+function componentsWith(codeCopyLabels: Props["codeCopyLabels"]): Components {
+  return {
+    a: ({ node: _, ...props }) => (
+      <a {...props} target="_blank" rel="noopener noreferrer" />
+    ),
+    img: ({ node: _, alt, ...props }) => (
+      <img
+        {...props}
+        alt={alt ?? ""}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        style={{ maxWidth: "100%", height: "auto" }}
+      />
+    ),
+    pre: ({ node, children }) => {
+      const block = node?.children[0] as WrittenNode | undefined;
+      // The tree ends every code block with a line break the writer did not
+      // write.
+      const code = (block == null ? "" : writtenText(block)).replace(/\n$/, "");
+      return code === "" ? (
+        <pre>{children}</pre>
+      ) : (
+        <HighlightedCode
+          code={code}
+          language={languageOf(block)}
+          labels={codeCopyLabels}
+        />
+      );
+    },
+  };
+}
+
+function writtenText(node: WrittenNode): string {
+  return node.type === "text"
+    ? (node.value ?? "")
+    : (node.children ?? []).map(writtenText).join("");
+}
+
+// A fenced block's language reaches the tree as a language-* class.
+function languageOf(node: WrittenNode | undefined): string | null {
+  const names = node?.properties?.className;
+  if (!Array.isArray(names)) {
+    return null;
+  }
+  for (const name of names) {
+    if (typeof name === "string" && name.startsWith("language-")) {
+      return name.slice("language-".length);
+    }
+  }
+  return null;
 }
 
 function subscribe() {

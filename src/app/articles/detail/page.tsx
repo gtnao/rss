@@ -68,7 +68,14 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
         </Anchor>
       </Group>
       {content != null ? (
-        <Markdown>{content}</Markdown>
+        <Markdown
+          codeCopyLabels={{
+            copy: translate("actions.copy"),
+            copied: translate("actions.copied"),
+          }}
+        >
+          {content}
+        </Markdown>
       ) : awaitingContent ? (
         <EmptyState
           title={translate("pages.articles.detail.fetching")}

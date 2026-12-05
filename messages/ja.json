@@ -11,7 +11,9 @@
   },
   "actions": {
     "add": "追加",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "copy": "コピー",
+    "copied": "コピーしました"
   },
   "validation": {
     "required": "入力してください",

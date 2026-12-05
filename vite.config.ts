@@ -13,8 +13,10 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       "@hookform/resolvers/zod",
+      "@mantine/code-highlight",
       "@mantine/core",
       "@mantine/hooks",
+      "highlight.js/lib/common",
       "react-hook-form",
       "react-markdown",
       "remark-gfm",
