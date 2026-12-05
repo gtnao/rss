@@ -6,10 +6,18 @@ export function createR2ArticleContentStore(
   config: Config,
 ): ArticleContentStore {
   return {
-    async put({ articleId, html }) {
-      await config.bucket.put(`articles/${articleId}/content.html`, html, {
-        httpMetadata: { contentType: "text/html; charset=utf-8" },
+    async put({ articleId, markdown }) {
+      await config.bucket.put(key(articleId), markdown, {
+        httpMetadata: { contentType: "text/markdown; charset=utf-8" },
       });
     },
+    async get({ articleId }) {
+      const object = await config.bucket.get(key(articleId));
+      return object == null ? null : await object.text();
+    },
   };
+}
+
+function key(articleId: string) {
+  return `articles/${articleId}/content.md`;
 }

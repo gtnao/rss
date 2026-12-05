@@ -15,9 +15,9 @@ export function Navigation({ feeds }: Props) {
       </Text>
       <NavLink
         component={Link}
-        to={routes.articles}
+        to={routes.articles.list}
         label={translate("navigation.allArticles")}
-        active={pathname === routes.articles}
+        active={pathname === routes.articles.list}
       />
       <Divider label={translate("navigation.feeds")} labelPosition="left" />
       <ScrollArea flex={1}>

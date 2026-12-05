@@ -1,3 +1,6 @@
+// Where the text of articles is kept, apart from the database.
 export interface ArticleContentStore {
-  put(args: { articleId: string; html: string }): Promise<void>;
+  put(args: { articleId: string; markdown: string }): Promise<void>;
+  // Null until the article's content has been fetched.
+  get(args: { articleId: string }): Promise<string | null>;
 }

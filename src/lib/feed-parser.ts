@@ -1,4 +1,4 @@
-import { XMLParser } from "fast-xml-parser";
+import { parseFeed as parse } from "feedsmith";
 
 export type ParsedFeed = {
   title: string | null;
@@ -13,119 +13,72 @@ export type ParsedFeedItem = {
   published: Date | null;
 };
 
-type Node = Record<string, unknown>;
+type AtomLink = { href?: string; rel?: string };
 
-const parser = new XMLParser({
-  ignoreAttributes: false,
-  attributeNamePrefix: "@_",
-  // Without this, numeric references such as &#x3042; are left as written.
-  htmlEntities: true,
-  isArray: (name) => name === "item" || name === "entry" || name === "link",
-});
-
-// Reads RSS 2.0, RSS 1.0 (RDF) and Atom. Returns null for anything else.
-export function parseFeed(xml: string): ParsedFeed | null {
-  let document: Node;
+// Reads RSS, RSS 1.0 (RDF), Atom and JSON Feed into one shape. Returns null
+// for anything else.
+export function parseFeed(text: string): ParsedFeed | null {
+  let parsed: ReturnType<typeof parse>;
   try {
-    document = parser.parse(xml);
+    parsed = parse(text);
   } catch {
     return null;
   }
-  const rss = child(document, "rss");
-  if (rss != null) {
-    const channel = child(rss, "channel");
-    return channel == null ? null : rssFeed(channel, children(channel, "item"));
+  switch (parsed.format) {
+    case "rss":
+    case "rdf":
+      return {
+        title: parsed.feed.title ?? null,
+        link: parsed.feed.link ?? null,
+        items: (parsed.feed.items ?? []).map((item) => ({
+          title: item.title ?? null,
+          link: item.link ?? null,
+          content: item.content?.encoded ?? item.description ?? null,
+          published: date(
+            ("pubDate" in item ? item.pubDate : undefined) ??
+              item.dc?.dates?.[0],
+          ),
+        })),
+      };
+    case "atom":
+      return {
+        title: parsed.feed.title?.value ?? null,
+        link: atomLink(parsed.feed.links),
+        items: (parsed.feed.entries ?? []).map((entry) => ({
+          title: entry.title?.value ?? null,
+          link: atomLink(entry.links),
+          content: entry.content?.value ?? entry.summary?.value ?? null,
+          published: date(entry.published ?? entry.updated),
+        })),
+      };
+    case "json":
+      return {
+        title: parsed.feed.title ?? null,
+        link: parsed.feed.home_page_url ?? null,
+        items: (parsed.feed.items ?? []).map((item) => ({
+          title: item.title ?? null,
+          link: item.url ?? null,
+          content: item.content_html ?? item.content_text ?? null,
+          published: date(item.date_published),
+        })),
+      };
   }
-  const rdf = child(document, "rdf:RDF");
-  if (rdf != null) {
-    const channel = child(rdf, "channel");
-    return channel == null ? null : rssFeed(channel, children(rdf, "item"));
-  }
-  const atom = child(document, "feed");
-  if (atom != null) {
-    return {
-      title: text(atom.title),
-      link: atomLink(atom),
-      items: children(atom, "entry").map((entry) => ({
-        title: text(entry.title),
-        link: atomLink(entry),
-        content: text(entry.content) ?? text(entry.summary),
-        published: date(entry.published) ?? date(entry.updated),
-      })),
-    };
-  }
-  return null;
 }
 
-function rssFeed(channel: Node, items: Node[]): ParsedFeed {
-  return {
-    title: text(channel.title),
-    link: rssLink(channel),
-    items: items.map((item) => ({
-      title: text(item.title),
-      link: rssLink(item),
-      content: text(item["content:encoded"]) ?? text(item.description),
-      published: date(item.pubDate) ?? date(item["dc:date"]),
-    })),
-  };
-}
-
-// A channel can hold an <atom:link> beside its own <link>, and only the
-// latter has text.
-function rssLink(node: Node): string | null {
-  for (const link of list(node.link)) {
-    const value = text(link);
-    if (value != null) {
-      return value;
-    }
-  }
-  return null;
-}
-
-function atomLink(node: Node): string | null {
-  const links = list(node.link).filter(isNode);
+// The page a feed or an entry is about, among links that also point at the
+// feed itself, at comments and at attachments.
+function atomLink(links: AtomLink[] | undefined): string | null {
   const link =
-    links.find((candidate) => candidate["@_rel"] === "alternate") ??
-    links.find((candidate) => candidate["@_rel"] == null) ??
-    links[0];
-  return link == null ? null : text(link["@_href"]);
-}
-
-function child(node: Node, name: string): Node | null {
-  const value = node[name];
-  return isNode(value) ? value : null;
-}
-
-function children(node: Node, name: string): Node[] {
-  return list(node[name]).filter(isNode);
-}
-
-function list(value: unknown): unknown[] {
-  if (value == null) {
-    return [];
-  }
-  return Array.isArray(value) ? value : [value];
-}
-
-function isNode(value: unknown): value is Node {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function text(value: unknown): string | null {
-  if (typeof value === "string") {
-    return value.trim() === "" ? null : value.trim();
-  }
-  if (typeof value === "number") {
-    return String(value);
-  }
-  return isNode(value) ? text(value["#text"]) : null;
+    links?.find((candidate) => candidate.rel === "alternate") ??
+    links?.find((candidate) => candidate.rel == null) ??
+    links?.[0];
+  return link?.href ?? null;
 }
 
 function date(value: unknown): Date | null {
-  const string = text(value);
-  if (string == null) {
+  if (typeof value !== "string") {
     return null;
   }
-  const parsed = new Date(string);
+  const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }

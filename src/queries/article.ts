@@ -19,3 +19,16 @@ export async function listArticles(db: Database, input: { feedId?: string }) {
     take: pageSize,
   });
 }
+
+export async function findArticle(db: Database, input: { id: string }) {
+  return db.article.findUnique({
+    where: { id: input.id },
+    select: {
+      id: true,
+      url: true,
+      title: true,
+      publishedAt: true,
+      createdAt: true,
+    },
+  });
+}

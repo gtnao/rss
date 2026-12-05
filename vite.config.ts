@@ -16,6 +16,8 @@ export default defineConfig({
       "@mantine/core",
       "@mantine/hooks",
       "react-hook-form",
+      "react-markdown",
+      "remark-gfm",
       "use-intl",
       "use-intl/core",
       "zod",

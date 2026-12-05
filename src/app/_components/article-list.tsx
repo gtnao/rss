@@ -1,10 +1,11 @@
 import { Anchor, Stack, Text } from "@mantine/core";
+import { Link } from "react-router";
 import { useFormatter } from "use-intl";
+import { routes } from "@/app/_helpers/routes";
 
 type Props = {
   articles: {
     id: string;
-    url: string;
     title: string;
     excerpt: string | null;
     publishedAt: Date | null;
@@ -18,9 +19,8 @@ export function ArticleList({ articles }: Props) {
       {articles.map((article) => (
         <Stack key={article.id} gap={4} component="article">
           <Anchor
-            href={article.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            component={Link}
+            to={routes.articles.detail(article.id)}
             fw={600}
             style={{ overflowWrap: "anywhere" }}
           >

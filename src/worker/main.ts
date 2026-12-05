@@ -1,13 +1,9 @@
 import { Hono } from "hono";
 import { createRequestHandler } from "react-router";
-import { z } from "zod";
-import { getArticleContentStore } from "@/di/article-content-store";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
-import { getFeedSource } from "@/di/feed-source";
-import type { FeedFetchJob } from "@/ports/feed-fetch-queue";
 import { getPrisma } from "@/prisma/client";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
-import { fetchFeed } from "@/usecases/feed/fetch";
+import { queueHandlers } from "./queues";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -23,10 +19,6 @@ app.get("/api/health", async (c) => {
 });
 app.all("*", (c) => requestHandler(c.req.raw));
 
-const feedFetchJobSchema = z.object({ feedId: z.string() });
-
-const retryDelaySeconds = 60;
-
 export default {
   fetch: app.fetch,
 
@@ -35,34 +27,12 @@ export default {
   },
 
   async queue(batch) {
+    const handle = queueHandlers[batch.queue];
+    if (handle == null) {
+      throw new Error(`No handler for the queue ${batch.queue}`);
+    }
     for (const message of batch.messages) {
-      const job = feedFetchJobSchema.safeParse(message.body);
-      if (!job.success) {
-        console.error("Dropped a feed fetch job that could not be read");
-        message.ack();
-        continue;
-      }
-      const result = await fetchFeed({
-        deps: {
-          feedSource: getFeedSource(),
-          articleContentStore: getArticleContentStore(),
-        },
-        input: job.data,
-      });
-      if (result.ok) {
-        message.ack();
-        continue;
-      }
-      switch (result.failure.kind) {
-        // The feed was removed after the job was enqueued.
-        case "notFound":
-          message.ack();
-          break;
-        case "unreachable":
-        case "notFeed":
-          message.retry({ delaySeconds: retryDelaySeconds });
-          break;
-      }
+      await handle(message);
     }
   },
-} satisfies ExportedHandler<Env, FeedFetchJob>;
+} satisfies ExportedHandler<Env>;

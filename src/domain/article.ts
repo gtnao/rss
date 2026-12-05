@@ -1,15 +1,8 @@
+import normalizeUrl from "normalize-url";
 import { parseHttpUrl } from "@/lib/url";
 
 export const articleTitleLength = { max: 500 };
 export const articleExcerptLength = { max: 200 };
-
-const trackingParameters = new Set([
-  "fbclid",
-  "gclid",
-  "mc_cid",
-  "mc_eid",
-  "msclkid",
-]);
 
 // The URL is what tells two articles apart, so the same page has to come out
 // the same however it was linked: without what trackers add, and without the
@@ -19,13 +12,18 @@ export function normalizeArticleUrl(value: string): string | null {
   if (url == null) {
     return null;
   }
-  for (const name of [...url.searchParams.keys()]) {
-    if (name.startsWith("utm_") || trackingParameters.has(name)) {
-      url.searchParams.delete(name);
-    }
-  }
-  url.hash = "";
-  return url.href;
+  return normalizeUrl(url.href, {
+    stripHash: true,
+    stripWWW: false,
+    removeQueryParameters: [
+      /^utm_\w+/i,
+      "fbclid",
+      "gclid",
+      "mc_cid",
+      "mc_eid",
+      "msclkid",
+    ],
+  });
 }
 
 export function articleTitle(value: string): string {

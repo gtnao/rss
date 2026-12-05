@@ -21,8 +21,14 @@
     }
   ],
   "queues": {
-    "producers": [{ "queue": "rss-feed-fetch", "binding": "FEED_FETCH_QUEUE" }],
-    "consumers": [{ "queue": "rss-feed-fetch", "max_batch_size": 1 }]
+    "producers": [
+      { "queue": "rss-feed-fetch", "binding": "FEED_FETCH_QUEUE" },
+      { "queue": "rss-article-fetch", "binding": "ARTICLE_FETCH_QUEUE" }
+    ],
+    "consumers": [
+      { "queue": "rss-feed-fetch", "max_batch_size": 1 },
+      { "queue": "rss-article-fetch", "max_batch_size": 1 }
+    ]
   },
   "triggers": {
     "crons": ["*/30 * * * *"]

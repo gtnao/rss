@@ -31,7 +31,14 @@
     "articles": {
       "title": "すべての記事",
       "empty": "記事はまだありません",
-      "emptyDescription": "フィードを追加すると、ここに記事が並びます"
+      "emptyDescription": "フィードを追加すると、ここに記事が並びます",
+      "detail": {
+        "openOriginal": "元の記事を開く",
+        "fetching": "本文を取得しています",
+        "fetchingDescription": "数秒かかります。取得できると自動で表示されます",
+        "noContent": "本文を取得できませんでした",
+        "noContentDescription": "元の記事を開いて読んでください"
+      }
     },
     "feeds": {
       "new": {

@@ -1,0 +1,37 @@
+import type { ArticleContentStore } from "@/ports/article-content-store";
+import type { ArticleSource } from "@/ports/article-source";
+import { getPrisma } from "@/prisma/client";
+import type { UsecaseResult } from "@/usecases/_helpers/result";
+
+type Args = {
+  deps: {
+    articleSource: ArticleSource;
+    articleContentStore: ArticleContentStore;
+  };
+  input: { articleId: string };
+};
+
+type Result = UsecaseResult<
+  { kind: "notFound" } | { kind: "unreachable" } | { kind: "unreadable" }
+>;
+
+// Reads the article's own page and keeps what there is to read in it. Running
+// it again writes the same content over itself.
+export async function fetchArticle({ deps, input }: Args): Promise<Result> {
+  const article = await getPrisma().article.findUnique({
+    where: { id: input.articleId },
+    select: { id: true, url: true },
+  });
+  if (article == null) {
+    return { ok: false, failure: { kind: "notFound" } };
+  }
+  const fetched = await deps.articleSource.fetch({ url: article.url });
+  if (!fetched.ok) {
+    return { ok: false, failure: { kind: fetched.reason } };
+  }
+  await deps.articleContentStore.put({
+    articleId: article.id,
+    markdown: fetched.markdown,
+  });
+  return { ok: true };
+}

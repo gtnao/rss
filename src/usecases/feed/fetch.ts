@@ -1,17 +1,17 @@
+import { v7 as uuidv7 } from "uuid";
 import {
   articleExcerpt,
   articleTitle,
   normalizeArticleUrl,
 } from "@/domain/article";
 import { feedItemLimit } from "@/domain/feed";
-import { uuidv7 } from "@/lib/uuid";
-import type { ArticleContentStore } from "@/ports/article-content-store";
+import type { ArticleFetchQueue } from "@/ports/article-fetch-queue";
 import type { FeedSource, FetchedFeedItem } from "@/ports/feed-source";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
 type Args = {
-  deps: { feedSource: FeedSource; articleContentStore: ArticleContentStore };
+  deps: { feedSource: FeedSource; articleFetchQueue: ArticleFetchQueue };
   input: { feedId: string };
 };
 
@@ -46,17 +46,12 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
     .filter((item) => !articleIdByUrl.has(item.url))
     .map((item) => ({ ...item, id: uuidv7() }));
 
-  // The content goes first: a row in articles says its content is in the
-  // store. A failure after this leaves content without a row, which nothing
-  // reads.
-  for (const article of added) {
-    if (article.content != null) {
-      await deps.articleContentStore.put({
-        articleId: article.id,
-        html: article.content,
-      });
-    }
-  }
+  // The jobs go first: a failure after this leaves jobs for articles that were
+  // never stored, which are retried and then dropped. The other order could
+  // leave an article whose content nothing would ever fetch.
+  await deps.articleFetchQueue.enqueue({
+    jobs: added.map((article) => ({ articleId: article.id })),
+  });
   if (added.length > 0) {
     await db.article.createMany({
       data: added.map((article) => ({

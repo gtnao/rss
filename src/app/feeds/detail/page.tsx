@@ -3,12 +3,12 @@ import { data } from "react-router";
 import { useTranslations } from "use-intl";
 import { ArticleList } from "@/app/_components/article-list";
 import { pageTitle } from "@/app/_helpers/page-title";
+import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { getPrisma } from "@/prisma/client";
 import { listArticles } from "@/queries/article";
 import { findFeed } from "@/queries/feed";
-import { useRefreshWhile } from "./_helpers/use-refresh-while";
 import type { Route } from "./+types/page";
 
 // How long after a feed is added its first fetch is still expected.
