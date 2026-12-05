@@ -29,7 +29,7 @@ export async function followInterests(input: {
       },
     });
   }
-  if (settings.recommendArticles) {
+  if (settings.recommendArticles || settings.mutedTopics !== "") {
     await recommendArticles({
       deps,
       // Read again: the interests may just have been made out anew.

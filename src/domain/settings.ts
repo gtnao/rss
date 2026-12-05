@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { listedTranslationPrice, modelPriceSchema } from "@/domain/ai-price";
+import { mutedKeywordLimit, mutedTopicsLength } from "@/domain/mute";
+import { retentionDaysRange } from "@/domain/retention";
 import { parseAiModel } from "./ai-model";
 import { chatToolSettingsSchema } from "./chat-tool";
 import {
@@ -90,6 +92,26 @@ export const settingsSchema = z.object({
   // spent.
   modelPrices: z.record(z.string().max(120), modelPriceSchema).catch({}),
   translationPrice: z.number().min(0).max(10_000).catch(listedTranslationPrice),
+  // Articles whose title or description has one of these words are not
+  // taken from the feeds.
+  mutedKeywords: z
+    .array(z.string().trim().min(1).max(mutedKeywordLimit.length))
+    .max(mutedKeywordLimit.count)
+    .catch([]),
+  // What the reader does not want to see, in their own words: the new
+  // articles found to be about it are marked read as they are judged.
+  mutedTopics: z.string().trim().max(mutedTopicsLength.max).catch(""),
+  // For how many days articles are kept. Null keeps them for good. Those
+  // the reader marked or clipped are always kept, and so are the unread
+  // unless they are let go too.
+  articleRetentionDays: z
+    .number()
+    .int()
+    .min(retentionDaysRange.min)
+    .max(retentionDaysRange.max)
+    .nullable()
+    .catch(null),
+  retainUnread: z.boolean().catch(true),
   chatTools: chatToolSettingsSchema,
   summaryInstructions: instructions,
   // How many articles a day are translated, and summarized, without being

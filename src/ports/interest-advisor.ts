@@ -28,7 +28,10 @@ export interface InterestAdvisor {
     model: AiModel;
     language: string;
     // The reader's interests (see the interest profile of the domain).
-    profile: string;
+    // What is known of the reader's interests, and what they said they do
+    // not want to see. Either may be missing.
+    profile: string | null;
+    avoid: string | null;
     articles: {
       id: string;
       title: string;
@@ -36,7 +39,7 @@ export interface InterestAdvisor {
       feed: string | null;
     }[];
   }): Promise<{
-    ratings: { id: string; score: number; reason: string }[];
+    ratings: { id: string; score: number; reason: string; muted: boolean }[];
     usage: TokenUsage;
   } | null>;
 }

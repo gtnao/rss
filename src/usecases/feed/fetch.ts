@@ -5,6 +5,7 @@ import {
   normalizeArticleUrl,
 } from "@/domain/article";
 import { normalizeFeedUrl } from "@/domain/feed";
+import { isMuted } from "@/domain/mute";
 import type { ArticleFetchQueue } from "@/ports/article-fetch-queue";
 import type { FeedSource, FetchedFeedItem } from "@/ports/feed-source";
 import type { SiteIconSource } from "@/ports/site-icon-source";
@@ -21,7 +22,16 @@ type Args = {
   // that it has not been taken from yet.
   // itemLimit: how many entries one fetch takes, which bounds the work it
   // can cause: a feed is free to list any number.
-  input: { feedId: string; older?: boolean; itemLimit: number };
+  input: {
+    feedId: string;
+    older?: boolean;
+    itemLimit: number;
+    // Articles with one of these words are not taken.
+    mutedKeywords: string[];
+    // Nor are those from before this time, which are no longer kept. Null
+    // takes them however old.
+    notBefore: Date | null;
+  };
 };
 
 type Result = UsecaseResult<
@@ -70,7 +80,14 @@ export async function fetchFeed({ deps, input }: Args): Promise<Result> {
   });
   const articleIdByUrl = new Map(known.map(({ url, id }) => [url, id]));
   const added = items
-    .filter((item) => !articleIdByUrl.has(item.url))
+    .filter(
+      (item) =>
+        !articleIdByUrl.has(item.url) &&
+        !isMuted(item, input.mutedKeywords) &&
+        (input.notBefore == null ||
+          item.publishedAt == null ||
+          item.publishedAt >= input.notBefore),
+    )
     .map((item, index) => ({
       ...item,
       id: uuidv7(),

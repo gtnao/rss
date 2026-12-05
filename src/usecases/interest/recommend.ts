@@ -21,6 +21,8 @@ type Args = {
       | "learnedInterests"
       | "recommendationWindowDays"
       | "recommendationBatchSize"
+      | "recommendArticles"
+      | "mutedTopics"
     >;
     now: Date;
   };
@@ -43,8 +45,14 @@ export async function recommendArticles({
   input,
 }: Args): Promise<Result> {
   const db = getPrisma();
-  const profile = interestProfile(input.settings);
-  if (profile == null) {
+  // What is judged for: whether an article suits the reader, where they have
+  // that done, and whether it is about what they do not want.
+  const profile = input.settings.recommendArticles
+    ? interestProfile(input.settings)
+    : null;
+  const avoid =
+    input.settings.mutedTopics === "" ? null : input.settings.mutedTopics;
+  if (profile == null && avoid == null) {
     return { ok: false, failure: { kind: "noProfile" } };
   }
   const model = resolveAiModel(input.settings.summaryModel, deps.aiProviders);
@@ -78,6 +86,7 @@ export async function recommendArticles({
     model,
     language: input.language,
     profile,
+    avoid,
     articles: articles.map((article) => ({
       id: article.id,
       title: article.title,
@@ -101,16 +110,29 @@ export async function recommendArticles({
     // One the model left out counts as nothing to the reader, so that it is
     // not asked about again.
     const rating = rated.get(article.id);
-    const score = Math.min(
-      recommendationScore.max,
-      Math.max(recommendationScore.min, Math.round(rating?.score ?? 0)),
-    );
+    const muted = avoid != null && rating?.muted === true;
+    // Nothing is recommended to a reader who has only muting done.
+    const score =
+      muted || profile == null
+        ? recommendationScore.min
+        : Math.min(
+            recommendationScore.max,
+            Math.max(recommendationScore.min, Math.round(rating?.score ?? 0)),
+          );
     const data = { score, reason: rating?.reason.trim() ?? "" };
     await db.articleRecommendation.upsert({
       where: { articleId: article.id },
       create: { articleId: article.id, ...data },
       update: data,
     });
+    if (muted) {
+      // Out of the reader's way: kept, but as read.
+      await db.articleRead.upsert({
+        where: { articleId: article.id },
+        create: { articleId: article.id },
+        update: {},
+      });
+    }
   }
   return { ok: true, ratedCount: articles.length };
 }

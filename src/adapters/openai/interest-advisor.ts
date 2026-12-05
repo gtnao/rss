@@ -1,6 +1,10 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText, Output } from "ai";
-import { z } from "zod";
+import {
+  ratingInstructions,
+  ratingPrompt,
+  ratingsSchema,
+} from "@/domain/interest";
 import type { TokenUsage } from "@/domain/usage";
 import type { InterestAdvisor } from "@/ports/interest-advisor";
 
@@ -32,18 +36,20 @@ export function createOpenAIInterestAdvisor(config: Config): InterestAdvisor {
         return null;
       }
     },
-    async rate({ model, language, profile, articles }) {
+    async rate({ model, language, profile, avoid, articles }) {
       const languageName = languageNameOf(language);
       try {
         const { output, usage } = await generateText({
           model: openai(model.name),
-          system: [
-            "You judge which new articles a reader of a feed reader would want to read, from what they are interested in.",
-            "Score each article: 3 not to be missed, 2 likely of interest, 1 only loosely related, 0 nothing to them. Most articles are 0 or 1. What the reader wrote of themselves counts for more than what was made out from their reading.",
-            `Give a reason for each article scored 2 or 3: a short phrase in ${languageName} that names what in the article the reader cares about, as a label would, without saying that it matches or is of interest. For the others the reason is an empty string.`,
-            "Use the ids exactly as given.",
-          ].join("\n"),
-          prompt: `# The reader's interests\n\n${profile}\n\n# Articles\n\n${articleLines(articles)}`,
+          system: ratingInstructions({
+            languageName,
+            avoiding: avoid != null,
+          }),
+          prompt: ratingPrompt({
+            profile,
+            avoid,
+            articleLines: articleLines(articles),
+          }),
           output: Output.object({ schema: ratingsSchema }),
           providerOptions: { openai: { reasoningEffort: "low" } },
           abortSignal: AbortSignal.timeout(config.timeoutMs),
@@ -104,9 +110,3 @@ function languageNameOf(language: string): string {
 
 // How much of an excerpt is read.
 const maxExcerptCharacters = 300;
-
-const ratingsSchema = z.object({
-  ratings: z.array(
-    z.object({ id: z.string(), score: z.number(), reason: z.string() }),
-  ),
-});

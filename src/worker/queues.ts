@@ -7,6 +7,7 @@ import { getFeedSource } from "@/di/feed-source";
 import { getSiteIconSource } from "@/di/site-icon-source";
 import { getSummarizer } from "@/di/summarizer";
 import { getTranslator, hasTranslationService } from "@/di/translator";
+import { retentionCutoff } from "@/domain/retention";
 import { summaryLanguageOf, translationLanguageOf } from "@/domain/settings";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
@@ -44,7 +45,12 @@ export const queueHandlers: Record<
         articleFetchQueue: getArticleFetchQueue(),
         siteIconSource: getSiteIconSource(),
       },
-      input: { ...job.data, itemLimit: settings.feedItemLimit },
+      input: {
+        ...job.data,
+        itemLimit: settings.feedItemLimit,
+        mutedKeywords: settings.mutedKeywords,
+        notBefore: retentionCutoff(settings.articleRetentionDays, new Date()),
+      },
     });
     if (result.ok) {
       message.ack();

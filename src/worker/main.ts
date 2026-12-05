@@ -3,11 +3,13 @@ import { Hono } from "hono";
 import { createRequestHandler } from "react-router";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
+import { retentionCutoff } from "@/domain/retention";
 import type { Place } from "@/i18n/config";
 import { setRequestPlace } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { indexArticleTexts } from "@/usecases/article/index-texts";
+import { purgeArticles } from "@/usecases/article/purge";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
 import { followInterests } from "./interests";
 import { queueHandlers } from "./queues";
@@ -53,6 +55,17 @@ export default {
       await followInterests({ force: false });
     } catch (error) {
       console.error("interests", error);
+    }
+    try {
+      const before = retentionCutoff(settings.articleRetentionDays, new Date());
+      if (before != null) {
+        await purgeArticles({
+          deps: { articleContentStore: getArticleContentStore() },
+          input: { before, keepUnread: settings.retainUnread, limit: 270 },
+        });
+      }
+    } catch (error) {
+      console.error("retention", error);
     }
     try {
       await indexArticleTexts({
