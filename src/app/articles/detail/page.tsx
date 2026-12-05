@@ -9,6 +9,7 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
+import { useHotkeys } from "@mantine/hooks";
 import {
   IconAlertCircle,
   IconArrowLeft,
@@ -284,6 +285,19 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
     copy: translate("actions.copy"),
     copied: translate("actions.copied"),
   };
+  const back = () =>
+    // Back to the list as it was scrolled, where there is one to go back
+    // to.
+    window.history.state?.idx > 0
+      ? navigate(-1)
+      : navigate(routes.articles.list);
+  useHotkeys([
+    ["m", () => read.set(!read.on)],
+    ["s", () => favorite.set(!favorite.on)],
+    ["l", () => readLater.set(!readLater.on)],
+    ["v", () => window.open(article.url, "_blank", "noopener,noreferrer")],
+    ["u", back],
+  ]);
   const [title, titlePast] = useScrolledPast<HTMLHeadingElement>();
   const original = translate("pages.articles.detail.openOriginal");
   return (
@@ -296,13 +310,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
               color="gray"
               size="lg"
               aria-label={translate("navigation.back")}
-              // Back to the list as it was scrolled, where there is one to go
-              // back to.
-              onClick={() =>
-                window.history.state?.idx > 0
-                  ? navigate(-1)
-                  : navigate(routes.articles.list)
-              }
+              onClick={back}
             >
               <IconArrowLeft size={18} />
             </ActionIcon>

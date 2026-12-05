@@ -8,6 +8,7 @@ import { RemoteImage } from "@/components/remote-image";
 import type { ArticlePage } from "@/queries/article";
 import classes from "./article-list.module.css";
 import { ArticleRowActions } from "./article-row-actions";
+import { useListKeys } from "./use-list-keys";
 import { usePagedArticles } from "./use-paged-articles";
 import { useReadOnScroll } from "./use-read-on-scroll";
 
@@ -42,6 +43,7 @@ function PagedList({
   const { articles, hasMore, end } = usePagedArticles(page, listKey);
   const { isRead, isMarked } = useArticleMarks();
   const list = useReadOnScroll(readOnScroll, articles.length);
+  const selectedId = useListKeys(articles);
   return (
     <>
       <ul className={classes.list} ref={list}>
@@ -50,6 +52,8 @@ function PagedList({
             key={article.id}
             data-article-id={article.id}
             data-read={isRead(article) || undefined}
+            // Where the keyboard stands.
+            data-selected={article.id === selectedId || undefined}
           >
             <Link
               to={routes.articles.detail(article.id)}

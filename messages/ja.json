@@ -267,5 +267,23 @@
       "markedAllRead": "{count, number} 件を既読にしました",
       "allRead": "未読の記事はありません"
     }
+  },
+  "keyboardShortcuts": {
+    "title": "キーボードショートカット",
+    "groups": {
+      "list": "記事の一覧",
+      "article": "記事",
+      "anywhere": "どこでも"
+    },
+    "actions": {
+      "move": "次の記事 / 前の記事へ",
+      "open": "記事を開く",
+      "read": "既読 / 未読を切り替える",
+      "favorite": "お気に入りを切り替える",
+      "readLater": "あとで読むを切り替える",
+      "original": "元のページを新しいタブで開く",
+      "back": "一覧に戻る",
+      "help": "この一覧を表示する"
+    }
   }
 }

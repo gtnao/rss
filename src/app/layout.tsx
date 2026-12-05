@@ -1,5 +1,6 @@
 import { Outlet, useLocation, useMatches } from "react-router";
 import { useTranslations } from "use-intl";
+import { KeyboardShortcutHelp } from "@/app/_components/keyboard-shortcuts";
 import { Navigation } from "@/app/_components/navigation";
 import { readPreferences } from "@/app/_helpers/preferences";
 import { SidebarLayout } from "@/components/sidebar-layout";
@@ -62,6 +63,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       withHeader={!immersive}
     >
       <Outlet />
+      <KeyboardShortcutHelp />
     </SidebarLayout>
   );
 }

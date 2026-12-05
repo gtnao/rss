@@ -1,0 +1,29 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-lg);
+}
+
+.list {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  gap: var(--mantine-spacing-md);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.375rem;
+  font-size: var(--mantine-font-size-sm);
+
+  & + & {
+    border-top: 1px solid var(--app-color-border);
+  }
+
+  & dd {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+    margin: 0;
+  }
+}

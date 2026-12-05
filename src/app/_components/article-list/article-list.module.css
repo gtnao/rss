@@ -37,6 +37,7 @@
   }
 
   .list > li:hover > .actions,
+  .list > li[data-selected] > .actions,
   .list > li:focus-within > .actions {
     opacity: 1;
     pointer-events: auto;
@@ -196,5 +197,17 @@
   & .excerpt,
   & .image {
     opacity: 0.55;
+  }
+}
+
+/* The article the keyboard stands on. Scrolled to, it stops clear of a bar
+   at the top of the page. */
+.list > li[data-selected] {
+  scroll-margin-block: calc(var(--app-height-bar) + var(--mantine-spacing-md))
+    var(--mantine-spacing-md);
+
+  & > .item {
+    background: var(--app-color-hover);
+    box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
   }
 }

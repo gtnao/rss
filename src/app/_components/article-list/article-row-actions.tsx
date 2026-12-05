@@ -8,16 +8,10 @@ import {
   IconStarFilled,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { useSubmit } from "react-router";
 import { useTranslations } from "use-intl";
-import {
-  type ArticleMark,
-  noteMarked,
-  noteRead,
-  useArticleMarks,
-} from "@/app/_helpers/article-marks";
-import { routes } from "@/app/_helpers/routes";
+import { useArticleMarks } from "@/app/_helpers/article-marks";
 import classes from "./article-list.module.css";
+import { useArticleToggles } from "./use-article-toggles";
 
 type Props = {
   article: { id: string; read: boolean; favorite: boolean; readLater: boolean };
@@ -30,23 +24,8 @@ type Props = {
 export function ArticleRowActions({ article, onDone }: Props) {
   const translate = useTranslations("pages.articles.detail");
   const { isRead, isMarked } = useArticleMarks();
-  const submit = useSubmit();
-  // Each on a request of its own, so that one does not cancel another, and
-  // shown as done at once: the lists loaded keep what they were told.
-  const send = (fields: Record<string, string>) => {
-    void submit(fields, {
-      method: "post",
-      action: routes.articles.detail(article.id),
-      navigate: false,
-    });
-    onDone();
-  };
+  const { toggleRead, toggleMark } = useArticleToggles();
   const read = isRead(article);
-  const toggleMark = (mark: ArticleMark) => {
-    const on = !isMarked(article, mark);
-    noteMarked(article.id, mark, on);
-    send({ intent: "mark", mark, marked: String(on) });
-  };
   const favorite = isMarked(article, "favorite");
   const readLater = isMarked(article, "readLater");
   return (
@@ -54,8 +33,8 @@ export function ArticleRowActions({ article, onDone }: Props) {
       <RowAction
         label={translate(read ? "markUnread" : "markRead")}
         onClick={() => {
-          noteRead([article.id], !read);
-          send({ intent: "read", read: String(!read) });
+          toggleRead(article);
+          onDone();
         }}
       >
         {read ? <IconCircleCheck size={18} /> : <IconCircle size={18} />}
@@ -63,14 +42,20 @@ export function ArticleRowActions({ article, onDone }: Props) {
       <RowAction
         label={translate(favorite ? "removeFavorite" : "addFavorite")}
         active={favorite}
-        onClick={() => toggleMark("favorite")}
+        onClick={() => {
+          toggleMark(article, "favorite");
+          onDone();
+        }}
       >
         {favorite ? <IconStarFilled size={18} /> : <IconStar size={18} />}
       </RowAction>
       <RowAction
         label={translate(readLater ? "removeReadLater" : "addReadLater")}
         active={readLater}
-        onClick={() => toggleMark("readLater")}
+        onClick={() => {
+          toggleMark(article, "readLater");
+          onDone();
+        }}
       >
         {readLater ? (
           <IconBookmarkFilled size={18} />
