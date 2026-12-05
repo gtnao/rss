@@ -2,7 +2,7 @@ import type { UIMessage } from "ai";
 import { v7 as uuidv7 } from "uuid";
 import { chatSystemPrompt, chatTitle } from "@/domain/chat";
 import type { ArticleContentStore } from "@/ports/article-content-store";
-import type { ChatResponder, ChatTools } from "@/ports/chat-responder";
+import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 import { getPrisma } from "@/prisma/client";
 import type { UsecaseResult } from "@/usecases/_helpers/result";
 
@@ -10,7 +10,7 @@ type Args = {
   deps: {
     chatResponder: ChatResponder;
     // What the assistant may look up to answer.
-    chatTools: ChatTools;
+    chatTools: ChatTool[];
     articleContentStore: ArticleContentStore;
   };
   input: {

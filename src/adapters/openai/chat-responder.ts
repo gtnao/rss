@@ -1,5 +1,5 @@
 import type { UIMessage } from "ai";
-import type { ChatResponder, ChatTools } from "@/ports/chat-responder";
+import type { ChatResponder, ChatTool } from "@/ports/chat-responder";
 
 type Config = {
   apiKey: string;
@@ -176,44 +176,6 @@ function keep(parts: Part[], chunk: Chunk): void {
   }
 }
 
-const tools = [
-  // Run by OpenAI, not here: the model searches the web and reads pages
-  // itself, and names the pages it drew on.
-  { type: "web_search" },
-  {
-    type: "function",
-    name: "searchArticles",
-    description:
-      "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles.",
-    parameters: {
-      type: "object",
-      properties: {
-        query: {
-          type: "string",
-          description: "Words separated by spaces. May be empty.",
-        },
-      },
-      required: ["query"],
-      additionalProperties: false,
-    },
-    strict: true,
-  },
-  {
-    type: "function",
-    name: "getArticle",
-    description: "Read one of the reader's articles in full.",
-    parameters: {
-      type: "object",
-      properties: {
-        articleId: { type: "string", description: "The article's id." },
-      },
-      required: ["articleId"],
-      additionalProperties: false,
-    },
-    strict: true,
-  },
-];
-
 type FunctionCall = { callId: string; name: string; arguments: string };
 
 // Asks for the reply, running the tools the model turns to and asking again
@@ -222,10 +184,22 @@ async function reply(args: {
   config: Config;
   system: string;
   messages: UIMessage[];
-  tools: ChatTools;
+  tools: ChatTool[];
   write: (chunks: Chunk[]) => void;
 }): Promise<void> {
   const { config, write } = args;
+  const tools = [
+    // Run by OpenAI, not here: the model searches the web and reads pages
+    // itself, and names the pages it drew on.
+    { type: "web_search" },
+    ...args.tools.map((tool) => ({
+      type: "function",
+      name: tool.name,
+      description: tool.description,
+      parameters: tool.parameters,
+      strict: true,
+    })),
+  ];
   let input: unknown[] = args.messages.flatMap((message) => {
     const text = message.parts
       .flatMap((part) => (part.type === "text" ? [part.text] : []))
@@ -290,26 +264,24 @@ async function reply(args: {
   }
 }
 
-async function run(tools: ChatTools, call: FunctionCall): Promise<unknown> {
-  let given: { query?: unknown; articleId?: unknown };
+async function run(tools: ChatTool[], call: FunctionCall): Promise<unknown> {
+  const tool = tools.find((candidate) => candidate.name === call.name);
+  if (tool == null) {
+    return { error: "No such tool." };
+  }
+  let given: unknown;
   try {
     given = JSON.parse(call.arguments);
   } catch {
     given = {};
   }
-  if (call.name === "searchArticles") {
-    return tools.searchArticles({
-      query: typeof given.query === "string" ? given.query : "",
-    });
+  try {
+    return await tool.run(given);
+  } catch (error) {
+    // Told to the model, which can say so or try otherwise.
+    console.error("chat tool", call.name, error);
+    return { error: "The tool failed." };
   }
-  if (call.name === "getArticle" && typeof given.articleId === "string") {
-    return (
-      (await tools.getArticle({ articleId: given.articleId })) ?? {
-        error: "No such article.",
-      }
-    );
-  }
-  return { error: "No such tool." };
 }
 
 type ServerEvent = { type: string; data: string };

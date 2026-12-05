@@ -8,7 +8,7 @@ import {
 } from "@tabler/icons-react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { data, Link } from "react-router";
+import { data, Link, useRevalidator } from "react-router";
 import { useTranslations } from "use-intl";
 import { pageTitle } from "@/app/_helpers/page-title";
 import { routes } from "@/app/_helpers/routes";
@@ -43,6 +43,13 @@ export async function loader({ params }: Route.LoaderArgs) {
   };
 }
 
+// The parts of a reply that record a change made in the app.
+const actingTools = new Set([
+  "tool-addFeed",
+  "tool-clipArticle",
+  "tool-markArticle",
+]);
+
 export default function ChatPage({ loaderData }: Route.ComponentProps) {
   // A conversation starts over wherever another one is navigated to.
   return <Conversation key={loaderData.chat.id} {...loaderData} />;
@@ -64,10 +71,18 @@ function Conversation({
       }),
     [chat.id],
   );
+  const { revalidate } = useRevalidator();
   const { messages, sendMessage, status, stop, error } = useChat({
     id: chat.id,
     messages: kept,
     transport,
+    // The assistant may have acted in the app: what the rest of the page
+    // shows of it (the feeds, the counts) is read again.
+    onFinish: ({ message }) => {
+      if (message.parts.some((part) => actingTools.has(part.type))) {
+        void revalidate();
+      }
+    },
   });
   const busy = status === "submitted" || status === "streaming";
   const [draft, setDraft] = useState("");

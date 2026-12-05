@@ -1,5 +1,13 @@
 import { Loader } from "@mantine/core";
-import { IconFileText, IconSearch, IconWorldSearch } from "@tabler/icons-react";
+import {
+  IconBookmark,
+  IconFileText,
+  IconPaperclip,
+  IconPlus,
+  IconRss,
+  IconSearch,
+  IconWorldSearch,
+} from "@tabler/icons-react";
 import type { UIMessage } from "ai";
 import { useTranslations } from "use-intl";
 import { Markdown } from "@/components/markdown";
@@ -40,31 +48,18 @@ export function ChatMessages({ messages, busy }: Props) {
                 );
               }
               const lookup = lookupOf(part);
-              return lookup == null ? null : (
+              if (lookup == null) {
+                return null;
+              }
+              const LookupIcon = lookupIcons[lookup.tool];
+              return (
                 <div key={key} className={classes.lookup}>
-                  {lookup.tool === "searchArticles" ? (
-                    <IconSearch size={13} />
-                  ) : lookup.tool === "webSearch" ? (
-                    <IconWorldSearch size={13} />
-                  ) : (
-                    <IconFileText size={13} />
-                  )}
+                  <LookupIcon size={13} />
                   <span>
-                    {lookup.tool === "searchArticles"
-                      ? lookup.detail === ""
-                        ? translate("pages.chats.detail.lookups.latest")
-                        : translate("pages.chats.detail.lookups.search", {
-                            query: lookup.detail,
-                          })
-                      : lookup.tool === "webSearch"
-                        ? lookup.detail === ""
-                          ? translate("pages.chats.detail.lookups.web")
-                          : translate("pages.chats.detail.lookups.webSearch", {
-                              query: lookup.detail,
-                            })
-                        : translate("pages.chats.detail.lookups.read", {
-                            title: lookup.detail,
-                          })}
+                    {translate(
+                      `pages.chats.detail.lookups.${lookup.tool}.${lookup.detail === "" ? "plain" : "detailed"}`,
+                      { detail: lookup.detail },
+                    )}
                   </span>
                   {!lookup.done && <Loader size={11} />}
                 </div>
@@ -83,11 +78,24 @@ export function ChatMessages({ messages, busy }: Props) {
   );
 }
 
+type LookupTool = keyof typeof lookupIcons;
+
 type Lookup = {
-  tool: "searchArticles" | "getArticle" | "webSearch";
-  // What was searched for, or the title of what was read.
+  tool: LookupTool;
+  // What it was about: the words searched for, the title of what was read
+  // or acted on. Empty when there is nothing to name.
   detail: string;
   done: boolean;
+};
+
+const lookupIcons = {
+  searchArticles: IconSearch,
+  getArticle: IconFileText,
+  webSearch: IconWorldSearch,
+  listFeeds: IconRss,
+  addFeed: IconPlus,
+  clipArticle: IconPaperclip,
+  markArticle: IconBookmark,
 };
 
 // Whether the end of the conversation itself shows that the reply is under
@@ -106,52 +114,66 @@ function showsProgress(last: UIMessage | undefined): boolean {
   return lookup != null && !lookup.done;
 }
 
-// What the assistant looked up, from the part of its message that records
-// the use of a tool.
+// What the assistant looked up or did, from the part of its message that
+// records the use of a tool.
 function lookupOf(part: UIMessage["parts"][number]): Lookup | null {
-  if (
-    part.type !== "tool-searchArticles" &&
-    part.type !== "tool-getArticle" &&
-    part.type !== "tool-web_search"
-  ) {
+  if (!part.type.startsWith("tool-")) {
     return null;
   }
   const record = part as {
     state?: string;
-    input?: { query?: unknown; articleId?: unknown };
+    input?: { query?: unknown; url?: unknown };
     output?: {
       title?: unknown;
       action?: { query?: unknown; queries?: unknown };
+      added?: { title?: unknown } | null;
+      marked?: { title?: unknown };
     };
   };
   const done = record.state === "output-available";
-  if (part.type === "tool-web_search") {
-    // What was searched for is told with the result. Opening a page found
-    // is a step of the same search, and is not listed on its own.
-    const action = record.output?.action;
-    const queries = Array.isArray(action?.queries)
-      ? action.queries.filter((query) => typeof query === "string")
-      : typeof action?.query === "string"
-        ? [action.query]
-        : [];
-    return done && queries.length === 0
-      ? null
-      : { tool: "webSearch", detail: queries.join(" / "), done };
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  switch (part.type) {
+    case "tool-web_search": {
+      // What was searched for is told with the result. Opening a page found
+      // is a step of the same search, and is not listed on its own.
+      const action = record.output?.action;
+      const queries = Array.isArray(action?.queries)
+        ? action.queries.filter((query) => typeof query === "string")
+        : typeof action?.query === "string"
+          ? [action.query]
+          : [];
+      return done && queries.length === 0
+        ? null
+        : { tool: "webSearch", detail: queries.join(" / "), done };
+    }
+    case "tool-searchArticles":
+      return {
+        tool: "searchArticles",
+        detail: text(record.input?.query).trim(),
+        done,
+      };
+    case "tool-getArticle":
+      return { tool: "getArticle", detail: text(record.output?.title), done };
+    case "tool-listFeeds":
+      return { tool: "listFeeds", detail: "", done };
+    case "tool-addFeed":
+      // By its title once it is followed, by its address until then.
+      return {
+        tool: "addFeed",
+        detail: text(record.output?.added?.title) || text(record.input?.url),
+        done,
+      };
+    case "tool-clipArticle":
+      return { tool: "clipArticle", detail: text(record.input?.url), done };
+    case "tool-markArticle":
+      return {
+        tool: "markArticle",
+        detail: text(record.output?.marked?.title),
+        done,
+      };
+    default:
+      return null;
   }
-  if (part.type === "tool-searchArticles") {
-    const query = record.input?.query;
-    return {
-      tool: "searchArticles",
-      detail: typeof query === "string" ? query.trim() : "",
-      done,
-    };
-  }
-  const title = record.output?.title;
-  return {
-    tool: "getArticle",
-    detail: typeof title === "string" ? title : "",
-    done,
-  };
 }
 
 // The pages a reply drew on from the web, each once, after what it says.

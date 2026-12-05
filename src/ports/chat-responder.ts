@@ -1,24 +1,17 @@
 import type { UIMessage } from "ai";
 
-// What the assistant can do to answer, besides talking.
-export type ChatTools = {
-  searchArticles(args: { query: string }): Promise<
-    {
-      id: string;
-      title: string;
-      url: string;
-      excerpt: string | null;
-      publishedAt: Date | null;
-      feedTitle: string | null;
-    }[]
-  >;
-  // Null for an article that does not exist.
-  getArticle(args: { articleId: string }): Promise<{
-    title: string;
-    url: string;
-    // Null when its content could not be fetched.
-    content: string | null;
-  } | null>;
+// Something the assistant can do to answer, besides talking: look something
+// up, or act in the app for the reader.
+export type ChatTool = {
+  name: string;
+  // Tells the model what it does and when to use it.
+  description: string;
+  // The JSON Schema of what it is given.
+  parameters: Record<string, unknown>;
+  // Runs it with what the model gave, which is not to be trusted to have the
+  // shape asked for. What it returns is told to the model, and kept and shown
+  // with the reply.
+  run(input: unknown): Promise<unknown>;
 };
 
 // Something that answers in a conversation. Messages are the AI SDK's UI
@@ -30,7 +23,7 @@ export interface ChatResponder {
   respond(args: {
     system: string;
     messages: UIMessage[];
-    tools: ChatTools;
+    tools: ChatTool[];
     // The id the reply is to carry.
     replyId: string;
     onFinish(reply: UIMessage): Promise<void>;

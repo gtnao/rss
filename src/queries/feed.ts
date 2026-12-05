@@ -14,6 +14,21 @@ export async function listFeeds(db: Database) {
   });
 }
 
+// The feeds with where each is read from and the folder it is kept in.
+export async function listFeedSources(db: Database) {
+  return db.feed.findMany({
+    select: {
+      id: true,
+      title: true,
+      name: true,
+      url: true,
+      pausedAt: true,
+      folder: { select: { name: true } },
+    },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  });
+}
+
 export async function findFeed(db: Database, input: { id: string }) {
   return db.feed.findUnique({
     where: { id: input.id },

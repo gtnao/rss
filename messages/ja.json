@@ -182,14 +182,37 @@
         "send": "送信",
         "stop": "止める",
         "lookups": {
-          "latest": "最新の記事を確認",
-          "search": "「{query}」で記事を検索",
-          "read": "{title} を読む",
-          "web": "ウェブを検索",
-          "webSearch": "「{query}」をウェブで検索"
+          "searchArticles": {
+            "plain": "最新の記事を確認",
+            "detailed": "「{detail}」で記事を検索"
+          },
+          "getArticle": {
+            "plain": "記事を読む",
+            "detailed": "{detail} を読む"
+          },
+          "webSearch": {
+            "plain": "ウェブを検索",
+            "detailed": "「{detail}」をウェブで検索"
+          },
+          "listFeeds": {
+            "plain": "購読中のフィードを確認",
+            "detailed": "購読中のフィードを確認"
+          },
+          "addFeed": {
+            "plain": "フィードを追加",
+            "detailed": "フィードを追加: {detail}"
+          },
+          "clipArticle": {
+            "plain": "クリップ",
+            "detailed": "クリップ: {detail}"
+          },
+          "markArticle": {
+            "plain": "記事に印を付ける",
+            "detailed": "印を変更: {detail}"
+          }
         },
         "general": {
-          "lead": "集めた記事とウェブを調べて、質問に答えます",
+          "lead": "集めた記事とウェブを調べて答えます。フィードの追加やクリップも頼めます",
           "suggestions": {
             "first": "最近の記事から、注目すべきものを 3 つ教えて",
             "second": "AI に関する記事を探して要点をまとめて",
