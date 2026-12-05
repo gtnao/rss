@@ -1,9 +1,0 @@
-{
-  "name": "rss-video",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Movie out/rss.mp4 --crf=18"
-  }
-}
