@@ -33,8 +33,42 @@
   }
 
   & span {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* The web pages a reply drew on. */
+.sources {
+  margin-top: var(--mantine-spacing-md);
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--app-color-border);
+  font-size: var(--mantine-font-size-xs);
+
+  & ol {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  & li {
+    padding-block: 0.125rem;
+  }
+
+  & a {
+    color: var(--app-color-accent-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  & li span {
+    margin-left: 0.5rem;
+  }
+}
+
+.sourcesLabel {
+  color: var(--mantine-color-dimmed);
+  font-weight: 700;
 }

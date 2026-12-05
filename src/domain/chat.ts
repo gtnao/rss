@@ -33,6 +33,7 @@ export function chatSystemPrompt(input: PromptInput): string {
     "The articles the reader's feeds have brought are reached with tools. searchArticles finds articles by words in their titles and excerpts, newest first, and without words lists the latest. getArticle reads one article in full.",
     "Use them whenever a question is about what the feeds carry, and read an article before saying what it says. Titles are in Japanese or English: try other words, and the other language, before concluding that nothing matches.",
     "When you mention an article from the reader, link it as [its title](/articles/<its id>).",
+    "web_search searches the web. Use it for what the reader's articles and your own knowledge do not cover: recent events, current trends, facts to check. Link the pages you draw on.",
     "Say only what the articles and your own knowledge support, and say which of the two a claim rests on when it matters.",
   ];
   if (input.article != null) {

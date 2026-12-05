@@ -21,6 +21,9 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
         system,
         messages: await convertToModelMessages(messages),
         tools: {
+          // Run by OpenAI, not here: the model searches the web and reads
+          // pages itself, and names the pages it drew on.
+          web_search: openai.tools.webSearch(),
           searchArticles: tool({
             description:
               "Find the reader's articles whose title or excerpt has every word given, newest first. With no words, list the latest articles.",
@@ -50,6 +53,8 @@ export function createOpenAIChatResponder(config: Config): ChatResponder {
       config.keepAlive(Promise.resolve(result.consumeStream()));
       return result.toUIMessageStreamResponse({
         originalMessages: messages,
+        // The pages a web search drew on.
+        sendSources: true,
         generateMessageId: () => replyId,
         onFinish: ({ responseMessage }) => onFinish(responseMessage),
       });

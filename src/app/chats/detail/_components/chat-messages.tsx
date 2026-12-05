@@ -1,5 +1,5 @@
 import { Loader } from "@mantine/core";
-import { IconFileText, IconSearch } from "@tabler/icons-react";
+import { IconFileText, IconSearch, IconWorldSearch } from "@tabler/icons-react";
 import type { UIMessage } from "ai";
 import { useTranslations } from "use-intl";
 import { Markdown } from "@/components/markdown";
@@ -43,6 +43,8 @@ export function ChatMessages({ messages, waiting }: Props) {
                 <div key={key} className={classes.lookup}>
                   {lookup.tool === "searchArticles" ? (
                     <IconSearch size={13} />
+                  ) : lookup.tool === "webSearch" ? (
+                    <IconWorldSearch size={13} />
                   ) : (
                     <IconFileText size={13} />
                   )}
@@ -53,14 +55,21 @@ export function ChatMessages({ messages, waiting }: Props) {
                         : translate("pages.chats.detail.lookups.search", {
                             query: lookup.detail,
                           })
-                      : translate("pages.chats.detail.lookups.read", {
-                          title: lookup.detail,
-                        })}
+                      : lookup.tool === "webSearch"
+                        ? lookup.detail === ""
+                          ? translate("pages.chats.detail.lookups.web")
+                          : translate("pages.chats.detail.lookups.webSearch", {
+                              query: lookup.detail,
+                            })
+                        : translate("pages.chats.detail.lookups.read", {
+                            title: lookup.detail,
+                          })}
                   </span>
                   {!lookup.done && <Loader size={11} />}
                 </div>
               );
             })}
+            <Sources parts={message.parts} />
           </div>
         ),
       )}
@@ -74,7 +83,7 @@ export function ChatMessages({ messages, waiting }: Props) {
 }
 
 type Lookup = {
-  tool: "searchArticles" | "getArticle";
+  tool: "searchArticles" | "getArticle" | "webSearch";
   // What was searched for, or the title of what was read.
   detail: string;
   done: boolean;
@@ -83,15 +92,35 @@ type Lookup = {
 // What the assistant looked up, from the part of its message that records
 // the use of a tool.
 function lookupOf(part: UIMessage["parts"][number]): Lookup | null {
-  if (part.type !== "tool-searchArticles" && part.type !== "tool-getArticle") {
+  if (
+    part.type !== "tool-searchArticles" &&
+    part.type !== "tool-getArticle" &&
+    part.type !== "tool-web_search"
+  ) {
     return null;
   }
   const record = part as {
     state?: string;
     input?: { query?: unknown; articleId?: unknown };
-    output?: { title?: unknown };
+    output?: {
+      title?: unknown;
+      action?: { query?: unknown; queries?: unknown };
+    };
   };
   const done = record.state === "output-available";
+  if (part.type === "tool-web_search") {
+    // What was searched for is told with the result. Opening a page found
+    // is a step of the same search, and is not listed on its own.
+    const action = record.output?.action;
+    const queries = Array.isArray(action?.queries)
+      ? action.queries.filter((query) => typeof query === "string")
+      : typeof action?.query === "string"
+        ? [action.query]
+        : [];
+    return done && queries.length === 0
+      ? null
+      : { tool: "webSearch", detail: queries.join(" / "), done };
+  }
   if (part.type === "tool-searchArticles") {
     const query = record.input?.query;
     return {
@@ -106,4 +135,37 @@ function lookupOf(part: UIMessage["parts"][number]): Lookup | null {
     detail: typeof title === "string" ? title : "",
     done,
   };
+}
+
+// The pages a reply drew on from the web, each once, after what it says.
+function Sources({ parts }: { parts: UIMessage["parts"] }) {
+  const translate = useTranslations("pages.chats.detail");
+  const sources = new Map<string, string>();
+  for (const part of parts) {
+    if (part.type === "source-url" && !sources.has(part.url)) {
+      sources.set(part.url, part.title ?? hostOf(part.url));
+    }
+  }
+  if (sources.size === 0) {
+    return null;
+  }
+  return (
+    <div className={classes.sources}>
+      <span className={classes.sourcesLabel}>{translate("sources")}</span>
+      <ol>
+        {[...sources].map(([url, title]) => (
+          <li key={url}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {title}
+            </a>
+            {title !== hostOf(url) && <span>{hostOf(url)}</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function hostOf(url: string): string {
+  return URL.parse(url)?.hostname.replace(/^www\./, "") ?? url;
 }
