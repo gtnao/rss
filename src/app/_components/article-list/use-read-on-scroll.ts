@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useFetcher } from "react-router";
-import { noteRead } from "@/app/_helpers/read-marks";
+import { noteRead } from "@/app/_helpers/article-marks";
 import { routes } from "@/app/_helpers/routes";
 
 // How long the articles scrolled past are gathered before they are sent.

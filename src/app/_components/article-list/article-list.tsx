@@ -2,11 +2,12 @@ import { Loader } from "@mantine/core";
 import { IconBookmarkFilled, IconStarFilled } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
-import { useReadMarks } from "@/app/_helpers/read-marks";
+import { useArticleMarks } from "@/app/_helpers/article-marks";
 import { routes } from "@/app/_helpers/routes";
 import { RemoteImage } from "@/components/remote-image";
 import type { ArticlePage } from "@/queries/article";
 import classes from "./article-list.module.css";
+import { ArticleRowActions } from "./article-row-actions";
 import { usePagedArticles } from "./use-paged-articles";
 import { useReadOnScroll } from "./use-read-on-scroll";
 
@@ -25,7 +26,7 @@ type Props = {
 export function ArticleList(props: Props) {
   // A list starts over wherever it is navigated to, the same page included.
   const { key } = useLocation();
-  const { generation } = useReadMarks();
+  const { generation } = useArticleMarks();
   const listKey = `${key}:${props.listing ?? ""}:${generation}`;
   return <PagedList key={listKey} {...props} listKey={listKey} />;
 }
@@ -39,7 +40,7 @@ function PagedList({
   const format = useFormatter();
   const translate = useTranslations();
   const { articles, hasMore, end } = usePagedArticles(page, listKey);
-  const { isRead } = useReadMarks();
+  const { isRead, isMarked } = useArticleMarks();
   const list = useReadOnScroll(readOnScroll, articles.length);
   return (
     <>
@@ -69,14 +70,14 @@ function PagedList({
                       })}
                     </time>
                   )}
-                  {article.favorite && (
+                  {isMarked(article, "favorite") && (
                     <IconStarFilled
                       size={12}
                       className={classes.mark}
                       aria-label={translate("models.article.marks.favorite")}
                     />
                   )}
-                  {article.readLater && (
+                  {isMarked(article, "readLater") && (
                     <IconBookmarkFilled
                       size={12}
                       className={classes.mark}
@@ -93,6 +94,15 @@ function PagedList({
                 <RemoteImage src={article.imageUrl} className={classes.image} />
               )}
             </Link>
+            <ArticleRowActions
+              article={article}
+              // Swiped into view on a touch screen: slid back out.
+              onDone={() =>
+                document
+                  .querySelector(`li[data-article-id="${article.id}"]`)
+                  ?.scrollTo({ left: 0, behavior: "smooth" })
+              }
+            />
           </li>
         ))}
       </ul>

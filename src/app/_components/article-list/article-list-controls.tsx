@@ -11,7 +11,7 @@ import { IconChecks } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
-import { noteAllMarked } from "@/app/_helpers/read-marks";
+import { noteAllRead } from "@/app/_helpers/article-marks";
 import { routes } from "@/app/_helpers/routes";
 
 type Props = {
@@ -38,7 +38,7 @@ export function ArticleListControls({ unreadOnly, scope }: Props) {
     if (marked == null) {
       return;
     }
-    noteAllMarked();
+    noteAllRead();
     if (marked.count === 0) {
       return;
     }
@@ -107,7 +107,7 @@ function UndoButton(props: { markedAt: string; notificationId: string }) {
           { intent: "undoAll", markedAt: props.markedAt },
           { method: "post", action: routes.articles.reads },
         );
-        noteAllMarked();
+        noteAllRead();
         notifications.hide(props.notificationId);
       }}
     >

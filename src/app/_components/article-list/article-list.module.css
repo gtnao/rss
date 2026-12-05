@@ -4,8 +4,82 @@
   list-style: none;
 }
 
+.list > li {
+  position: relative;
+}
+
 .list > li + li {
   border-top: 1px solid var(--app-color-border);
+}
+
+/* Under a pointer, what can be done with an article shows over its row. */
+.actions {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.action[data-active] {
+  color: var(--app-color-accent-text);
+}
+
+@media (hover: hover) {
+  .actions {
+    position: absolute;
+    top: 0.5rem;
+    right: 0;
+    padding: 0.125rem;
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--mantine-radius-md);
+    background: var(--mantine-color-body);
+    box-shadow: var(--mantine-shadow-xs);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .list > li:hover > .actions,
+  .list > li:focus-within > .actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* On a touch screen it waits beside the row, which is swiped left to bring it
+   into view: the row scrolls sideways and comes to rest at either end. */
+@media (hover: none) {
+  .list > li {
+    display: flex;
+    /* To the edges of the screen, so that nothing is cut off mid-swipe. */
+    margin-inline: calc(var(--mantine-spacing-md) * -1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .list > li > .item {
+    flex: 0 0 100%;
+    /* As wide as the row, whatever it holds: a flex item is otherwise at
+       least as wide as its longest unbroken line. */
+    min-width: 0;
+    margin-inline: 0;
+    padding-inline: var(--mantine-spacing-md);
+    border-radius: 0;
+    scroll-snap-align: start;
+  }
+
+  .actions {
+    flex: none;
+    gap: 0;
+    align-items: stretch;
+    background: var(--app-color-hover);
+    scroll-snap-align: end;
+  }
+
+  .action {
+    width: 3.75rem;
+    height: auto;
+    border-radius: 0;
+  }
 }
 
 .item {

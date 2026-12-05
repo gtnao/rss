@@ -24,8 +24,13 @@ import {
   type ActionFailure,
   actionFailure,
 } from "@/app/_helpers/action-result";
+import {
+  type ArticleMark,
+  noteMarked,
+  noteRead,
+  useArticleMarks,
+} from "@/app/_helpers/article-marks";
 import { pageTitle } from "@/app/_helpers/page-title";
-import { noteRead, useReadMarks } from "@/app/_helpers/read-marks";
 import { routes } from "@/app/_helpers/routes";
 import { useRefreshWhile } from "@/app/_helpers/use-refresh-while";
 import { useScrolledPast } from "@/app/_helpers/use-scrolled-past";
@@ -197,8 +202,8 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
     loaderData;
   useRefreshWhile(awaitingContent);
   const read = useRead(article);
-  const favorite = useMark("favorite", article.favorite);
-  const readLater = useMark("readLater", article.readLater);
+  const favorite = useMark(article.id, "favorite", article.favorite);
+  const readLater = useMark(article.id, "readLater", article.readLater);
   const clipping = useFetcher();
   const pendingClip = clipping.formData?.get("clipped");
   const clip = {
@@ -423,23 +428,26 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
 
 // A mark on the article, shown as set from the click, before the server has
 // answered.
-function useMark(mark: "favorite" | "readLater", marked: boolean) {
+function useMark(articleId: string, mark: ArticleMark, marked: boolean) {
   const fetcher = useFetcher<ActionData>();
   const pending = fetcher.formData?.get("marked");
   return {
     on: pending == null ? marked : pending === "true",
-    set: (on: boolean) =>
+    set: (on: boolean) => {
+      // For the lists already loaded, which are come back to as they were.
+      noteMarked(articleId, mark, on);
       void fetcher.submit(
         { intent: "mark", mark, marked: String(on) },
         { method: "post" },
-      ),
+      );
+    },
   };
 }
 
 // Whether the article is read. Opening its page reads it, once for each time
 // the page is come to, and it can be marked unread again while there.
 function useRead(article: { id: string; read: boolean }) {
-  const { isRead } = useReadMarks();
+  const { isRead } = useArticleMarks();
   const { submit } = useFetcher<ActionData>();
   const opened = useRef<string | null>(null);
   useEffect(() => {
