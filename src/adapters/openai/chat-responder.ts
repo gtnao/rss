@@ -143,9 +143,11 @@ function keep(parts: Part[], chunk: Chunk): void {
       parts.push({ type: "text", text: "", state: "done" });
       return;
     case "text-delta": {
-      const last = parts.at(-1);
-      if (last?.type === "text") {
-        last.text += chunk.delta;
+      // The text begun last, which need not be the last part: the pages a
+      // text cites are named while it is still being written.
+      const text = parts.filter((part) => part.type === "text").at(-1);
+      if (text != null) {
+        text.text += chunk.delta;
       }
       return;
     }
