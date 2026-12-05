@@ -1,11 +1,8 @@
 ---
-
 paths:
-
-- "src/ports/**"
-- "src/adapters/**"
-- "src/di/**"
-
+  - "src/ports/**"
+  - "src/adapters/**"
+  - "src/di/**"
 ---
 
 # ports / adapters / di

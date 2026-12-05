@@ -1,10 +1,7 @@
 ---
-
 paths:
-
-- "src/app/**"
-- "src/worker/**"
-
+  - "src/app/**"
+  - "src/worker/**"
 ---
 
 # 入口(`src/app`、`src/worker`)

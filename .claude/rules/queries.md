@@ -1,9 +1,6 @@
 ---
-
 paths:
-
-- "src/queries/**"
-
+  - "src/queries/**"
 ---
 
 # queries(`src/queries`)

@@ -1,9 +1,6 @@
 ---
-
 paths:
-
-- "src/usecases/**"
-
+  - "src/usecases/**"
 ---
 
 # usecases

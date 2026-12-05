@@ -1,10 +1,7 @@
 ---
-
 paths:
-
-- "prisma/**"
-- "migrations/**"
-
+  - "prisma/**"
+  - "migrations/**"
 ---
 
 # スキーマとマイグレーション

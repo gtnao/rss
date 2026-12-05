@@ -1,10 +1,7 @@
 ---
-
 paths:
-
-- "src/components/**"
-- "src/app/**/_components/**"
-
+  - "src/components/**"
+  - "src/app/**/_components/**"
 ---
 
 # 画面の部品

@@ -1,10 +1,7 @@
 ---
-
 paths:
-
-- "messages/**"
-- "src/i18n/**"
-
+  - "messages/**"
+  - "src/i18n/**"
 ---
 
 # 文言(`messages/`)

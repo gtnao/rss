@@ -1,9 +1,6 @@
 ---
-
 paths:
-
-- "src/domain/**"
-
+  - "src/domain/**"
 ---
 
 # ドメイン(`src/domain`)
