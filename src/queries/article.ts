@@ -1,5 +1,4 @@
 import { feedLabel } from "@/domain/feed";
-import { recommendedFrom } from "@/domain/interest";
 import { summaryLead } from "@/domain/summary";
 import type { Database } from "@/prisma/client";
 import { readSettings } from "./setting";
@@ -52,7 +51,9 @@ export async function listArticles(
   },
 ) {
   const { filter } = input;
-  const [settings, found] = await Promise.all([readSettings(db), find()]);
+  // Read first: what is found depends on it.
+  const settings = await readSettings(db);
+  const found = await find();
   const articles = found.slice(0, pageSize).map((article) => {
     const lead =
       settings.listSummaries && article.summary != null
@@ -70,7 +71,7 @@ export async function listArticles(
       // Why the article suits the reader, where it was found to.
       recommendation:
         article.recommendation != null &&
-        article.recommendation.score >= recommendedFrom &&
+        article.recommendation.score >= settings.recommendationMinScore &&
         article.recommendation.reason !== ""
           ? article.recommendation.reason
           : null,
@@ -102,7 +103,9 @@ export async function listArticles(
                   ? { clip: { isNot: null } }
                   : filter.kind === "recommended"
                     ? {
-                        recommendation: { score: { gte: recommendedFrom } },
+                        recommendation: {
+                          score: { gte: settings.recommendationMinScore },
+                        },
                         read: { is: null },
                       }
                     : {}),
@@ -174,13 +177,14 @@ export async function findArticle(db: Database, input: { id: string }) {
 // article two feeds list counts for each, and once in all.
 export async function countUnreadArticles(db: Database) {
   const unread = { read: { is: null } };
+  const settings = await readSettings(db);
   const [total, clipped, recommended, byFeed] = await Promise.all([
     db.article.count({ where: unread }),
     db.article.count({ where: { ...unread, clip: { isNot: null } } }),
     db.article.count({
       where: {
         ...unread,
-        recommendation: { score: { gte: recommendedFrom } },
+        recommendation: { score: { gte: settings.recommendationMinScore } },
       },
     }),
     db.feedEntry.groupBy({

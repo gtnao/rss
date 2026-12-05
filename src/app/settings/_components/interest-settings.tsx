@@ -3,7 +3,15 @@ import { IconCheck, IconRefresh } from "@tabler/icons-react";
 import { useState } from "react";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
-import { type Settings, settingInterestsLength } from "@/domain/settings";
+import {
+  interestLearnIntervalRange,
+  recommendationBatchRange,
+  recommendationMinScoreRange,
+  recommendationWindowRange,
+  type Settings,
+  settingInterestsLength,
+} from "@/domain/settings";
+import { NumberSetting } from "./number-setting";
 
 type InterestSettings = Pick<
   Settings,
@@ -12,13 +20,21 @@ type InterestSettings = Pick<
 
 type Props = {
   settings: InterestSettings;
+  // Kept each on its own, as its field is left.
+  numbers: Pick<
+    Settings,
+    | "interestLearnIntervalDays"
+    | "recommendationWindowDays"
+    | "recommendationBatchSize"
+    | "recommendationMinScore"
+  >;
   // Whether there is a model to ask.
   available: boolean;
 };
 
 // What the reader is interested in, in their words and as the app made it
 // out, and what the app does with it.
-export function InterestSettingsForm({ settings, available }: Props) {
+export function InterestSettingsForm({ settings, numbers, available }: Props) {
   const translate = useTranslations("pages.settings.interests");
   const translateAction = useTranslations("actions");
   const saving = useFetcher<{ ok: boolean }>();
@@ -67,6 +83,38 @@ export function InterestSettingsForm({ settings, available }: Props) {
           set("recommendArticles", event.currentTarget.checked)
         }
       />
+      <Group gap="lg" align="flex-end">
+        <NumberSetting
+          name="interestLearnIntervalDays"
+          value={numbers.interestLearnIntervalDays}
+          range={interestLearnIntervalRange}
+          label={translate("learnInterval")}
+          suffix={translate("days")}
+        />
+        <NumberSetting
+          name="recommendationWindowDays"
+          value={numbers.recommendationWindowDays}
+          range={recommendationWindowRange}
+          label={translate("window")}
+          description={translate("windowDescription")}
+          suffix={translate("days")}
+        />
+        <NumberSetting
+          name="recommendationBatchSize"
+          value={numbers.recommendationBatchSize}
+          range={recommendationBatchRange}
+          label={translate("batch")}
+          description={translate("batchDescription")}
+          suffix={translate("articles")}
+        />
+        <NumberSetting
+          name="recommendationMinScore"
+          value={numbers.recommendationMinScore}
+          range={recommendationMinScoreRange}
+          label={translate("minScore")}
+          description={translate("minScoreDescription")}
+        />
+      </Group>
       {!available && (
         <Text size="sm" c="dimmed">
           {translate("unavailable")}

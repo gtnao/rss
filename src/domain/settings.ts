@@ -3,6 +3,12 @@ import { parseAiModel } from "./ai-model";
 
 export const settingInstructionsLength = { max: 2_000 };
 export const settingInterestsLength = { max: 3_000 };
+export const interestLearnIntervalRange = { min: 1, max: 30 };
+export const recommendationWindowRange = { min: 1, max: 30 };
+export const recommendationBatchRange = { min: 5, max: 100 };
+export const recommendationMinScoreRange = { min: 2, max: 3 };
+export const feedFetchIntervalRange = { min: 30, max: 1_440, step: 30 };
+export const listLinesRange = { min: 1, max: 8 };
 export const settingModelLength = { max: 100 };
 export const dailyAutomationLimit = { max: 1_000 };
 // As many as one query to D1 can ask about.
@@ -23,6 +29,8 @@ const instructions = z
   .max(settingInstructionsLength.max)
   .catch("");
 const interests = z.string().trim().max(settingInterestsLength.max).catch("");
+const ranged = (range: { min: number; max: number }, fallback: number) =>
+  z.number().int().min(range.min).max(range.max).catch(fallback);
 const dailyLimit = (fallback: number) =>
   z.number().int().min(0).max(dailyAutomationLimit.max).catch(fallback);
 
@@ -65,6 +73,22 @@ export const settingsSchema = z.object({
   // New articles are judged against those interests, and the ones that
   // suit them are listed.
   recommendArticles: z.boolean().catch(true),
+  // How many days pass between two makings-out of the reader's interests.
+  interestLearnIntervalDays: ranged(interestLearnIntervalRange, 1),
+  // How many days back an unread article is still judged.
+  recommendationWindowDays: ranged(recommendationWindowRange, 3),
+  // How many articles are judged in one run. The runs follow the schedule
+  // the feeds are fetched on.
+  recommendationBatchSize: ranged(recommendationBatchRange, 40),
+  // The score, of 0 to 3, from which an article is listed as recommended.
+  recommendationMinScore: ranged(recommendationMinScoreRange, 2),
+  // How many minutes pass before a feed is fetched again on schedule. The
+  // schedule itself runs every half hour, so this is kept to its steps.
+  feedFetchIntervalMinutes: ranged(feedFetchIntervalRange, 30),
+  // How many lines of an article's excerpt, and of its summary, a list
+  // shows.
+  listExcerptLines: ranged(listLinesRange, 2),
+  listSummaryLines: ranged(listLinesRange, 5),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

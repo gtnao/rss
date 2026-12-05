@@ -8,15 +8,17 @@ import { feedLabel } from "@/domain/feed";
 import { getPrisma } from "@/prisma/client";
 import { countUnreadArticles } from "@/queries/article";
 import { listFeeds, listFolders } from "@/queries/feed";
+import { readSettings } from "@/queries/setting";
 import type { Route } from "./+types/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const db = getPrisma();
-  const [feeds, folders, unread, preferences] = await Promise.all([
+  const [feeds, folders, unread, preferences, settings] = await Promise.all([
     listFeeds(db),
     listFolders(db),
     countUnreadArticles(db),
     readPreferences(request),
+    readSettings(db),
   ]);
   const feedsIn = (folderId: string | null) =>
     feeds
@@ -40,6 +42,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     clipUnreadCount: unread.clipped,
     recommendedCount: unread.recommended,
     keyboardShortcuts: preferences.keyboardShortcuts,
+    // How much of each article a list shows.
+    listLines: {
+      excerpt: settings.listExcerptLines,
+      summary: settings.listSummaryLines,
+    },
   };
 }
 

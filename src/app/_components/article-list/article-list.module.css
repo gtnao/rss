@@ -154,7 +154,12 @@
   line-height: 1.65;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--excerpt-lines, 2);
+
+  /* A summary says what the article is about only when read whole. */
+  &[data-summarized] {
+    -webkit-line-clamp: var(--summary-lines, 5);
+  }
 }
 
 /* Why the article suits the reader. */

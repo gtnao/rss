@@ -1,12 +1,20 @@
-import { NumberInput, Stack, Switch, Text } from "@mantine/core";
+import { Stack, Switch, Text } from "@mantine/core";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
-import { feedItemLimitRange, type Settings } from "@/domain/settings";
+import {
+  feedFetchIntervalRange,
+  feedItemLimitRange,
+  type Settings,
+} from "@/domain/settings";
+import { NumberSetting } from "./number-setting";
 
 type Props = {
   settings: Pick<
     Settings,
-    "feedItemLimit" | "newFeedAutoTranslate" | "newFeedAutoSummarize"
+    | "feedItemLimit"
+    | "feedFetchIntervalMinutes"
+    | "newFeedAutoTranslate"
+    | "newFeedAutoSummarize"
   >;
 };
 
@@ -21,26 +29,20 @@ export function FeedSettings({ settings }: Props) {
     );
   return (
     <Stack gap="lg">
-      <NumberInput
+      <NumberSetting
+        name="feedFetchIntervalMinutes"
+        value={settings.feedFetchIntervalMinutes}
+        range={feedFetchIntervalRange}
+        label={translate("fetchInterval")}
+        description={translate("fetchIntervalDescription")}
+        suffix={translate("minutes")}
+      />
+      <NumberSetting
+        name="feedItemLimit"
+        value={settings.feedItemLimit}
+        range={feedItemLimitRange}
         label={translate("itemLimit")}
         description={translate("itemLimitDescription")}
-        min={feedItemLimitRange.min}
-        max={feedItemLimitRange.max}
-        allowDecimal={false}
-        defaultValue={settings.feedItemLimit}
-        // Kept once the field is left, with a number that is allowed.
-        onBlur={(event) => {
-          const value = Number(event.currentTarget.value);
-          if (
-            Number.isInteger(value) &&
-            value >= feedItemLimitRange.min &&
-            value <= feedItemLimitRange.max &&
-            value !== settings.feedItemLimit
-          ) {
-            save({ feedItemLimit: value });
-          }
-        }}
-        w={200}
       />
       <Stack gap="xs">
         <div>

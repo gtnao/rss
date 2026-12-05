@@ -13,7 +13,14 @@ type Args = {
   };
   input: {
     language: string;
-    settings: Pick<Settings, "summaryModel" | "interests" | "learnedInterests">;
+    settings: Pick<
+      Settings,
+      | "summaryModel"
+      | "interests"
+      | "learnedInterests"
+      | "recommendationWindowDays"
+      | "recommendationBatchSize"
+    >;
     now: Date;
   };
 };
@@ -25,10 +32,7 @@ type Result = UsecaseResult<
   { ratedCount: number }
 >;
 
-// How many articles are judged at once. Run again, it judges the next.
-const batchSize = 40;
-// Older articles than this are not judged: the reader has moved on.
-const windowMs = 3 * 24 * 60 * 60 * 1_000;
+const dayMs = 24 * 60 * 60 * 1_000;
 
 // Has the newest unread articles not yet judged scored against the reader's
 // interests. Each article is judged once: run again, it goes on with the
@@ -46,6 +50,8 @@ export async function recommendArticles({
   if (model == null) {
     return { ok: false, failure: { kind: "unavailable" } };
   }
+  // Older articles are not judged: the reader has moved on.
+  const windowMs = input.settings.recommendationWindowDays * dayMs;
   const articles = await db.article.findMany({
     where: {
       read: { is: null },
@@ -61,7 +67,8 @@ export async function recommendArticles({
       entries: { select: { feed: { select: { title: true } } }, take: 1 },
     },
     orderBy: { createdAt: "desc" },
-    take: batchSize,
+    // Run again, it judges the next.
+    take: input.settings.recommendationBatchSize,
   });
   if (articles.length === 0) {
     return { ok: true, ratedCount: 0 };

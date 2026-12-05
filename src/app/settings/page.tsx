@@ -250,7 +250,13 @@ export default function SettingsPage({ loaderData }: Route.ComponentProps) {
             <InterestSettingsForm
               // What the app made out anew is shown in place of the draft.
               key={settings.learnedInterests}
-              settings={settings}
+              settings={{
+                interests: settings.interests,
+                learnedInterests: settings.learnedInterests,
+                learnInterests: settings.learnInterests,
+                recommendArticles: settings.recommendArticles,
+              }}
+              numbers={settings}
               available={loaderData.providers.length > 0}
             />
           </Section>

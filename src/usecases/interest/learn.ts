@@ -12,7 +12,10 @@ type Args = {
   };
   input: {
     language: string;
-    settings: Pick<Settings, "summaryModel" | "learnedInterests">;
+    settings: Pick<
+      Settings,
+      "summaryModel" | "learnedInterests" | "interestLearnIntervalDays"
+    >;
     now: Date;
     // Learns again even though it did not long ago.
     force: boolean;
@@ -30,10 +33,12 @@ type Result = UsecaseResult<
 // The setting that holds when the interests were last learned. Not one the
 // reader sets.
 const learnedAtKey = "interestsLearnedAt";
-// How long passes between two learnings.
-const intervalMs = 24 * 60 * 60 * 1_000;
+const dayMs = 24 * 60 * 60 * 1_000;
 // How far back is looked the first time.
-const firstWindowMs = 30 * 24 * 60 * 60 * 1_000;
+const firstWindowMs = 30 * dayMs;
+// The schedule does not run to the second: a learning due within this of
+// now counts as due.
+const slackMs = 10 * 60 * 1_000;
 // How many of each kind of thing done are looked at, the latest first.
 const maxSignals = 60;
 
@@ -52,7 +57,8 @@ export async function learnInterests({ deps, input }: Args): Promise<Result> {
   if (
     !input.force &&
     learnedAt != null &&
-    now.getTime() - learnedAt.getTime() < intervalMs
+    now.getTime() - learnedAt.getTime() <
+      input.settings.interestLearnIntervalDays * dayMs - slackMs
   ) {
     return { ok: false, failure: { kind: "notDue" } };
   }

@@ -1,10 +1,17 @@
 import { Stack, Switch } from "@mantine/core";
 import { useFetcher } from "react-router";
 import { useTranslations } from "use-intl";
-import type { Settings } from "@/domain/settings";
+import { listLinesRange, type Settings } from "@/domain/settings";
+import { NumberSetting } from "./number-setting";
 
 type Props = {
-  settings: Pick<Settings, "listTranslatedTitles" | "listSummaries">;
+  settings: Pick<
+    Settings,
+    | "listTranslatedTitles"
+    | "listSummaries"
+    | "listExcerptLines"
+    | "listSummaryLines"
+  >;
 };
 
 // What lists show of an article that was translated or summarized.
@@ -33,6 +40,21 @@ export function ListSettings({ settings }: Props) {
         onChange={(event) =>
           save({ listSummaries: event.currentTarget.checked })
         }
+      />
+      <NumberSetting
+        name="listExcerptLines"
+        value={settings.listExcerptLines}
+        range={listLinesRange}
+        label={translate("excerptLines")}
+        suffix={translate("lines")}
+      />
+      <NumberSetting
+        name="listSummaryLines"
+        value={settings.listSummaryLines}
+        range={listLinesRange}
+        label={translate("summaryLines")}
+        description={translate("summaryLinesDescription")}
+        suffix={translate("lines")}
       />
     </Stack>
   );

@@ -5,10 +5,12 @@ import {
   IconStarFilled,
   IconThumbUpFilled,
 } from "@tabler/icons-react";
-import { Link, useLocation } from "react-router";
+import type { CSSProperties } from "react";
+import { Link, useLocation, useRouteLoaderData } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import { useArticleMarks } from "@/app/_helpers/article-marks";
 import { routes } from "@/app/_helpers/routes";
+import type { loader as layoutLoader } from "@/app/layout";
 import { RemoteImage } from "@/components/remote-image";
 import type { ArticlePage } from "@/queries/article";
 import classes from "./article-list.module.css";
@@ -51,6 +53,8 @@ function PagedList({
   listKey,
 }: Props & { listKey: string }) {
   const format = useFormatter();
+  const listLines =
+    useRouteLoaderData<typeof layoutLoader>("layout")?.listLines;
   const translate = useTranslations();
   const { articles, hasMore, end } = usePagedArticles(page, listKey);
   const { isRead, isMarked } = useArticleMarks();
@@ -58,7 +62,16 @@ function PagedList({
   const selectedId = useListKeys(articles);
   return (
     <>
-      <ul className={classes.list} ref={list}>
+      <ul
+        className={classes.list}
+        ref={list}
+        style={
+          {
+            "--excerpt-lines": listLines?.excerpt,
+            "--summary-lines": listLines?.summary,
+          } as CSSProperties
+        }
+      >
         {articles.map((article, index) => (
           <li
             key={article.id}
@@ -112,7 +125,10 @@ function PagedList({
                 </div>
                 <h2 className={classes.title}>{article.title}</h2>
                 {article.excerpt != null && (
-                  <p className={classes.excerpt}>
+                  <p
+                    className={classes.excerpt}
+                    data-summarized={article.summarized || undefined}
+                  >
                     {article.summarized && (
                       <IconSparkles
                         size={14}
