@@ -14,6 +14,8 @@
 .mf
 .wrangler
 .dev.vars*
+# Each copy's own: made from wrangler.example.jsonc.
+/wrangler.jsonc
 worker-configuration.d.ts
 
 !.dev.vars.example

@@ -1,3 +1,5 @@
+// What the app is deployed with. Copied to wrangler.jsonc, which is yours to
+// change and is not committed.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rss",
@@ -12,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "rss",
-      "database_id": "9ef760bc-13ed-4382-89be-f94665c0f011"
+      "database_id": "<the id `wrangler d1 create rss` printed>"
     }
   ],
   "r2_buckets": [

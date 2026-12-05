@@ -1,0 +1,11 @@
+# The keys the app asks other services with while it runs on this machine.
+# Copied to .dev.vars, which is not committed. Each is optional: what a key
+# is for does nothing without it.
+
+# Chat, summaries, AI translation, recommendations, the digest and story
+# grouping.
+OPENAI_API_KEY=
+# Chat, summaries, AI translation, recommendations and the digest.
+ANTHROPIC_API_KEY=
+# Translation by Google Cloud Translation. Without it the AI translates.
+GOOGLE_TRANSLATE_API_KEY=
