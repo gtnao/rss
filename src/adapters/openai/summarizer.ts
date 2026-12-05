@@ -1,5 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
+import { digestInstructions, digestPrompt } from "@/domain/digest";
 import type { Summarizer } from "@/ports/summarizer";
 
 type Config = {
@@ -51,6 +52,35 @@ export function createOpenAISummarizer(config: Config): Summarizer {
             };
       } catch (error) {
         console.error("openai summarize", error);
+        return null;
+      }
+    },
+
+    async digest({ model, language, interests, articles }) {
+      const languageName =
+        new Intl.DisplayNames(["en"], { type: "language" }).of(language) ??
+        language;
+      try {
+        const { text, usage } = await generateText({
+          model: openai(model.name),
+          system: digestInstructions(languageName),
+          prompt: digestPrompt({ interests, articles }),
+          providerOptions: { openai: { reasoningEffort: "low" } },
+          abortSignal: AbortSignal.timeout(config.timeoutMs),
+          maxRetries: 1,
+        });
+        const digest = text.trim();
+        return digest === ""
+          ? null
+          : {
+              text: digest,
+              usage: {
+                inputTokens: usage.inputTokens ?? 0,
+                outputTokens: usage.outputTokens ?? 0,
+              },
+            };
+      } catch (error) {
+        console.error("openai digest", error);
         return null;
       }
     },

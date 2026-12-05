@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { digestInstructions, digestPrompt } from "@/domain/digest";
 import type { TokenUsage } from "@/domain/usage";
 import type { Summarizer } from "@/ports/summarizer";
 
@@ -66,6 +67,38 @@ export function createAnthropicSummarizer(config: Config): Summarizer {
           : { text: summary, usage: tokens(message.usage) };
       } catch (error) {
         console.error("anthropic summarize", error);
+        return null;
+      }
+    },
+
+    async digest({ model, language, interests, articles }) {
+      const languageName =
+        new Intl.DisplayNames(["en"], { type: "language" }).of(language) ??
+        language;
+      try {
+        const message = await client.messages.create({
+          model: model.name,
+          max_tokens: maxTokens,
+          system: digestInstructions(languageName),
+          messages: [
+            { role: "user", content: digestPrompt({ interests, articles }) },
+          ],
+        });
+        if (
+          message.stop_reason === "refusal" ||
+          message.stop_reason === "max_tokens"
+        ) {
+          return null;
+        }
+        const digest = message.content
+          .flatMap((block) => (block.type === "text" ? [block.text] : []))
+          .join("")
+          .trim();
+        return digest === ""
+          ? null
+          : { text: digest, usage: tokens(message.usage) };
+      } catch (error) {
+        console.error("anthropic digest", error);
         return null;
       }
     },

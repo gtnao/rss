@@ -292,3 +292,16 @@ model Usage {
   @@index([createdAt])
   @@map("usages")
 }
+
+// What the feeds brought over a day, told in brief: written once a day for
+// a reader who has that done.
+model Digest {
+  id        String   @id @default(uuid(7))
+  // The day it was written on, as in 2026-12-05, in the reader's time zone.
+  day       String   @unique
+  // Markdown, whose links lead to the articles it tells of.
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("digests")
+}

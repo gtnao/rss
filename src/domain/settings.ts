@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { listedTranslationPrice, modelPriceSchema } from "@/domain/ai-price";
+import { digestHourRange } from "@/domain/digest";
 import { mutedKeywordLimit, mutedTopicsLength } from "@/domain/mute";
 import { retentionDaysRange } from "@/domain/retention";
 import { parseAiModel } from "./ai-model";
@@ -112,6 +113,10 @@ export const settingsSchema = z.object({
     .nullable()
     .catch(null),
   retainUnread: z.boolean().catch(true),
+  // A digest of what the feeds brought is written once a day, from this
+  // hour of the day on.
+  digestEnabled: z.boolean().catch(false),
+  digestHour: ranged(digestHourRange, 7),
   chatTools: chatToolSettingsSchema,
   summaryInstructions: instructions,
   // How many articles a day are translated, and summarized, without being

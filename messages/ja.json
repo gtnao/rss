@@ -25,7 +25,8 @@
     "recommended": "おすすめ",
     "usage": "AI 利用状況",
     "manageFeeds": "フィードの管理",
-    "search": "検索"
+    "search": "検索",
+    "digests": "ダイジェスト"
   },
   "actions": {
     "add": "追加",
@@ -577,6 +578,19 @@
       "startDescription": "空白で区切った語をすべて含む記事を探します。翻訳や要約の文章も対象です",
       "empty": "見つかりませんでした",
       "emptyDescription": "語を減らすか、別の言い方で試してください"
+    },
+    "digests": {
+      "title": "ダイジェスト",
+      "description": "直近 1 日にフィードへ届いた記事を AI がまとめます。毎日 {hour, number} 時以降に自動で書きます",
+      "descriptionManual": "直近 1 日にフィードへ届いた記事を AI がまとめます。毎日自動で書くかは設定で選べます",
+      "write": "今すぐ書く",
+      "rewrite": "書き直す",
+      "empty": "ダイジェストはまだありません",
+      "emptyDescription": "「今すぐ書く」で直近 1 日の記事をまとめます",
+      "failures": {
+        "noArticles": "直近 1 日に届いた記事がありません",
+        "unavailable": "AI に書かせることができませんでした。キーとモデルの設定を確認してください"
+      }
     }
   },
   "errors": {

@@ -5,6 +5,7 @@ import {
   IconInbox,
   IconListDetails,
   IconMessages,
+  IconNews,
   IconPaperclip,
   IconPlus,
   IconSearch,
@@ -67,6 +68,11 @@ export function Navigation({
           to={routes.search}
           icon={<IconSearch size={18} />}
           label={translate("navigation.search")}
+        />
+        <Item
+          to={routes.digests}
+          icon={<IconNews size={18} />}
+          label={translate("navigation.digests")}
         />
         {/* Only once there is something to recommend: a reader who has the
           app make no recommendations never sees it. */}

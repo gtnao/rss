@@ -25,7 +25,8 @@
     "recommended": "Recommended",
     "usage": "AI usage",
     "manageFeeds": "Manage feeds",
-    "search": "Search"
+    "search": "Search",
+    "digests": "Digest"
   },
   "actions": {
     "add": "Add",
@@ -577,6 +578,19 @@
       "startDescription": "Finds the articles that say every word, separated by spaces. Translations and summaries are searched too",
       "empty": "Nothing found",
       "emptyDescription": "Try fewer words, or other words"
+    },
+    "digests": {
+      "title": "Digest",
+      "description": "What your feeds brought over the last day, told in brief by the AI. Written daily from {hour, number}:00",
+      "descriptionManual": "What your feeds brought over the last day, told in brief by the AI. The settings can have it written every day",
+      "write": "Write now",
+      "rewrite": "Write again",
+      "empty": "No digest yet",
+      "emptyDescription": "Write now tells of the last day's articles",
+      "failures": {
+        "noArticles": "No articles arrived over the last day",
+        "unavailable": "The AI could not write it. Check the keys and the model in the settings"
+      }
     }
   },
   "errors": {

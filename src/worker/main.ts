@@ -1,15 +1,19 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Hono } from "hono";
 import { createRequestHandler } from "react-router";
+import { getAiProviders } from "@/di/ai-providers";
 import { getArticleContentStore } from "@/di/article-content-store";
 import { getFeedFetchQueue } from "@/di/feed-fetch-queue";
+import { getSummarizer } from "@/di/summarizer";
 import { retentionCutoff } from "@/domain/retention";
+import { summaryLanguageOf } from "@/domain/settings";
 import type { Place } from "@/i18n/config";
 import { setRequestPlace } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { readSettings } from "@/queries/setting";
 import { indexArticleTexts } from "@/usecases/article/index-texts";
 import { purgeArticles } from "@/usecases/article/purge";
+import { writeDigest } from "@/usecases/digest/write";
 import { enqueueFeeds } from "@/usecases/feed/enqueue-all";
 import { followInterests } from "./interests";
 import { queueHandlers } from "./queues";
@@ -55,6 +59,25 @@ export default {
       await followInterests({ force: false });
     } catch (error) {
       console.error("interests", error);
+    }
+    try {
+      if (settings.digestEnabled) {
+        await writeDigest({
+          deps: {
+            summarizer: getSummarizer(),
+            aiProviders: getAiProviders(),
+          },
+          input: {
+            now: new Date(),
+            timeZone: settings.timeZone,
+            language: summaryLanguageOf(settings),
+            force: false,
+            settings,
+          },
+        });
+      }
+    } catch (error) {
+      console.error("digest", error);
     }
     try {
       const before = retentionCutoff(settings.articleRetentionDays, new Date());

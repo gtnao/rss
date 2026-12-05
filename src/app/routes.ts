@@ -17,6 +17,7 @@ export default [
     route("settings", "settings/page.tsx"),
     route("usage", "usage/page.tsx"),
     route("search", "search/page.tsx"),
+    route("digests", "digests/page.tsx"),
     route("clips", "clips/page.tsx"),
     route("clips/new", "clips/new/page.tsx"),
     route("chats/:chatId?", "chats/page.tsx"),

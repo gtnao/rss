@@ -12,6 +12,9 @@ export function getSummarizer(): Summarizer {
     async summarize(args) {
       return (await of(args.model.provider)?.summarize(args)) ?? null;
     },
+    async digest(args) {
+      return (await of(args.model.provider)?.digest(args)) ?? null;
+    },
   };
 }
 
