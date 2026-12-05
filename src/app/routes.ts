@@ -1,0 +1,14 @@
+import {
+  index,
+  layout,
+  type RouteConfig,
+  route,
+} from "@react-router/dev/routes";
+
+export default [
+  layout("layout.tsx", [
+    index("articles/page.tsx"),
+    route("feeds/new", "feeds/new/page.tsx"),
+    route("feeds/:feedId", "feeds/detail/page.tsx"),
+  ]),
+] satisfies RouteConfig;

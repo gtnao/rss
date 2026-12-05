@@ -20,6 +20,16 @@
       "preset": "recommended",
       "style": {
         "useBlockStatements": "error"
+      },
+      "correctness": {
+        "noRestrictedElements": {
+          "level": "error",
+          "options": {
+            "elements": {
+              "form": "Use Form from @/components/form, which posts: a form sent before the page script has loaded would otherwise put what was typed into the address."
+            }
+          }
+        }
       }
     },
     "domains": {
@@ -32,5 +42,386 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/ports",
+                      "@/ports/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/prisma",
+                      "@/prisma/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "The domain holds rules and types only: it depends on nothing but lib."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/domain",
+                      "@/domain/**",
+                      "@/ports",
+                      "@/ports/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/prisma",
+                      "@/prisma/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "lib holds what means nothing to the app: it depends on no other layer."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/ports/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/prisma",
+                      "@/prisma/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "A port is a contract: it depends on the domain and lib only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/adapters/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/prisma",
+                      "@/prisma/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "An adapter implements ports: it depends on ports, the domain and lib only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/di/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/prisma",
+                      "@/prisma/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "Wiring depends on adapters, ports, the domain and lib only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/prisma/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/domain",
+                      "@/domain/**",
+                      "@/ports",
+                      "@/ports/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "The database client depends on nothing but lib."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/queries/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/ports",
+                      "@/ports/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "A query reads for display: it depends on the domain, prisma and lib only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/usecases/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "A usecase is handed what it needs: it depends on the domain, ports, prisma and lib only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "@/worker",
+                      "@/worker/**",
+                      "@/usecases",
+                      "@/usecases/**",
+                      "@/queries",
+                      "@/queries/**",
+                      "@/domain",
+                      "@/domain/**",
+                      "@/ports",
+                      "@/ports/**",
+                      "@/adapters",
+                      "@/adapters/**",
+                      "@/di",
+                      "@/di/**",
+                      "@/prisma",
+                      "@/prisma/**",
+                      "@/i18n",
+                      "@/i18n/**"
+                    ],
+                    "message": "A shared component knows nothing of the app: it depends on other components and lib only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/**", "src/worker/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/adapters", "@/adapters/**"],
+                    "message": "Entry points take the implementations from di."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/form/form.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noRestrictedElements": "off"
+          }
+        }
+      }
+    }
+  ]
 }

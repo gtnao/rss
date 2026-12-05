@@ -7,4 +7,18 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  // What the browser imports, listed so that the dev server prepares it at
+  // startup. Found on the first visit to a page instead, a package is
+  // prepared apart from React and the page breaks until the next reload.
+  optimizeDeps: {
+    include: [
+      "@hookform/resolvers/zod",
+      "@mantine/core",
+      "@mantine/hooks",
+      "react-hook-form",
+      "use-intl",
+      "use-intl/core",
+      "zod",
+    ],
+  },
 });

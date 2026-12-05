@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rss",
   "compatibility_date": "2026-11-27",
-  "main": "./workers/app.ts",
+  "main": "./src/worker/main.ts",
   "observability": {
     "enabled": true
   },
@@ -19,5 +19,12 @@
       "bucket_name": "rss",
       "binding": "BUCKET"
     }
-  ]
+  ],
+  "queues": {
+    "producers": [{ "queue": "rss-feed-fetch", "binding": "FEED_FETCH_QUEUE" }],
+    "consumers": [{ "queue": "rss-feed-fetch", "max_batch_size": 1 }]
+  },
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  }
 }

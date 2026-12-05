@@ -1,0 +1,55 @@
+{
+  "app": {
+    "name": "RSS",
+    "pageTitle": "{page} | {parent}"
+  },
+  "navigation": {
+    "open": "メニューを開く",
+    "allArticles": "すべての記事",
+    "feeds": "フィード",
+    "addFeed": "フィードを追加"
+  },
+  "actions": {
+    "add": "追加",
+    "cancel": "キャンセル"
+  },
+  "validation": {
+    "required": "入力してください",
+    "invalid": "入力内容が正しくありません",
+    "invalidUrl": "http:// か https:// で始まる URL を入力してください",
+    "maxLength": "{max, number} 文字以内で入力してください"
+  },
+  "models": {
+    "feed": {
+      "name": "フィード",
+      "fields": {
+        "url": "URL"
+      }
+    }
+  },
+  "pages": {
+    "articles": {
+      "title": "すべての記事",
+      "empty": "記事はまだありません",
+      "emptyDescription": "フィードを追加すると、ここに記事が並びます"
+    },
+    "feeds": {
+      "new": {
+        "title": "フィードを追加",
+        "urlDescription": "RSS か Atom のフィードの URL を入力してください"
+      },
+      "detail": {
+        "empty": "記事はまだありません",
+        "fetching": "記事を取得しています",
+        "fetchingDescription": "数秒かかります。取得できると自動で表示されます"
+      }
+    }
+  },
+  "errors": {
+    "notFound": "ページが見つかりません",
+    "unexpected": "予期しないエラーが発生しました。時間をおいて、もう一度お試しください",
+    "feedAlreadyRegistered": "このフィードは登録済みです",
+    "feedUnreachable": "この URL にアクセスできませんでした",
+    "feedNotFeed": "この URL は RSS か Atom のフィードではありません"
+  }
+}
