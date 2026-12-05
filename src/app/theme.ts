@@ -27,6 +27,8 @@ export const baseTheme = createTheme({
     Burger: { classNames: { root: classes.touchArea } },
     Anchor: { defaultProps: { underline: "hover" } },
     Button: { defaultProps: { fw: 600 }, classNames: { root: classes.button } },
+    // A long label is cut short instead of widening the menu.
+    Menu: { styles: { itemLabel: { minWidth: 0 } } },
     Tooltip: { defaultProps: { withArrow: true, openDelay: 300 } },
   },
 });

@@ -23,7 +23,7 @@ import {
   IconStar,
   IconStarFilled,
 } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { useTranslations } from "use-intl";
 import { routes } from "@/app/_helpers/routes";
@@ -61,6 +61,7 @@ type Props = {
 // What can be done with the article being read, in the bar above it.
 export function ArticleActions(props: Props) {
   const translate = useTranslations("pages.articles.detail");
+  const [chatMenuOpened, setChatMenuOpened] = useState(false);
   const common = useTranslations("actions");
   const { read, favorite, readLater, clip, translation, summary } = props;
   const [removing, confirmRemove] = useDisclosure();
@@ -145,15 +146,23 @@ export function ArticleActions(props: Props) {
             </Action>
           </>
         )}
-        <Menu position="bottom-end" width={260}>
+        <Menu
+          position="bottom-end"
+          width={260}
+          opened={chatMenuOpened}
+          onChange={setChatMenuOpened}
+        >
           <Menu.Target>
-            <ActionIcon
-              variant={props.chats.length > 0 ? "light" : "default"}
-              size="lg"
-              aria-label={translate("chat")}
-            >
-              <IconMessage size={17} />
-            </ActionIcon>
+            {/* Not over the menu it opens. */}
+            <Tooltip label={translate("chat")} disabled={chatMenuOpened}>
+              <ActionIcon
+                variant={props.chats.length > 0 ? "light" : "default"}
+                size="lg"
+                aria-label={translate("chat")}
+              >
+                <IconMessage size={17} />
+              </ActionIcon>
+            </Tooltip>
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Item
