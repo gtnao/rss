@@ -7,6 +7,12 @@ export const routes = {
     // Where articles are marked read apart from their own pages.
     reads: "/articles/reads",
   },
+  chats: {
+    list: "/chats",
+    detail: (id: string) => `/chats/${encodeURIComponent(id)}`,
+    // Where what is said in a conversation is sent, to be answered.
+    messages: (id: string) => `/chats/${encodeURIComponent(id)}/messages`,
+  },
   preferences: "/preferences",
   settings: "/settings",
   folders: {

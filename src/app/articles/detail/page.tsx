@@ -40,6 +40,7 @@ import { locale } from "@/i18n/config";
 import { getTranslations } from "@/i18n/translate";
 import { getPrisma } from "@/prisma/client";
 import { findArticle } from "@/queries/article";
+import { listChats } from "@/queries/chat";
 import { markArticle } from "@/usecases/article/mark";
 import { openArticle } from "@/usecases/article/open";
 import { markArticlesRead } from "@/usecases/article/read";
@@ -68,11 +69,12 @@ export async function loader({ params }: Route.LoaderArgs) {
     throw data(null, { status: 404 });
   }
   const store = getArticleContentStore();
-  const [content, translatedContent] = await Promise.all([
+  const [content, translatedContent, chats] = await Promise.all([
     store.get({ articleId: article.id }),
     article.translation == null
       ? null
       : store.getTranslation({ articleId: article.id }),
+    listChats(getPrisma(), { articleId: article.id }),
   ]);
   return {
     article: {
@@ -92,6 +94,7 @@ export async function loader({ params }: Route.LoaderArgs) {
         ? null
         : { title: article.translation.title, content: translatedContent },
     summary: article.summary?.text ?? null,
+    chats: chats.map((chat) => ({ id: chat.id, title: chat.title })),
     awaitingContent:
       content == null &&
       Date.now() - article.createdAt.getTime() < fetchWindowMs,
@@ -172,6 +175,7 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   const read = useRead(article);
   const favorite = useMark("favorite", article.favorite);
   const readLater = useMark("readLater", article.readLater);
+  const chatting = useFetcher();
   const translating = useFetcher<ActionData>();
   const summarizing = useFetcher<ActionData>();
   // Once there is a translation it is what is read, until the original is
@@ -225,6 +229,13 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           favorite={favorite}
           readLater={readLater}
           hasContent={content != null}
+          chats={loaderData.chats}
+          onNewChat={() =>
+            void chatting.submit(
+              { intent: "create", articleId: article.id },
+              { method: "post", action: routes.chats.list },
+            )
+          }
           translation={{
             shown: translation == null ? null : translated,
             pending: translating.state !== "idle",

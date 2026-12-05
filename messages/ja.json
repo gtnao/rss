@@ -18,7 +18,8 @@
     "refreshingFeeds": "{count, number} 件のフィードの更新を始めました",
     "addFolder": "フォルダを作成",
     "expandFolder": "フォルダを開く",
-    "collapseFolder": "フォルダを閉じる"
+    "collapseFolder": "フォルダを閉じる",
+    "chats": "チャット"
   },
   "actions": {
     "add": "追加",
@@ -82,7 +83,10 @@
         "summary": "要約",
         "translated": "機械翻訳です",
         "markRead": "既読にする",
-        "markUnread": "未読に戻す"
+        "markUnread": "未読に戻す",
+        "chat": "チャット",
+        "newChat": "この記事について新しく話す",
+        "untitledChat": "無題のチャット"
       },
       "addFeed": "フィードを追加",
       "favorite": {
@@ -147,6 +151,40 @@
           "deleteDescription": "フォルダだけを削除します。中のフィードと記事は残り、フィードはフォルダなしになります。"
         }
       }
+    },
+    "chats": {
+      "title": "チャット",
+      "new": "新しいチャット",
+      "untitled": "無題のチャット",
+      "menu": "チャットの操作",
+      "empty": "チャットはまだありません",
+      "emptyDescription": "集めた記事について質問できます。記事のページからは、その記事について話せます",
+      "detail": {
+        "placeholder": "質問を入力",
+        "send": "送信",
+        "stop": "止める",
+        "lookups": {
+          "latest": "最新の記事を確認",
+          "search": "「{query}」で記事を検索",
+          "read": "{title} を読む"
+        },
+        "general": {
+          "lead": "集めた記事を検索して読み、質問に答えます",
+          "suggestions": {
+            "first": "最近の記事から、注目すべきものを 3 つ教えて",
+            "second": "AI に関する記事を探して要点をまとめて",
+            "third": "今日の記事を分野ごとに整理して"
+          }
+        },
+        "article": {
+          "lead": "開いている記事の内容をもとに答えます",
+          "suggestions": {
+            "first": "この記事の要点を 3 つにまとめて",
+            "second": "読むのに必要な前提知識を補足して",
+            "third": "この記事の主張で注意して読むべき点は？"
+          }
+        }
+      }
     }
   },
   "errors": {
@@ -157,7 +195,8 @@
     "feedNotFeed": "この URL は RSS か Atom のフィードではありません",
     "articleNoContent": "本文がないため実行できません",
     "translationUnavailable": "翻訳できませんでした。時間をおいて、もう一度お試しください",
-    "summaryUnavailable": "要約できませんでした。時間をおいて、もう一度お試しください"
+    "summaryUnavailable": "要約できませんでした。時間をおいて、もう一度お試しください",
+    "chatUnavailable": "応答できませんでした。時間をおいて、もう一度お試しください"
   },
   "components": {
     "articleList": {

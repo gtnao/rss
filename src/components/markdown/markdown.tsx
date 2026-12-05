@@ -48,9 +48,14 @@ export function Markdown({ children, codeCopyLabels }: Props) {
 // react-markdown drops addresses that would run script.
 function componentsWith(codeCopyLabels: Props["codeCopyLabels"]): Components {
   return {
-    a: ({ node: _, ...props }) => (
-      <a {...props} target="_blank" rel="noopener noreferrer" />
-    ),
+    // A link to elsewhere opens beside the page; one within the site, which
+    // starts with a single slash, stays in it.
+    a: ({ node: _, ...props }) =>
+      /^\/(?!\/)/.test(props.href ?? "") ? (
+        <a {...props} />
+      ) : (
+        <a {...props} target="_blank" rel="noopener noreferrer" />
+      ),
     img: ({ src, alt }) =>
       typeof src === "string" ? (
         <RemoteImage src={src} alt={alt ?? ""} />

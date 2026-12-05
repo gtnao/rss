@@ -133,3 +133,38 @@ export async function countUnreadArticles(db: Database) {
     ),
   };
 }
+
+// The articles whose title or excerpt has every word of the query, newest
+// first. Without words, the latest articles. What articles say in full is not
+// searched: it is kept apart from the database.
+export async function searchArticles(
+  db: Database,
+  input: { query: string; limit: number },
+) {
+  const words = input.query.split(/\s+/).filter((word) => word !== "");
+  const found = await db.article.findMany({
+    where: {
+      AND: words.map((word) => ({
+        OR: [{ title: { contains: word } }, { excerpt: { contains: word } }],
+      })),
+    },
+    select: {
+      id: true,
+      url: true,
+      title: true,
+      excerpt: true,
+      publishedAt: true,
+      entries: { select: { feed: { select: feedSelect } }, take: 1 },
+    },
+    orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+    take: input.limit,
+  });
+  return found.map((article) => ({
+    id: article.id,
+    url: article.url,
+    title: article.title,
+    excerpt: article.excerpt,
+    publishedAt: article.publishedAt,
+    feedTitle: shownFeed(article.entries[0]?.feed)?.title ?? null,
+  }));
+}

@@ -9,6 +9,7 @@ import {
 import {
   IconBookmark,
   IconInbox,
+  IconMessages,
   IconPlus,
   IconRss,
   IconSettings,
@@ -63,6 +64,11 @@ export function Navigation({ folders, feeds, unreadCount }: Props) {
         to={routes.articles.readLater}
         icon={<IconBookmark size={18} />}
         label={translate("navigation.readLater")}
+      />
+      <Item
+        to={routes.chats.list}
+        icon={<IconMessages size={18} />}
+        label={translate("navigation.chats")}
       />
 
       <Group gap={2} pl="sm" pr={4} mt="lg" mb={4} wrap="nowrap">

@@ -12,6 +12,7 @@ export default defineConfig({
   // prepared apart from React and the page breaks until the next reload.
   optimizeDeps: {
     include: [
+      "@ai-sdk/react",
       "@dnd-kit/core",
       "@dnd-kit/sortable",
       "@dnd-kit/utilities",
@@ -23,6 +24,7 @@ export default defineConfig({
       "@mantine/notifications",
       "@mantine/nprogress",
       "@tabler/icons-react",
+      "ai",
       "chroma-js",
       "highlight.js/lib/common",
       "react-hook-form",

@@ -1,4 +1,4 @@
-import { ActionIcon, Tooltip } from "@mantine/core";
+import { ActionIcon, Menu, Text, Tooltip } from "@mantine/core";
 import {
   IconBookmark,
   IconBookmarkFilled,
@@ -6,12 +6,16 @@ import {
   IconCircleCheck,
   IconExternalLink,
   IconLanguage,
+  IconMessage,
+  IconPlus,
   IconSparkles,
   IconStar,
   IconStarFilled,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { useTranslations } from "use-intl";
+import { routes } from "@/app/_helpers/routes";
 
 type Toggle = { on: boolean; set: (on: boolean) => void };
 
@@ -33,6 +37,9 @@ type Props = {
     request: () => void;
     show: (shown: boolean) => void;
   };
+  // The conversations about the article, and how a new one is begun.
+  chats: { id: string; title: string | null }[];
+  onNewChat: () => void;
   // Without content there is nothing to translate or summarize.
   hasContent: boolean;
 };
@@ -108,6 +115,37 @@ export function ArticleActions(props: Props) {
           </Action>
         </>
       )}
+      <Menu position="bottom-end" width={260}>
+        <Menu.Target>
+          <ActionIcon
+            variant={props.chats.length > 0 ? "light" : "default"}
+            size="lg"
+            aria-label={translate("chat")}
+          >
+            <IconMessage size={17} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<IconPlus size={16} />}
+            onClick={props.onNewChat}
+          >
+            {translate("newChat")}
+          </Menu.Item>
+          {props.chats.length > 0 && <Menu.Divider />}
+          {props.chats.map((chat) => (
+            <Menu.Item
+              key={chat.id}
+              component={Link}
+              to={routes.chats.detail(chat.id)}
+            >
+              <Text span inherit truncate display="block">
+                {chat.title ?? translate("untitledChat")}
+              </Text>
+            </Menu.Item>
+          ))}
+        </Menu.Dropdown>
+      </Menu>
       <Tooltip label={translate("openOriginal")}>
         <ActionIcon
           component="a"

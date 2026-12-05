@@ -1,0 +1,40 @@
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xl);
+}
+
+/* What the reader said: set to the right, as their side of it. */
+.said {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.625rem 1rem;
+  border-radius: var(--mantine-radius-lg);
+  background: var(--app-color-active);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.reply {
+  min-width: 0;
+}
+
+/* A note of what the assistant looked up before it went on. */
+.lookup {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin-block: 0.375rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+
+  & svg {
+    flex: none;
+  }
+
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,94 @@
+/* As tall as the screen below the app's header, so that the composer sits at
+   the bottom however little has been said. */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+}
+
+.page > :first-child {
+  flex: 1;
+}
+
+.header {
+  margin-bottom: var(--mantine-spacing-xl);
+}
+
+.article {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 0.25rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  text-decoration: none;
+
+  & svg {
+    flex: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--app-color-accent-text);
+    }
+  }
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  margin-top: 12vh;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  align-items: flex-start;
+}
+
+.suggestion {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--mantine-radius-xl);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--app-color-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+  }
+}
+
+/* What the page scrolls to, clear of the composer. */
+.end {
+  height: 1px;
+  scroll-margin-bottom: 8rem;
+}
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+    calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--mantine-color-body) 75%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+.composerInner {
+  max-width: var(--app-width-reading);
+  margin-inline: auto;
+}

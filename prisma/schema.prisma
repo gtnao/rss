@@ -84,6 +84,7 @@ model Article {
   readLater   ArticleReadLater?
   translation ArticleTranslation?
   summary     ArticleSummary?
+  chats       Chat[]
 
   @@index([publishedAt])
   @@map("articles")
@@ -152,4 +153,38 @@ model ArticleView {
   @@index([articleId])
   @@index([createdAt])
   @@map("article_views")
+}
+
+// A conversation with the assistant: about one article, or about anything.
+model Chat {
+  id        String        @id @default(uuid(7))
+  // The article it is about, which the assistant is given from the start.
+  // Null for a conversation about anything, and for one whose article is
+  // gone.
+  articleId String?       @map("article_id")
+  article   Article?      @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  // What it is listed as: how it began. Null until something is said.
+  title     String?
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+  messages  ChatMessage[]
+
+  @@index([articleId])
+  @@map("chats")
+}
+
+model ChatMessage {
+  // Given by whoever wrote the message: the browser for the reader's, the
+  // server for the assistant's.
+  id        String   @id
+  chatId    String   @map("chat_id")
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  // user or assistant.
+  role      String
+  // What was said and done, as the parts of an AI SDK UI message, in JSON.
+  parts     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([chatId])
+  @@map("chat_messages")
 }
