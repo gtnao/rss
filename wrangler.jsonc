@@ -13,5 +13,11 @@
       "database_name": "rss",
       "database_id": "9ef760bc-13ed-4382-89be-f94665c0f011"
     }
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "rss",
+      "binding": "BUCKET"
+    }
   ]
 }
