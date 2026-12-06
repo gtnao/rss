@@ -2,7 +2,7 @@
 
 自分ひとりのための RSS リーダーです。Cloudflare Workers の上で動き、自分の Cloudflare アカウントにデプロイして使います。記事の本文を取り込んで読みやすく表示し、翻訳・要約・チャット・おすすめといった AI 機能を、自分の API キーで動かします。
 
-<!-- TODO: 紹介動画 -->
+https://github.com/user-attachments/assets/1e25b563-96bb-49c6-a314-d5bd82051d96
 
 ## できること
 
